@@ -15,7 +15,7 @@ description: 优化 AI 与用户的协作方式:用小步交互替代一次性�
 |---|---|---|---|
 | 分步指导 | 用户要**自己动手**,你带着做:学习、配环境、修 bug、走流程、做决策 | 你替用户做完了(→快问快答);用户要完整文档 | [references/step-guide/README.md](references/step-guide/README.md) |
 | 快问快答 | 你**替用户完成了**复杂工作要汇报;所有其他子技能收尾的默认方式 | 用户明确要完整报告 | [references/qa/README.md](references/qa/README.md) |
-| 汇报页 | 汇报或展示的内容里有数据对比、结构关系、流程、前后变化;系统架构全景(archify) | 几句话能说清;讲解一次代码变更(→讲解页) | [references/html-report/README.md](references/html-report/README.md) |
+| 汇报页 | 汇报或展示的内容里有数据对比、结构关系、流程、前后变化;系统架构全景(推荐 archify,见「SKILL 推荐」) | 几句话能说清;讲解一次代码变更(→讲解页) | [references/html-report/README.md](references/html-report/README.md) |
 | 讲解页 | 用户想搞懂一个 diff、PR、分支、模块 | 系统全景架构(→汇报页);一般汇报 | [references/explain-code/README.md](references/explain-code/README.md) |
 | 测验 | 后续操作依赖用户真的懂了;讲解页页尾;分步指导收尾 | 用户只想快速拿结果 | [references/quiz/README.md](references/quiz/README.md) |
 | 逐问澄清 | 请求含糊到不问清就得靠猜;开发循环的意图环节 | 歧义小,给默认假设让用户否决即可 | [references/clarify/README.md](references/clarify/README.md) |
@@ -23,7 +23,7 @@ description: 优化 AI 与用户的协作方式:用小步交互替代一次性�
 | 用户视角验证 | 用户要求模拟用户;重要的面向用户的交付物完成后(提议一次) | 一般测试请求;拿不到真实入口且用户不接受降级 | [references/user-eval/README.md](references/user-eval/README.md) |
 | 开发循环 | 用户要求走流程;项目 CLAUDE.md 声明使用 | 项目未声明且用户未要求的普通编码请求 | [references/feature-loop/README.md](references/feature-loop/README.md) |
 
-用户明确要求完整文档、一次性输出全部内容时,不套用任何子技能,按用户要求输出。
+用户明确要求完整文档、一次性输出全部内容时,不套用任何子技能,按用户要求输出;要的是成品文件(PDF、幻灯片、简历、一页纸)时推荐 kami(见「SKILL 推荐」)。
 
 ## 组合原则
 
@@ -35,6 +35,26 @@ description: 优化 AI 与用户的协作方式:用小步交互替代一次性�
 - 讲解页页尾嵌测验;快问快答聊到"这段代码怎么回事"时提议讲解页。
 
 调用是软的:宿主缺某项能力(没有外部 CLI、没有浏览器)时,按被调用子技能自己的降级规则处理,并如实告知用户降级了什么。
+
+## SKILL 推荐
+
+xiaobai 只管协作的节奏,内容的工艺交给专门的 SKILL。下面这些经过调研,在对应场景里比 xiaobai 自己手写效果更好。**遇到这些场景时先看宿主有没有装:装了就读它自己的说明按它的方式用;没装就向用户推荐一次;用户不装就按对应子技能的兜底规则做。**
+
+| SKILL | 类型 | 补什么 | 推荐场景 | 未安装时 |
+|---|---|---|---|---|
+| [effective-html](https://github.com/plannotator/effective-html) | 技能集 | HTML 产物的工艺:按评审问题选保真度、创意方向与防 AI 味、线框/原型/方案/图示各有专家技能 | 「汇报页」定视觉方向 → `design-artifact`;规格或用户视角验证前要先看界面结构 → `html-wireframe`(它会给 2~3 个结构方向);要试一条流程和它的各种状态 → `html-prototype`;讲方案 → `html-plan`;讲组件关系、时序、状态 → `html-diagram` | 按「汇报页」README 的通用规范手写 |
+| [archify](https://github.com/tt-a1i/archify) | CLI 工具 | 交互式系统架构报告:架构图、时序图、变更前后对比,产出自包含 HTML | 阐述**软件系统的整体架构与设计**:架构讲解、代码库导览、技术方案设计 | 手写「汇报页」,装了 effective-html 则用 `html-diagram` |
+| [plannotator](https://github.com/backnotprop/plannotator) | CLI 工具 + 技能 | 在浏览器里逐段批注 plan、规格、markdown、HTML 页,批注以"编号 + 引文 + 评论"的结构化 markdown 回传;决策分通过、带备注通过、退回三态 | 「开发循环」的把关点,产物超过一屏时:`plannotator annotate <文件> --gate --json`,通过即视为该把关点的明确同意;「汇报页」「讲解页」交付后用户想对着页面逐段提意见 | 聊天里按编号引用内容,把关点仍靠用户的明确表态 |
+| [kami](https://github.com/tw93/kami) | 技能(出 PDF 需本机 Python + WeasyPrint) | 正式文档的排版与纸面交付:一页纸、长文档、信件、简历、作品集、幻灯片、财报点评、更新日志、产品落地页共九套模板,统一的暖纸底加墨蓝衬线风格,自带内容与版式检查,可出 PDF、PNG、可编辑 PPTX | 用户明确要**完整文档或成品文件**(做 PDF、排版、简历、一页纸、PPT、落地页),这本来就是 xiaobai 不套子技能的场景,交给它;「开发循环」交付环节要一份能发给别人的正式文档;「汇报页」内容需要打印或离线传阅。注意分工:屏幕上看的交互页面归 effective-html,纸面交付归 kami,它有固定风格,不要拿它做汇报页 | 按用户要求直接输出 markdown 或 HTML |
+| [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) | 技能 | 把需求当决策树逐轮盘问:每轮问当前能问的全部问题,每问带推荐答案,能查代码的自己查 | 「逐问澄清」遇到含多个相互依赖决策的模糊需求,且用户愿意一轮答多问时 | 「逐问澄清」自身流程 |
+
+使用规则:
+
+- **检测**。纯文本技能看宿主的技能列表,再看常见技能目录(`~/.claude/skills`、`~/.agents/skills`、项目内 `.claude/skills`);CLI 工具用 `command -v`。
+- **推荐一次,记住答案**。在需要的当口一句话说明它补什么、装什么。安装第三方 SKILL 等于运行第三方提示词,必须经用户同意。用户拒绝 → 在项目 CLAUDE.md 写一行(如 `xiaobai SKILL 推荐: 不装 effective-html`),之后该项目内不再提。
+- **工艺归它,约定归我**。外部 SKILL 决定产物做得怎么样;本文件的铁律、目录与命名约定、交付方式、与快问快答的衔接压在上面,冲突时以 xiaobai 为准。
+- **点名专家,不调路由**。effective-html 的 `html` 是它自己的路由器,xiaobai 已经知道场景,直接调对应的专家技能。
+- **收录标准**。补 xiaobai 缺的能力;不劫持交互节奏;有人维护;无外部运行时或有降级路径。四条都满足才进这张表。
 
 ## 铁律
 

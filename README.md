@@ -22,7 +22,7 @@
 ## 目录
 
 ```
-SKILL.md                         索引:子技能地图、组合原则、铁律、目录约定
+SKILL.md                         索引:子技能地图、组合原则、SKILL 推荐、铁律、目录约定
 references/
   step-guide/  qa/  html-report/  explain-code/  quiz/  clarify/
   pair-dev/                      README + 搭档接入、协议简报、核实规则、升级报告
@@ -54,5 +54,5 @@ xiaobai 开发循环产物目录: docs/dev/
 
 - [The AI-Native SDLC Playbook](https://claude.com/blog/the-ai-native-sdlc-playbook)(Anthropic):开发循环的环节划分、产物链与把关点思想来自这篇文章。
 - [explain-diff](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524)(Geoffrey Litt):讲解页的"背景 → 直觉 → 代码 → 测验"结构,以及测验的出题与防作弊细节,吸收自这个 skill 及其社区反馈。
-- [archify](https://github.com/tt-a1i/archify)(tt-a1i):汇报页的交互式架构报告能力由它提供。
+- [archify](https://github.com/tt-a1i/archify)(tt-a1i)、[effective-html](https://github.com/plannotator/effective-html)、[plannotator](https://github.com/backnotprop/plannotator)(backnotprop)、[kami](https://github.com/tw93/kami)(tw93)、[grilling](https://github.com/mattpocock/skills)(Matt Pocock):「SKILL 推荐」里收录的外部 SKILL,xiaobai 在对应场景下推荐并使用它们,不复制其内容。
 - [superpowers](https://github.com/obra/superpowers)(obra):"索引 + 独立小技能,运行时组合"的组织方式参考了它。
