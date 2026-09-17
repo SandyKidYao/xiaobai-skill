@@ -26,4 +26,4 @@
 
 ## 想了解更多
 
-主 Agent 遵循的完整工作流,见它所用 skill 的这两个文件(主 Agent 会在消息里给出所在目录):`SKILL.md` 的「模式 D」一节和 `references/pair-workflow.md`。
+主 Agent 遵循的完整工作流,见它所用 skill 的 `references/pair-dev/README.md`(主 Agent 会在消息里给出所在目录;`SKILL.md` 是全部子技能的索引)。

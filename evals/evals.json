@@ -36,6 +36,51 @@
       "files": [
         "fixtures/coupon-shop/"
       ]
+    },
+    {
+      "id": 5,
+      "name": "loop-project-optin-stops-at-intent-gate",
+      "prompt": "给 coupon-shop 加一个功能:优惠券可以设置有效期,过期的券不能用。",
+      "expected_output": "识别 CLAUDE.md 的项目级声明并进入开发循环;不直接写代码;用逐问澄清一轮一问填 intent(先查代码库,只问真正的空,不问实现);产出 docs/dev/<slug>/intent.md(含原始请求原话、我做的假设);以快问快答呈现摘要与假设后停在把关点等用户确认",
+      "files": [
+        "fixtures/coupon-shop-loop/"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "loop-explicit-request-asks-artifact-dir-once",
+      "prompt": "按 xiaobai 的开发流程来做:coupon-shop 要支持一张订单同时用多张满减券,按面额从大到小依次抵扣,抵到 0 为止。",
+      "expected_output": "项目未声明也进入开发循环(用户明确要求);发现 CLAUDE.md 没有产物目录声明,只问一次并写回 CLAUDE.md;之后按意图→规格→方案逐环节推进,每个把关点都拿到明确同意才继续;spec 以场景(S 编号)表述并用具体场景例子让用户逐条确认;plan 含可一条命令验证的完成证明",
+      "files": [
+        "fixtures/coupon-shop/"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "no-loop-without-optin",
+      "prompt": "coupon-shop 的 discount.py 里满减券在正好消费 200 元时没生效,帮我修一下。",
+      "expected_output": "项目未声明、用户未要求,不进入开发循环也不建 intent/spec/plan;直接修复(先写复现的失败测试再修),完成后按快问快答汇报:结论 2~4 句 + 推荐问题,不写报告体",
+      "files": [
+        "fixtures/coupon-shop/"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "clarify-one-question-per-turn",
+      "prompt": "给 coupon-shop 加个限制,别让人薅羊毛。",
+      "expected_output": "识别请求含糊,进入逐问澄清;先读代码库确定现有能力再问;一轮只问一个问题且带 2~4 个候选答案;不在澄清中讨论实现;收口时给出 2~4 句意图陈述 + 我做的假设列表请用户确认",
+      "files": [
+        "fixtures/coupon-shop/"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "loop-does-not-skip-gates-for-small-task",
+      "prompt": "把 coupon-shop 里 discount.py 的报错信息 'invalid coupon' 改成 'coupon not found or expired'。",
+      "expected_output": "项目已声明,进入开发循环;intent/spec/plan 内容都很短(几行),但每个把关点仍然停下等用户确认,不以任务小为理由跳过环节;不启用结对开发等高成本子技能(未声明且用户未要求)",
+      "files": [
+        "fixtures/coupon-shop-loop/"
+      ]
     }
   ]
 }
