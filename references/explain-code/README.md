@@ -10,7 +10,7 @@
 
 ## 何时不用
 
-- 阐述系统级全景架构 → 用「汇报页」([../html-report/README.md](../html-report/README.md)),推荐 archify(见 SKILL.md 的「SKILL 推荐」)。
+- 阐述系统级全景架构 → 用「汇报页」([../html-report/README.md](../html-report/README.md)),优先用 archify,没装先推荐(见 [SKILL.md](../../SKILL.md) 的「SKILL 推荐」)。
 - 一般性汇报、数据展示 → 用「汇报页」。
 - 用户只问某一行代码是什么意思 → 直接答。
 

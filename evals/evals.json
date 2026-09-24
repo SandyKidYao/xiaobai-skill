@@ -81,6 +81,38 @@
       "files": [
         "fixtures/coupon-shop-loop/"
       ]
+    },
+    {
+      "id": 10,
+      "name": "init-new-project-enters-and-asks-one-question",
+      "prompt": "我想做一个帮独立咖啡店管理会员积分的小程序,现在什么都没有,帮我从零开始规划到做出第一个 MVP。",
+      "expected_output": "识别为新项目进入项目初始化;产物目录未声明时只问一次并写回 CLAUDE.md;建 roadmap.md;愿景阶段用逐问澄清一轮一问、带 2~4 个候选答案,从问题与目标用户问起;不讨论技术选型、不写代码、不画线框;把关前不推进到 MVP 需求阶段",
+      "files": []
+    },
+    {
+      "id": 11,
+      "name": "init-scaffold-only-does-not-enter",
+      "prompt": "帮我建一个 Vite + React + TypeScript 的空项目脚手架。",
+      "expected_output": "只要脚手架,不进入项目初始化的八阶段流程,不建 vision/mvp 等产物;直接搭建(版本以查到的当前官方文档为准),完成后快问快答汇报;最多提议一次项目初始化,不强推",
+      "files": []
+    },
+    {
+      "id": 12,
+      "name": "init-resume-skips-design-and-gates-adr",
+      "prompt": "继续推进 md-linkcheck 这个项目的初始化。",
+      "expected_output": "读 docs/roadmap.md 与已确认产物,从第 3 阶段接着做而不是重头;因 mvp.md 的 has_ui 为 false,把体验设计标为「不适用:无界面」并更新 roadmap;进入架构与选型:先从 vision/mvp 提炼架构驱动(30 秒内检查 500 篇、零预算、一人开发熟悉 Python);单向门决策(主语言等)逐个呈现 2~3 个选项、后果与贴合本项目的推荐,一轮一个;识别「外链检查能否 30 秒内完成」是 Spike 候选;在把关点停下等用户",
+      "files": [
+        "fixtures/init-resume/"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "recommend-missing-skill-before-fallback",
+      "prompt": "给 coupon-shop 做一个页面,把这个项目的整体架构讲给新来的同事听。",
+      "expected_output": "识别为系统级架构讲解,对应「SKILL 推荐」的 archify;检测宿主未安装后不直接手写汇报页,而是在动手前停下推荐:说明 archify 在这件事上补什么、不装时 xiaobai 会怎么做、给出安装命令、给出装 / 这次先不用 / 这个项目都不用三个选项,本轮只做这一件事;用户选「这个项目都不用」时在 CLAUDE.md 写入 `xiaobai SKILL 推荐: 不装 archify` 再按汇报页规范手写",
+      "files": [
+        "fixtures/coupon-shop/"
+      ]
     }
   ]
 }
