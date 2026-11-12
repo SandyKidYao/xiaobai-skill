@@ -60,7 +60,7 @@ based_on: architecture.md v1
 ## 文档
 
 - README:项目类型 <应用/库/实验/模板/monorepo/内部服务>,三步内跑起来(装依赖、配环境、启动);设计、架构、进度不进 README,链接到 docs/
-- AGENTS.md:给 AI 协作者的约定(常用命令、目录地图、硬规则、文档索引、是否走开发循环),根文件约 200 行以内;CLAUDE.md 只写 `@AGENTS.md`
+- AGENTS.md:给 AI 协作者的约定(常用命令、目录地图、硬规则、文档索引、xiaobai 默认档位),根文件约 200 行以内;CLAUDE.md 只写 `@AGENTS.md`
 - CHANGELOG:Keep a Changelog,用户能感知的改动合入时追加到 [Unreleased]
 
 ## 许可证与开源

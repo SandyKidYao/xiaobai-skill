@@ -4,24 +4,25 @@ project: <project-slug>
 started_at: <YYYY-MM-DD>
 docs_dir: docs/
 process_dir: tmp/xiaobai/project-init/
+level: 逐段               # 本项目初始化的档位;改档时在变更记录里写一行
 ---
 
 # 项目路线图:<项目名>
 
-跨会话的事实来源。每过一个把关点更新阶段表;回退时在变更记录里写一行。本文件是过程产物,放在过程目录,不进版本控制;产物路径都相对项目根目录。
+跨会话的事实来源。每过一个把关点更新阶段表,「把关」列写 停下通过 / 待事后审阅 / 已事后审阅;回退时在变更记录里写一行。本文件是过程产物,放在过程目录,不进版本控制;产物路径都相对项目根目录。
 
 ## 阶段
 
-| # | 阶段 | 状态 | 产物 | 确认日期 |
-|---|---|---|---|---|
-| 1 | 愿景 | 未开始 / 进行中 / 已确认 | docs/product/vision.md | |
-| 2 | MVP 需求 | | tmp/xiaobai/project-init/mvp.md | |
-| 3 | 体验设计 | 或"不适用:无界面" | docs/design/、tmp/xiaobai/project-init/wireframes/ | |
-| 4 | 架构与选型 | | docs/tech/architecture.md、docs/tech/adr/ | |
-| 5 | Spike | 或"不适用:无关键不确定性" | tmp/xiaobai/project-init/spikes/ | |
-| 6 | 工程约定 | | docs/dev/conventions.md | |
-| 7 | MVP 构建 | 已完成 <n>/<m> 项 | tmp/xiaobai/project-init/backlog.md、tmp/xiaobai/feature-loop/ | |
-| 8 | MVP 验收 | | 本文件验收节;沉淀进 docs/product/ | |
+| # | 阶段 | 状态 | 产物 | 确认日期 | 把关 |
+|---|---|---|---|---|---|
+| 1 | 愿景 | 未开始 / 进行中 / 已确认 | docs/product/vision.md | | |
+| 2 | MVP 需求 | | tmp/xiaobai/project-init/mvp.md | | |
+| 3 | 体验设计 | 或"不适用:无界面" | docs/design/、tmp/xiaobai/project-init/wireframes/ | | |
+| 4 | 架构与选型 | | docs/tech/architecture.md、docs/tech/adr/ | | |
+| 5 | Spike | 或"不适用:无关键不确定性" | tmp/xiaobai/project-init/spikes/ | | |
+| 6 | 工程约定 | | docs/dev/conventions.md | | |
+| 7 | MVP 构建 | 已完成 <n>/<m> 项 | tmp/xiaobai/project-init/backlog.md、tmp/xiaobai/feature-loop/ | | |
+| 8 | MVP 验收 | | 本文件验收节;沉淀进 docs/product/ | | |
 
 ## 决策索引
 

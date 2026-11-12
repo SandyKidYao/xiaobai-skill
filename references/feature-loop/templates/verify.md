@@ -2,6 +2,7 @@
 artifact: verify
 slug: <slug>
 status: draft            # 自测全部通过后改 confirmed;用户验收后改 accepted
+review:                  # gated(在把关点停下由开发者通过)| deferred(档位跳过,待事后审阅)| reviewed(事后审阅无问题)| flagged(事后审阅发现问题)
 version: 1
 based_on: plan.md v1
 verified_commit: <git commit 或文件指纹>
@@ -18,7 +19,7 @@ verified_commit: <git commit 或文件指纹>
 
 ## 干净上下文复核
 
-- 复核者:<子代理 / 结对搭档>
+- 复核者:<子代理 / 结对搭档 / 自己对照(仅交付档的小改动)>
 - 对照:spec.md v<n>
 - 结论:<逐场景是否符合;发现的事实性偏差>
 

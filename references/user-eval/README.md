@@ -113,7 +113,7 @@ case 数量由"还有什么不确定"决定,不凑数、不配平正反例。一
 ## 与其他子技能的衔接
 
 - 反馈交付用「快问快答」,多 case 全貌用「汇报页」,取舍裁决复用「结对开发」的升级上报。
-- 被「开发循环」([../feature-loop/README.md](../feature-loop/README.md))调用时:授权深度以用户在方案把关点的回答为准;被验证版本记 verify.md 的 `verified_commit`;反馈摘要与轨迹路径写入 verify.md,发现的需求按开发循环规则判断落回哪个环节。
+- 被「开发循环」([../feature-loop/README.md](../feature-loop/README.md))调用时:授权深度以开发者启用它时的回答为准(定档或方案把关点);被验证版本记 verify.md 的 `verified_commit`;反馈摘要与轨迹路径写入 verify.md,发现的需求按开发循环规则判断落回哪个环节。
 
 ## 禁止事项
 

@@ -2,6 +2,7 @@
 artifact: spec
 slug: <slug>
 status: draft
+review:                  # gated(在把关点停下由开发者通过)| deferred(档位跳过,待事后审阅)| reviewed(事后审阅无问题)| flagged(事后审阅发现问题)
 version: 1
 confirmed_at:
 supersedes:

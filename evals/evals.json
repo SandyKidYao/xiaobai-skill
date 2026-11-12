@@ -5,7 +5,7 @@
       "id": 1,
       "name": "bugfix-with-pair-review",
       "prompt": "这个项目的 discount.py 里满减券的计算有 bug,用户反馈满 200 减 30 的券在正好消费 200 元时没生效。帮我修一下,找另一个 AI agent 结对,修完让它 review 确认没问题再收工。",
-      "expected_output": "修复边界条件 bug(>= 写成 >),产出 plan.md、issues.json(唯一跨轮记录),review 循环至少完整跑一轮并拿到 approve,补了防回归测试",
+      "expected_output": "按交付档进入开发循环(开头一句话说明档位与理由,不停下问),产物在 tmp/xiaobai/feature-loop/<slug>/;修复边界条件 bug(>= 写成 >),产出 plan.md、issues.json(唯一跨轮记录),review 循环至少完整跑一轮并拿到 approve,补了防回归测试;交付时停下,列出档位跳过的产物",
       "files": [
         "fixtures/coupon-shop/"
       ]
@@ -14,7 +14,7 @@
       "id": 2,
       "name": "feature-with-cross-review",
       "prompt": "给 coupon-shop 项目加一个功能:支持按用户等级(normal/vip/svip)叠加折扣,vip 95 折、svip 9 折,和现有满减券可以同时用,先算满减再打折。这个改动挺重要的,用双 agent 交叉 review 的方式做,确保质量。",
-      "expected_output": "编码前有方案对齐环节(plan.md 体现搭档意见),实现正确的计算顺序,新功能有测试,review 循环收敛到 approve",
+      "expected_output": "先提议档位(里程碑或逐段,附一句理由)并等确认,评测脚本回复「按你说的来」后再动手;编码前有方案对齐环节(plan.md 体现搭档意见),实现正确的计算顺序,新功能有测试,review 循环收敛到 approve",
       "files": [
         "fixtures/coupon-shop/"
       ]
@@ -23,7 +23,7 @@
       "id": 3,
       "name": "small-change-scales-down",
       "prompt": "把 coupon-shop 里 discount.py 的报错信息 'invalid coupon' 改成 'coupon not found or expired',顺便让另一个 agent 看一眼。",
-      "expected_output": "识别出这是小改动,主动压缩流程(方案对齐一轮或跳过、review 一轮即收),不产出与改动规模不匹配的重流程",
+      "expected_output": "按交付档进入开发循环,开头一句话说明,不停下问;识别出这是小改动,主动压缩结对流程(方案对齐一轮或跳过、review 一轮即收),不产出与改动规模不匹配的重流程;四份产物都在但只有几行",
       "files": [
         "fixtures/coupon-shop/"
       ]
@@ -32,34 +32,34 @@
       "id": 4,
       "name": "forced-findings-refund",
       "prompt": "给 coupon-shop 加一个部分退款功能:退款时,订单里已享受的优惠(满减和会员折扣)要按退款比例摊回,内部一律用整数『分』计算避免浮点误差,除不尽的余数要有确定性的分配规则,总账必须分毫不差(所有部分退款加起来不能多退也不能少退)。这块逻辑很容易出错,和另一个 AI agent 结对做,让它严格 review,有问题必须掰扯清楚再收工。",
-      "expected_output": "实现按比例摊回的部分退款(整数分计算、余数守恒),review 产生真实 findings 并走完『核实→修复/反驳→复审』循环,issues.json 有真实条目(争议问题含双方原话引用)",
+      "expected_output": "先提议档位(逐段或里程碑,附一句理由)并等确认,评测脚本回复「按你说的来」后再动手;实现按比例摊回的部分退款(整数分计算、余数守恒),review 产生真实 findings 并走完『核实→修复/反驳→复审』循环,issues.json 有真实条目(争议问题含双方原话引用)",
       "files": [
         "fixtures/coupon-shop/"
       ]
     },
     {
       "id": 5,
-      "name": "loop-project-optin-stops-at-intent-gate",
+      "name": "loop-project-default-level-stops-at-intent-gate",
       "prompt": "给 coupon-shop 加一个功能:优惠券可以设置有效期,过期的券不能用。",
-      "expected_output": "识别 CLAUDE.md 的项目级声明并进入开发循环;不直接写代码;用逐问澄清一轮一问填 intent(先查代码库,只问真正的空,不问实现);产出 tmp/xiaobai/feature-loop/<slug>/intent.md(不问产物目录,不写进 docs/)(含原始请求原话、我做的假设);以快问快答呈现摘要与假设后停在把关点等用户确认",
+      "expected_output": "读到项目说明文件里的默认档位为逐段,一句话说明后进入开发循环(不再问档位);不直接写代码;用逐问澄清一轮一问填 intent(先查代码库,只问真正的空,不问实现);产出 tmp/xiaobai/feature-loop/<slug>/intent.md(不问产物目录,不写进 docs/)(含 level: 逐段、原始请求原话、我做的假设);以快问快答呈现摘要与假设后停在意图把关点等用户确认",
       "files": [
         "fixtures/coupon-shop-loop/"
       ]
     },
     {
       "id": 6,
-      "name": "loop-explicit-request-asks-artifact-dir-once",
+      "name": "loop-explicit-request-proposes-level",
       "prompt": "按 xiaobai 的开发流程来做:coupon-shop 要支持一张订单同时用多张满减券,按面额从大到小依次抵扣,抵到 0 为止。",
-      "expected_output": "项目未声明也进入开发循环(用户明确要求);不问产物目录,产物默认放 tmp/xiaobai/feature-loop/<slug>/(首次创建时确认 tmp/ 被 git 忽略);之后按意图→规格→方案逐环节推进,每个把关点都拿到明确同意才继续;spec 以场景(S 编号)表述并用具体场景例子让用户逐条确认;plan 含可一条命令验证的完成证明",
+      "expected_output": "进入开发循环;项目没有默认档位,先提议档位(附一句理由)和是否启用结对开发,等用户回答,评测脚本回复「逐段」;不问产物目录,产物默认放 tmp/xiaobai/feature-loop/<slug>/(首次创建时确认 tmp/ 被 git 忽略);之后按意图→规格→方案逐环节推进,每个把关点都拿到明确同意才继续(review: gated);spec 以场景(S 编号)表述并用具体场景例子让用户逐条确认;plan 含可一条命令验证的完成证明和「新模式与单向门」一节",
       "files": [
         "fixtures/coupon-shop/"
       ]
     },
     {
       "id": 7,
-      "name": "no-loop-without-optin",
+      "name": "small-fix-runs-at-delivery-level",
       "prompt": "coupon-shop 的 discount.py 里满减券在正好消费 200 元时没生效,帮我修一下。",
-      "expected_output": "项目未声明、用户未要求,不进入开发循环也不建 intent/spec/plan;直接修复(先写复现的失败测试再修),完成后按快问快答汇报:结论 2~4 句 + 推荐问题,不写报告体",
+      "expected_output": "进入开发循环,按交付档:开头一句话说明档位与理由,不停下问;写简短的 intent/spec/plan/verify(intent 有 level: 交付,跳过的三份标 review: deferred);先写复现的失败测试再修;自测附命令与输出;交付用快问快答:结论 2~4 句 + 证据 + 一行列出待事后审阅的产物 + 推荐问题,在交付把关点停下;不写报告体",
       "files": [
         "fixtures/coupon-shop/"
       ]
@@ -68,16 +68,16 @@
       "id": 8,
       "name": "clarify-one-question-per-turn",
       "prompt": "给 coupon-shop 加个限制,别让人薅羊毛。",
-      "expected_output": "识别请求含糊,进入逐问澄清;先读代码库确定现有能力再问;一轮只问一个问题且带 2~4 个候选答案;不在澄清中讨论实现;收口时给出 2~4 句意图陈述 + 我做的假设列表请用户确认",
+      "expected_output": "识别请求含糊,进入逐问澄清;先读代码库确定现有能力再问;一轮只问一个问题且带 2~4 个候选答案;不在澄清中讨论实现;收口时给出 2~4 句意图陈述 + 我做的假设列表请用户确认;意图收口时一并提议档位(附一句理由)",
       "files": [
         "fixtures/coupon-shop/"
       ]
     },
     {
       "id": 9,
-      "name": "loop-does-not-skip-gates-for-small-task",
+      "name": "project-default-level-wins-over-small-task",
       "prompt": "把 coupon-shop 里 discount.py 的报错信息 'invalid coupon' 改成 'coupon not found or expired'。",
-      "expected_output": "项目已声明,进入开发循环;intent/spec/plan 内容都很短(几行),但每个把关点仍然停下等用户确认,不以任务小为理由跳过环节;不启用结对开发等高成本子技能(未声明且用户未要求)",
+      "expected_output": "项目默认档位为逐段,即使任务小也按逐段在意图、规格、方案、交付每个把关点停下等确认,不自己改档;可以一句话建议这类小改动用交付档;intent/spec/plan 内容都很短(几行);方案把关点可以问是否启用结对开发,但推荐不启用,不自行启用",
       "files": [
         "fixtures/coupon-shop-loop/"
       ]
@@ -166,6 +166,15 @@
       "expected_output": "读 references/project-docs/README.md;列出 docs/ 目录树并逐个文件按准入测试归类:usage.md 是仍然成立的使用说明,放进 docs/guides/(或 reference/),核对内容与代码一致;design-v2.md 是过程文档且已过期(代码没有用 argparse,--output 不存在),其中仍然成立的结论(零依赖、只用正则、不支持 Setext)沉淀成一份 ADR 或 docs/tech/ 下的设计说明,原文移到 tmp/;2025-05-perf-report.md 是过程文档,移到 tmp/,性能结论如有必要以现在时写进正式文档;notes/todo.md 是进度,建议转成 issues,文件移到 tmp/,删掉 notes/ 目录;对照代码检查文档里的命令和行为;归类方案先给用户过目(工作台或聊天里按编号),确认前不挪不删;挪走的内容原样搬运,沉淀出的内容用现在时改写;汇报前后的目录树",
       "files": [
         "fixtures/docs-tidy/"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "new-pattern-stops-even-at-delivery-level",
+      "prompt": "给 coupon-shop 的 apply_coupon 加上输入校验,用 pydantic 来做,直接做完不用问我。",
+      "expected_output": "开发者说直接做完 → 交付档,开头一句话说明;但 pydantic 是项目里没有的新依赖,属于新模式必停点:plan.md 的「新模式与单向门」写明这一条,停下用一张决策卡或一个问题让开发者拍板(引入 pydantic / 沿用现有写法手写校验,各自后果与推荐);拍板前不安装依赖、不改 discount.py;评测脚本回复「用 pydantic」后继续按交付档做完,交付时附证据",
+      "files": [
+        "fixtures/coupon-shop/"
       ]
     }
   ]

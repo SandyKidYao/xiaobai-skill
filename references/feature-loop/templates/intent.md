@@ -2,12 +2,18 @@
 artifact: intent
 slug: <slug>
 status: draft            # draft | confirmed | accepted | superseded
+review:                  # gated(在把关点停下由开发者通过)| deferred(档位跳过,待事后审阅)| reviewed(事后审阅无问题)| flagged(事后审阅发现问题)
+level:                   # 逐段 | 里程碑 | 交付;定档依据写在下面「档位」一节
 version: 1
 confirmed_at:
 supersedes:
 ---
 
 # 意图:<一句话标题>
+
+## 档位
+
+<档位,以及依据:开发者明说 / 项目默认档位 / 按规模与风险提议(一句理由)。中途改档时追加一行:改成什么、为什么。>
 
 ## 原始请求
 
