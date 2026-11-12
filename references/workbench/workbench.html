@@ -167,6 +167,60 @@ iframe.free{width:100%;border:1px solid var(--line);border-radius:10px;backgroun
 .verdict-done.reject{background:var(--bad-soft);color:var(--bad)}
 .formerr{color:var(--bad);font-size:13px;margin-top:6px}
 
+/* 计划 */
+.pbar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:4px}
+.pbar span{display:block;height:100%;background:var(--ok)}
+.steps{list-style:none;margin:8px 0 0;padding:0}
+.stp{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.stp .sk{font:600 13px var(--mono);color:var(--muted);padding-top:2px}
+.stp .ss{font-size:12px;border-radius:99px;padding:1px 9px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.stp.done .ss{background:var(--ok-soft);color:var(--ok)} .stp.done .sk{color:var(--ok)}
+.stp.step .ss{background:var(--accent-soft);color:var(--accent)}
+.stp.blocked .ss{background:var(--bad-soft);color:var(--bad)} .stp.wait .ss{background:var(--warn-soft);color:var(--warn)}
+.stp .last{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* diff */
+.dgroup{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.dfile{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.dfile.must{border-left:4px solid var(--bad)}
+details.dfile>summary{cursor:pointer;list-style:none}
+.dhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 12px;background:var(--surface-2);font:13px var(--mono)}
+.dhead .dstat{font-size:12px;color:var(--muted)} .dstat .a{color:var(--ok)} .dstat .d{color:var(--bad)}
+.dhead .ghost{margin-left:auto;font-family:var(--sans)}
+.why{list-style:none;margin:0;padding:6px 12px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.why li{margin:2px 0} .why .lv{font-size:11.5px;font-weight:600;margin-right:6px}
+.why .lv.must{color:var(--bad)} .why .lv.skim{color:var(--ok)}
+.dcode{font:12.5px/1.55 var(--mono);overflow-x:auto}
+.dl{display:grid;grid-template-columns:44px 44px 16px 1fr 26px;width:max-content;min-width:100%}
+.dl>span{padding:0 6px;white-space:pre}
+.dl .ln{color:var(--muted);text-align:right;user-select:none}
+.dl.add{background:var(--ok-soft)} .dl.del{background:var(--bad-soft)}
+.dl.hunk{color:var(--muted);background:var(--surface-2)} .dl.hunk>span{white-space:pre-wrap}
+.dl.hot>.ln:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.dl.has>.ln:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.dl .lplus{opacity:0;border:0;background:none;color:var(--muted);padding:0;font-size:15px;line-height:1}
+.dl:hover .lplus,.dl .lplus:focus{opacity:1}
+@media (hover:none){.dl .lplus{opacity:.6}}
+.dnote{padding:4px 12px;background:var(--surface);font-family:var(--sans)}
+
+/* 控制台首页 */
+.hsec{margin:0 0 30px}
+.hsec>.ph{margin-bottom:10px}
+.trow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.trow .top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.trow .top .grow{flex:1;min-width:180px}
+.tag{font-size:12px;border-radius:99px;padding:1px 9px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.wait{background:var(--warn-soft);color:var(--warn)} .tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.bad{background:var(--bad-soft);color:var(--bad)}
+.trow .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.trow .acts button{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:3px 12px;font-size:13.5px}
+.trow .acts button.sel.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.trow .acts button.sel.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.trow ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+table.rec{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:block;overflow-x:auto}
+table.rec th,table.rec td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+table.rec th{background:var(--surface-2);font-weight:600}
+table.rec td.t{white-space:normal;min-width:180px}
+
 .offline{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;margin-top:16px;font-size:14px}
 .empty{max-width:560px;margin:15vh auto;text-align:center;color:var(--muted)}
 
@@ -184,8 +238,10 @@ iframe.free{width:100%;border:1px solid var(--line);border-radius:10px;backgroun
 "use strict";
 // ---------- 状态 ----------
 const S = {
-  board: null, notes: [], decisions: [], events: [], docs: {},
+  mode: null,    // "board" 一个工作台;"home" 项目控制台首页(探测到 api/console)
+  board: null, console: null, notes: [], decisions: [], events: [], docs: {},
   online: false, sig: "", dragging: false,
+  open: {},      // 首页上展开的折叠块:key -> true,重绘后保持
   editors: {},   // 打开的批注编辑器:key -> anchor
   drafts: {},    // 所有输入框的未保存文本:key -> text
   regions: {},   // 截图上画好、还没保存的框:key -> {x,y,w,h}
@@ -218,20 +274,34 @@ async function api(path, opts) {
   if (!r.ok) throw new Error(path + " " + r.status);
   return r.json();
 }
+async function fetchText(path) {
+  try {
+    const r = await fetch("files/" + encodePath(path), { cache: "no-store" });
+    return r.ok ? await r.text() : null;
+  } catch { return null; }
+}
 async function pull() {
+  if (S.mode === "home") {
+    const [console_, notes, decisions] = await Promise.all(["api/console", "api/notes", "api/decisions"].map(p => api(p)));
+    const docs = {};
+    for (const path of Object.keys(S.docs)) docs[path] = await fetchText(path); // 首页只取展开过的产物
+    return { console: console_, notes, decisions, docs };
+  }
   const [board, notes, decisions, events] = await Promise.all(["api/board", "api/notes", "api/decisions", "api/events"].map(p => api(p)));
   const docs = {};
   for (const p of board.panels || []) {
-    if (p.type !== "doc" || !p.path) continue;
-    try {
-      const r = await fetch("files/" + encodePath(p.path), { cache: "no-store" });
-      docs[p.path] = r.ok ? await r.text() : null;
-    } catch { docs[p.path] = null; }
+    if ((p.type !== "doc" && p.type !== "diff") || !p.path) continue;
+    docs[p.path] = await fetchText(p.path);
   }
   return { board, notes, decisions, events, docs };
 }
+async function detectMode() {
+  try { const r = await fetch("api/console", { cache: "no-store" }); S.mode = r.ok ? "home" : "board"; }
+  catch { S.mode = null; }
+}
 async function refresh() {
   if (S.dragging) return;
+  if (!S.mode) await detectMode();
   try {
     const d = await pull();
     const sig = JSON.stringify(d);
@@ -239,7 +309,7 @@ async function refresh() {
     S.online = true;
     if (sig !== S.sig || wasOffline) { S.sig = sig; Object.assign(S, d); render(); }
   } catch (e) {
-    if (S.online || !S.board) { S.online = false; render(); }
+    if (S.online || !(S.board || S.console)) { S.online = false; render(); }
   }
 }
 // 先改本地再提交,服务器按 id 合并;断线时只留在页面里,用「复制结果」带走。
@@ -486,15 +556,119 @@ function panelHtml(p) {
 }
 
 function panelText(p) {
-  const { blocks } = parseMd(p.body || "");
-  return h("div", { class: "card doc" }, blocks.map(b =>
-    b.type === "list" ? h("ul", null, b.items.map(it => h("li", { class: "blk", "data-mark": it.mark, style: { "--ind": it.ind }, html: inline(it.text) })))
-      : b.type === "code" ? h("pre", null, b.text)
-      : b.type === "h" ? h("h4", { html: inline(b.text) })
-      : h("p", { html: inline(b.text || "") })));
+  return h("div", { class: "card" }, mdView(p.body || ""));
 }
 
-const RENDER = { doc: panelDoc, decisions: panelDecisions, confirm: panelConfirm, images: panelImages, progress: panelProgress, html: panelHtml, text: panelText };
+// ---------- 计划:步骤状态取自 events.jsonl 里带 step 字段的事件 ----------
+function panelPlan(p) {
+  const items = p.items || [];
+  const lastOf = key => { let e = null; for (const x of S.events) if (x.step != null && String(x.step) === String(key)) e = x; return e; };
+  const label = { step: "进行中", note: "进行中", done: "完成", blocked: "受阻", wait: "等你" };
+  const rows = items.map(it => ({ it, e: lastOf(it.key) }));
+  const done = rows.filter(r => r.e && r.e.kind === "done").length;
+  return h("div", { class: "card" },
+    h("div", { class: "pbar" }, h("span", { style: { width: (items.length ? (done / items.length) * 100 : 0) + "%" } })),
+    h("p", { class: "small muted" }, done + "/" + items.length + " 步完成"),
+    h("ol", { class: "steps" }, rows.map(({ it, e }) => {
+      const k = e ? (e.kind === "note" ? "step" : e.kind) : "todo";
+      return h("li", { class: "stp " + k },
+        h("span", { class: "sk" }, it.key),
+        h("div", null, h("div", { html: inline(it.text || "") }),
+          it.files ? h("div", { class: "small muted" }, it.files) : null,
+          e && e.text ? h("div", { class: "last", html: inline(e.text) }) : null),
+        h("span", { class: "ss" }, e ? label[e.kind] || "进行中" : "未开始"));
+    })));
+}
+
+// ---------- diff:解析 unified diff,按分诊分组,每一行可批注 ----------
+function parseDiff(src) {
+  const lines = String(src).replace(/\r\n?/g, "\n").split("\n");
+  const files = []; let f = null, hk = null, o = 0, n = 0; const left = { o: 0, n: 0 };
+  const strip = (p, pre) => p.replace(/\t.*$/, "").replace(/^"(.*)"$/, "$1").replace(new RegExp("^" + pre + "/"), "");
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i]; let m;
+    // hunk 里还有没读完的行时,一律当内容,哪怕它以 "--- " 或 "diff " 开头
+    const inHunk = hk && (left.o > 0 || left.n > 0);
+    if (!inHunk && (m = raw.match(/^diff --git "?a\/(.+?)"? "?b\/(.+?)"?$/))) { f = { path: m[2], old: m[1], hunks: [], meta: [] }; files.push(f); hk = null; continue; }
+    // 没有 diff --git 头的 diff -u:--- 后面紧跟 +++ 才算新文件
+    if (!inHunk && raw.startsWith("--- ") && (lines[i + 1] || "").startsWith("+++ ") && (!f || hk)) { f = { path: "", old: "", hunks: [], meta: [] }; files.push(f); hk = null; }
+    if (!f) continue;
+    if (!inHunk && raw.startsWith("--- ")) { const p = strip(raw.slice(4), "a"); if (p !== "/dev/null") f.old = p; continue; }
+    if (!inHunk && raw.startsWith("+++ ")) { const p = strip(raw.slice(4), "b"); f.path = p !== "/dev/null" ? p : f.path || f.old; continue; }
+    if (!inHunk && (m = raw.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/))) {
+      o = +m[1]; n = +m[3]; left.o = m[2] == null ? 1 : +m[2]; left.n = m[4] == null ? 1 : +m[4];
+      hk = { head: raw, lines: [] }; f.hunks.push(hk); continue;
+    }
+    if (!hk) { if (raw.trim()) f.meta.push(raw); continue; }
+    if (raw === "") continue;
+    const c = raw[0];
+    if (c === "+") { hk.lines.push({ t: "add", n: n++, text: raw.slice(1) }); left.n--; }
+    else if (c === "-") { hk.lines.push({ t: "del", o: o++, text: raw.slice(1) }); left.o--; }
+    else if (c === " ") { hk.lines.push({ t: "ctx", o: o++, n: n++, text: raw.slice(1) }); left.o--; left.n--; }
+    else if (c === "\\") hk.lines.push({ t: "meta", text: raw });
+  }
+  for (const x of files) if (!x.path) x.path = x.old;
+  return files;
+}
+function panelDiff(p) {
+  const src = S.docs[p.path];
+  if (src == null) return h("div", { class: "err" }, "读不到 " + p.path + "。路径要相对于项目根目录,内容是 unified diff(git diff 的输出)。");
+  const files = parseDiff(src);
+  if (!files.length) return h("p", { class: "muted small" }, "这份 diff 是空的。");
+  const triage = p.triage || [];
+  const tri = path => triage.filter(t => t.file === path);
+  const levelOf = path => { const t = tri(path); return t.some(x => x.level === "must") ? "must" : t.length ? "skim" : "none"; };
+  const hotLine = (path, ln) => tri(path).some(t => t.level === "must" && Array.isArray(t.lines) && ln >= t.lines[0] && ln <= t.lines[1]);
+  const mine = notesWhere(a => a.kind === "line" && a.panel === p.id);
+  const fileCard = (f, level) => {
+    let adds = 0, dels = 0;
+    f.hunks.forEach(k => k.lines.forEach(l => { if (l.t === "add") adds++; if (l.t === "del") dels++; }));
+    const fnotes = mine.filter(n => n.anchor.file === f.path);
+    const reasons = tri(f.path);
+    const rows = [];
+    for (const k of f.hunks) {
+      rows.push(h("div", { class: "dl hunk" }, h("span", { class: "ln" }), h("span", { class: "ln" }), h("span"), h("span", null, k.head), h("span")));
+      for (const l of k.lines) {
+        if (l.t === "meta") { rows.push(h("div", { class: "dl hunk" }, h("span", { class: "ln" }), h("span", { class: "ln" }), h("span"), h("span", null, l.text), h("span"))); continue; }
+        const side = l.t === "del" ? "old" : "new", ln = side === "old" ? l.o : l.n;
+        const key = `l:${p.id}:${f.path}:${side}:${ln}`;
+        const anchor = { panel: p.id, kind: "line", path: p.path, file: f.path, side, line: ln, quote: l.text.trim().slice(0, 60) };
+        const at = fnotes.filter(n => n.anchor.side === side && n.anchor.line === ln);
+        rows.push(h("div", { class: "dl " + l.t + (side === "new" && hotLine(f.path, ln) ? " hot" : "") + (at.length ? " has" : "") },
+          h("span", { class: "ln" }, l.o ?? ""), h("span", { class: "ln" }, l.n ?? ""),
+          h("span", null, l.t === "add" ? "+" : l.t === "del" ? "-" : " "), h("span", null, l.text),
+          h("button", { class: "lplus", title: "批注这一行", onclick: () => openEditor(key, anchor) }, "+")));
+        if (at.length || S.editors[key]) rows.push(h("div", { class: "dnote" }, noteList(at), S.editors[key] ? editor(key, anchor, "对这一行的意见") : null));
+      }
+    }
+    const fkey = `f:${p.id}:${f.path}`, fanchor = { panel: p.id, kind: "line", path: p.path, file: f.path, side: "file", line: 0, quote: f.path };
+    const fileNotes = fnotes.filter(n => n.anchor.side === "file");
+    const head = h("div", { class: "dhead" }, h("b", null, f.path),
+      h("span", { class: "dstat" }, h("span", { class: "a" }, "+" + adds), " ", h("span", { class: "d" }, "-" + dels)),
+      h("button", { class: "ghost", onclick: e => { e.preventDefault(); openEditor(fkey, fanchor); } }, "批注文件"));
+    const body = [
+      reasons.length ? h("ul", { class: "why" }, reasons.map(t => h("li", null,
+        h("span", { class: "lv " + t.level }, t.level === "must" ? "必看" : "可略"),
+        Array.isArray(t.lines) ? h("code", null, "L" + t.lines[0] + "-" + t.lines[1]) : null, " ",
+        h("span", { html: inline(t.reason || "") })))) : null,
+      fileNotes.length || S.editors[fkey] ? h("div", { class: "dnote" }, noteList(fileNotes), S.editors[fkey] ? editor(fkey, fanchor, "对这个文件的意见") : null) : null,
+      f.meta.length && !f.hunks.length ? h("p", { class: "small muted", style: { padding: "6px 12px" } }, f.meta.join(" · ")) : null,
+      h("div", { class: "dcode" }, rows)];
+    if (level === "skim") {
+      const ok = S.open[fkey] || fnotes.length > 0;
+      return h("details", { class: "dfile", open: ok, ontoggle: e => (S.open[fkey] = e.currentTarget.open) }, h("summary", null, head), body);
+    }
+    return h("div", { class: "dfile" + (level === "must" ? " must" : "") }, head, body);
+  };
+  const groups = [["must", "必看"], ["none", "未分诊"], ["skim", "可略 · 默认折叠,理由和证据在每个文件开头"]];
+  return groups.map(([lv, title]) => {
+    const fs = files.filter(f => levelOf(f.path) === lv);
+    if (!fs.length) return null;
+    return [h("div", { class: "dgroup" }, title + " · " + fs.length + " 个文件"), fs.map(f => fileCard(f, lv))];
+  });
+}
+
+const RENDER = { doc: panelDoc, decisions: panelDecisions, confirm: panelConfirm, images: panelImages, progress: panelProgress, html: panelHtml, text: panelText, plan: panelPlan, diff: panelDiff };
 
 function panel(p, idx) {
   const key = "p:" + p.id, anchor = { panel: p.id, kind: "panel" };
@@ -562,7 +736,9 @@ function digest() {
     out.push("", "## 批注");
     for (const n of open) {
       const a = n.anchor || {}, p = (b.panels || []).find(x => x.id === a.panel) || {};
-      const where = a.kind === "block" ? `${a.path}:${a.line}「${a.quote}」` : a.kind === "region" ? `${p.title || a.panel} / ${a.image} 框(${a.x},${a.y},${a.w},${a.h})` : p.title || a.panel;
+      const where = a.kind === "block" ? `${a.path}:${a.line}「${a.quote}」`
+        : a.kind === "line" ? (a.side === "file" ? `${a.file}(整个文件)` : `${a.file}:${a.line}${a.side === "old" ? "(删除行,旧行号)" : ""}「${a.quote}」`)
+        : a.kind === "region" ? `${p.title || a.panel} / ${a.image} 框(${a.x},${a.y},${a.w},${a.h})` : p.title || a.panel;
       out.push(`- #${noteNo(n)} [${where}] ${n.text}`);
     }
   }
@@ -574,17 +750,146 @@ async function copyDigest(btn) {
   catch { window.prompt("复制下面的内容:", text); }
 }
 
+// ---------- 控制台首页 ----------
+const VERDICT_LABEL = { approve: "通过", "approve-with-notes": "带备注通过", reject: "退回" };
+const fmtDate = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); };
+const taskUrl = t => `t/${t.kind}/${encodeURIComponent(t.slug)}/`;
+
+function mdView(src) {
+  const { blocks } = parseMd(src || "");
+  return h("div", { class: "doc" }, blocks.map(b =>
+    b.type === "list" ? h("ul", null, b.items.map(it => h("li", { class: "blk", "data-mark": it.mark, style: { "--ind": it.ind }, html: inline(it.text) })))
+      : b.type === "code" ? h("pre", null, b.text)
+      : b.type === "h" ? h("h" + Math.min(b.level + 1, 4), { html: inline(b.text) })
+      : b.type === "table" ? h("table", null, h("thead", null, h("tr", null, b.rows[0].map(c => h("th", { html: inline(c) })))),
+          h("tbody", null, b.rows.slice(1).map(r => h("tr", null, r.map(c => h("td", { html: inline(c) }))))))
+      : b.type === "quote" ? h("blockquote", { html: inline(b.text) })
+      : b.type === "hr" ? h("hr") : h("p", { html: inline(b.text || "") })));
+}
+
+function homeSection(id, num, title, note, body) {
+  return h("section", { class: "hsec", id },
+    h("div", { class: "ph" }, h("span", { class: "num" }, num), h("h2", null, title)),
+    note ? h("p", { class: "pnote", html: inline(note) }) : null, body);
+}
+
+function renderHome(app) {
+  const c = S.console, tasks = c.tasks || [];
+  document.title = "控制台 · " + (c.root || "") + " · xiaobai";
+  const seen = (decision("seen") || {}).value || "";
+
+  // 待处理:停在把关点的任务 + 档位跳过、待事后审阅的产物
+  const gates = tasks.filter(t => t.board && t.board.gate && !t.board.gate.verdict);
+  const reviewTasks = tasks.map(t => ({ t, arts: t.artifacts.filter(a => a.review === "deferred") })).filter(x => x.arts.length);
+  const reviews = reviewTasks.flatMap(x => x.arts);
+  const reviewRow = ({ t, arts }) => {
+    const rid = a => "review:" + a.path;
+    // AI 同步后会给条目加 synced: true;产物再次待审时,旧条目不算数,页面重新写入时把 synced 清掉
+    const live = a => { const d = decision(rid(a)); return d && !d.synced ? d : {}; };
+    const set = (list, value, note) => list.forEach(a => {
+      const cur = live(a);
+      upsert("decisions", { id: rid(a), kind: "review", key: a.path, value, note: note ?? cur.note ?? "", synced: false, source: "user" });
+    });
+    const marked = arts.filter(a => live(a).value);
+    const flaggedN = arts.filter(a => live(a).value === "flagged").length;
+    const artRow = a => {
+      const id = rid(a), cur = live(a), dk = "rv:" + id, okey = "o:" + a.path;
+      const toggle = async e => {
+        S.open[okey] = e.currentTarget.open;
+        if (S.open[okey] && S.docs[a.path] === undefined) { S.docs[a.path] = await fetchText(a.path); render(); }
+      };
+      return h("div", { style: { marginTop: "8px" } },
+        h("details", { class: "fold", open: !!S.open[okey], ontoggle: toggle },
+          h("summary", null, a.name + ".md", cur.value ? (cur.value === "flagged" ? " · 你标了有问题" : " · 你标了看过") : ""),
+          S.docs[a.path] === undefined ? h("p", { class: "small muted" }, "读取中…") : S.docs[a.path] === null ? h("div", { class: "err" }, "读不到 " + a.path)
+            : h("div", { class: "card" }, mdView(S.docs[a.path])),
+          h("div", { class: "acts" },
+            h("button", { class: cur.value === "reviewed" ? "sel ok" : "", onclick: () => set([a], "reviewed") }, "这份没问题"),
+            h("button", { class: cur.value === "flagged" ? "sel bad" : "", onclick: () => set([a], "flagged") }, "这份有问题")),
+          cur.value === "flagged" || cur.note || S.drafts[dk] != null
+            ? h("textarea", { "data-draft": dk, placeholder: "哪里有问题?AI 会按这条回到对应环节",
+                oninput: e => (S.drafts[dk] = e.target.value),
+                onchange: e => { delete S.drafts[dk]; set([a], cur.value || "flagged", e.target.value.trim()); } }, S.drafts[dk] ?? cur.note ?? "") : null));
+    };
+    return h("div", { class: "trow" },
+      h("div", { class: "top" },
+        h("span", { class: "grow" }, t.board ? h("a", { href: taskUrl(t) }, t.title || t.slug) : h("b", null, t.title || t.slug)),
+        t.level ? h("span", { class: "tag" }, t.level + "档") : null,
+        h("span", { class: "tag " + (flaggedN ? "bad" : marked.length === arts.length ? "ok" : "wait") },
+          flaggedN ? flaggedN + " 份有问题,待 AI 处理" : marked.length === arts.length ? "已标记,待 AI 同步" : arts.length + " 份待审:" + arts.map(a => a.name).join("、"))),
+      h("div", { class: "acts" },
+        h("button", { class: marked.length === arts.length && !flaggedN ? "sel ok" : "", onclick: () => set(arts.filter(a => live(a).value !== "flagged"), "reviewed") }, "都看过了,没问题")),
+      h("details", { class: "fold", open: !!S.open["g:" + t.slug], ontoggle: e => (S.open["g:" + t.slug] = e.currentTarget.open) },
+        h("summary", null, "逐份展开回看"), arts.map(artRow)));
+  };
+  const pending = [
+    gates.map(t => h("div", { class: "trow" }, h("div", { class: "top" },
+      h("span", { class: "grow" }, h("a", { href: taskUrl(t) }, t.title || t.slug)),
+      h("span", { class: "tag wait" }, "等你把关:" + t.board.gate.label),
+      t.level ? h("span", { class: "tag" }, t.level + "档") : null))),
+    reviewTasks.map(reviewRow)].flat();
+
+  // 系统变化:上次标记"看过"之后验收的任务,以及经你拍板的新模式与单向门
+  const changed = tasks.filter(t => t.accepted && (!seen || (t.acceptedAt || t.updatedAt) > seen));
+  const changes = changed.length
+    ? changed.map(t => h("div", { class: "trow" },
+        h("div", { class: "top" }, h("span", { class: "grow" }, t.board ? h("a", { href: taskUrl(t) }, t.title || t.slug) : h("b", null, t.title || t.slug)),
+          t.level ? h("span", { class: "tag" }, t.level + "档") : null, h("span", { class: "tag" }, fmtDate(t.acceptedAt || t.updatedAt))),
+        t.patterns.length ? h("ul", null, t.patterns.map(x => h("li", { html: inline(x) }))) : h("p", { class: "small muted" }, "没有新模式或单向门。")))
+    : [h("p", { class: "muted small" }, seen ? "你上次看过之后没有新验收的任务。" : "还没有验收的任务。")];
+  const markSeen = h("button", { class: "ghost", onclick: () => upsert("decisions", { id: "seen", kind: "seen", key: "seen", value: now(), source: "user" }) }, "这些我都看过了");
+
+  // 档位与记录
+  const loop = tasks.filter(t => t.kind === "feature-loop");
+  const count = (arr, fn) => arr.filter(fn).length;
+  const levels = ["逐段", "里程碑", "交付"].map(l => l + " " + count(loop, t => t.level === l)).join(" · ");
+  const rejects = count(loop, t => t.board && t.board.history.some(g => g.value === "reject"));
+  const flagged = count(loop, t => t.artifacts.some(a => a.review === "flagged"));
+  const reviewOf = t => {
+    const r = t.artifacts.map(a => a.review);
+    const d = r.filter(x => x === "deferred").length, f = r.filter(x => x === "flagged").length;
+    return f ? h("span", { class: "tag bad" }, f + " 份有问题") : d ? h("span", { class: "tag wait" }, d + " 份待审") : h("span", { class: "tag ok" }, "无待审");
+  };
+  const lastVerdict = t => { const hs = t.board ? t.board.history : []; const g = hs[hs.length - 1]; return g ? VERDICT_LABEL[g.value] || g.value : "—"; };
+  const record = h("div", null,
+    h("p", { class: "small muted" }, "档位:" + levels + "。退回过 " + rejects + " 个,事后审阅发现问题 " + flagged + " 个。"),
+    h("table", { class: "rec" }, h("thead", null, h("tr", null, ["任务", "档位", "最近一次把关", "审阅", "状态", "更新"].map(x => h("th", null, x)))),
+      h("tbody", null, tasks.map(t => h("tr", null,
+        h("td", { class: "t" }, t.board ? h("a", { href: taskUrl(t) }, t.title || t.slug) : t.title || t.slug),
+        h("td", null, t.level || "—"), h("td", null, lastVerdict(t)), h("td", null, t.kind === "feature-loop" ? reviewOf(t) : "—"),
+        h("td", null, t.accepted ? "已验收" : t.kind === "workbench" ? "工作台" : "进行中"), h("td", null, fmtDate(t.updatedAt)))))));
+
+  app.replaceChildren(...[
+    h("div", { class: "bar" },
+      h("span", { class: "pill " + (S.online ? "on" : "off") }, h("i"), S.online ? "已连接,自动保存" : "未连接"),
+      h("span", { class: "muted" }, c.root || ""),
+      h("nav", null, h("a", { href: "#pending" }, "待处理"), h("a", { href: "#changes" }, "系统变化"), h("a", { href: "#record" }, "档位与记录"))),
+    S.online ? null : h("div", { class: "offline" }, "没连上服务器:页面上的操作只留在这里。重启服务器后会自动恢复。"),
+    h("header", { class: "hero" }, h("div", { class: "stage" }, "xiaobai 控制台"), h("h1", null, c.root || "项目"),
+      h("p", { class: "summary" }, `${gates.length} 个任务等你把关,${reviews.length} 份产物待事后审阅,${changed.length} 个任务在你上次看过之后验收。`),
+      gates.length || reviews.length ? h("div", { class: "focus" }, h("b", null, "先看这里"), "下面「待处理」从上到下处理;点「看过了」「有问题」后回聊天说一声,AI 会同步。") : null),
+    homeSection("pending", "01", "待处理", "等你把关的任务点进去处理;档位跳过的产物在这里展开回看。", pending.length ? pending : [h("p", { class: "muted small" }, "没有等你的事。")]),
+    homeSection("changes", "02", "系统变化", seen ? "自 " + fmtDate(seen) + " 你标记看过之后。" : "全部已验收的任务。", [changes, changed.length ? markSeen : null]),
+    homeSection("record", "03", "档位与记录", null, record)].flat(Infinity).filter(x => x != null));
+}
+
 // ---------- 整页渲染 ----------
 function render() {
   const app = $("#app");
-  if (!S.board) {
-    app.replaceChildren(h("div", { class: "empty" }, h("h2", null, "没连上工作台服务器"),
-      h("p", null, "在项目根目录运行 ", h("code", null, "node <skill>/references/workbench/serve.mjs <工作台目录>"), ",再打开它打印的地址。")));
-    return;
-  }
   // 重绘前记下焦点和光标,重绘后还原,轮询刷新不打断输入。
   const act = document.activeElement, dk = act && act.dataset ? act.dataset.draft : null;
   const sel = dk ? [act.selectionStart, act.selectionEnd] : null;
+  const restore = () => {
+    if (!dk) return;
+    const t = $(`[data-draft="${CSS.escape(dk)}"]`);
+    if (t) { t.focus(); if (sel) try { t.setSelectionRange(sel[0], sel[1]); } catch {} }
+  };
+  if (S.mode === "home" && S.console) { renderHome(app); restore(); return; }
+  if (!S.board) {
+    app.replaceChildren(h("div", { class: "empty" }, h("h2", null, "没连上工作台服务器"),
+      h("p", null, "在项目根目录运行 ", h("code", null, "node <skill>/references/workbench/serve.mjs --project"), ",再打开它打印的地址。")));
+    return;
+  }
   const b = S.board;
   document.title = (b.title || "工作台") + " · xiaobai";
   const asks = (b.panels || []).filter(p => p.type === "decisions" || p.type === "confirm").flatMap(p => p.items || []);
@@ -605,10 +910,7 @@ function render() {
       b.focus ? h("div", { class: "focus" }, h("b", null, "这一轮需要你做的"), h("span", { html: inline(b.focus) })) : null),
     (b.panels || []).map(panel),
     gateSection()].flat(Infinity).filter(x => x != null));
-  if (dk) {
-    const t = $(`[data-draft="${CSS.escape(dk)}"]`);
-    if (t) { t.focus(); if (sel) try { t.setSelectionRange(sel[0], sel[1]); } catch {} }
-  }
+  restore();
 }
 
 refresh().then(() => { if (!S.board) render(); });

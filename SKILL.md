@@ -174,7 +174,7 @@ xiaobai 管协作的节奏和管线的规范,内容的工艺交给专门的 SKIL
 - **正式文档**(项目初始化的 vision.md、设计规范、架构、ADR、工程约定,以及沉淀出来的结论)放 `docs/` 下的固定分类,结构见「项目文档」。
 - 各子技能说的"项目 CLAUDE.md"指项目给 Agent 的说明文件的正本:正本是 AGENTS.md(CLAUDE.md 只引用它)时,声明写进 AGENTS.md。规则见「项目文档」。
 - HTML 文件名以当天真实日期开头(`YYYY-MM-DD-`),交付时给绝对路径。
-- **工作台**的数据(`board.json`、`decisions.json`、`notes.json`、`events.jsonl`)是过程产物:开发循环的放在它的产物目录 `<slug>/board/`,其他场景放 `tmp/xiaobai/workbench/<slug>/`。工作台页面本身不复制,由 skill 自带的模板渲染。
+- **工作台**的数据(`board.json`、`decisions.json`、`notes.json`、`events.jsonl`)是过程产物:开发循环的放在它的产物目录 `<slug>/board/`,其他场景放 `tmp/xiaobai/workbench/<slug>/`。控制台首页的数据放 `tmp/xiaobai/console/`。工作台页面本身不复制,由 skill 自带的模板渲染;一个项目一个常驻控制台。
 
 ## 共同的语言风格
 

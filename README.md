@@ -22,7 +22,7 @@ AI 写代码已经很快,软件开发的瓶颈转到了人身上:开发者没法
 
 **理解与决策组件:减轻人的负担**
 
-- **工作台**(workbench):要开发者集中做判断时(把关、裁决、逐条确认、对着截图画框批注、看长时间工作的进展),给一个本地网页。AI 只写 JSON 数据,页面由 skill 自带的固定模板渲染,开发者的选择和批注写回文件,AI 下一轮读取。需要 Node 18+。
+- **工作台**(workbench):研发过程中和开发者交互的主界面。一个项目一个常驻的本地控制台:首页列出等你把关的任务、待事后审阅的产物、系统变化、档位与记录;点进去是各任务的工作台,有决策卡、逐条确认、文档和截图批注、计划视图,以及按「必看 / 可略」分诊、可以逐行批注的 diff。AI 只写 JSON 数据,页面由 skill 自带的固定模板渲染,开发者的选择和批注写回文件,AI 下一轮读取。需要 Node 18+。
 - **快问快答**(qa):做完工作后不写长报告,结论先行 + 推荐问题,让开发者按自己关心的顺序把全貌问出来。所有子技能收尾的默认方式。
 - **讲解页**(explain-code):讲解 diff/PR/代码时,生成"背景 → 直觉 → 代码 → 测验"结构的讲解页,先建立心智模型再看实现。
 - **汇报页**(html-report):内容里有数据对比、结构、流程、前后变化时,生成图表化、可交互的自包含 HTML 页面;系统架构全景用 archify。同时定义所有展示型 HTML 产物共用的规范。
@@ -36,7 +36,7 @@ AI 写代码已经很快,软件开发的瓶颈转到了人身上:开发者没法
 SKILL.md                         索引:定位、结构、开发管线规则、子技能地图、组合原则、SKILL 推荐、铁律、目录约定
 references/
   step-guide/  qa/  html-report/  explain-code/  quiz/  clarify/
-  workbench/                     README(协议)+ workbench.html(固定模板)+ serve.mjs(零依赖本地服务器)
+  workbench/                     README(协议)+ workbench.html(固定模板:控制台首页与任务页)+ serve.mjs(零依赖本地服务器)
   pair-dev/                      README + 搭档接入、协议简报、核实规则、升级报告
   user-eval/                     README + 人设写法
   feature-loop/                  README + templates/(intent、spec、plan、verify)
