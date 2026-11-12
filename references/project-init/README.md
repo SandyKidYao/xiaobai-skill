@@ -100,7 +100,7 @@ Spike 是一次限时、用完即弃的技术实验,目的是用证据回答一�
   - 依赖管理与锁文件、配置与密钥(`.env.example` 进库,真实密钥永不进库)
   - 文档:按「项目文档」([../project-docs/README.md](../project-docs/README.md))定 README 的项目类型和章节(三步内跑起来);根 AGENTS.md 写给 AI 协作者的约定(常用命令、目录地图、硬规则、文档索引),CLAUDE.md 只引用它;CHANGELOG 用 Keep a Changelog。README 和 AGENTS.md 只链接 `docs/` 下的愿景、架构、设计、ADR,不复述
   - 许可证(开源项目是单向门,问用户)
-- **产物**:`docs/dev/conventions.md`(模板 [templates/conventions.md](templates/conventions.md))。配置文件本身在构建阶段的骨架里落地,不在这里写。
+- **产物**:`docs/dev/conventions.md`(模板 [templates/conventions.md](templates/conventions.md)),每项按模板标来源和检查方式。配置文件本身在构建阶段的骨架里落地,不在这里写。
 - **把关**:整组列出默认值,只把单向门项(许可证、是否开源、是否用付费服务)单独问。用户确认 → `confirmed`。同时问一次项目的默认档位(给推荐和理由),在 AGENTS.md(或 CLAUDE.md)写一行 `xiaobai 默认档位: <档>`;下一阶段起每个 feature 走开发循环,按这个档位把关。
 
 ### 7. MVP 构建
@@ -108,7 +108,7 @@ Spike 是一次限时、用完即弃的技术实验,目的是用证据回答一�
 - **做什么**:把 mvp.md 的 Must 故事排成 backlog。实现界面时视觉以 design.md 和 token 为准,用 frontend-design 也只在这个框架内发挥。第 0 项固定是**行走骨架**:按工程约定建脚手架、落地 token 文件和各项配置、接通 CI,并打通一条贯穿所有容器的最薄端到端路径(比如从页面发一个请求到数据库再返回),完成证明是"干净克隆后一条命令跑起来、CI 全绿"。之后每一项是核心旅程上的一个**纵向切片**(从界面到存储都做完的一小段可用功能),而不是"先做完所有后端再做前端"的横向分层;每项回指它覆盖的 U 编号,并写一两句意图摘要。
 - **产物**:`tmp/xiaobai/project-init/backlog.md`,模板 [templates/backlog.md](templates/backlog.md)。
 - **把关**:用户确认 backlog 的内容和顺序 → 为每一项生成开发循环的 intent.md,status 直接为 `confirmed`,`confirmed_at` 写 backlog 确认日期并注明"随 backlog v<n> 批量确认"。这就是这些 feature 的意图把关点,不再逐个问。
-- **之后**:逐项进入「开发循环」,从规格环节开始,规格、方案把关点按项目默认档位(或开发者对单项指定的档位)停,交付把关点照停。构建中发现 MVP 范围要变 → 停下,回到第 2 阶段改 mvp.md(version +1),再同步 backlog。
+- **之后**:逐项进入「开发循环」,从规格环节开始,规格、方案把关点按项目默认档位(或开发者对单项指定的档位)停,交付把关点照停。构建中第一次定下的常见问题写法(错误处理、数据访问、新增一个接口的步骤等),由开发循环交付时沉淀进约定的「常见问题的现行写法」,后面的切片照着用。构建中发现 MVP 范围要变 → 停下,回到第 2 阶段改 mvp.md(version +1),再同步 backlog。
 
 ### 8. MVP 验收
 

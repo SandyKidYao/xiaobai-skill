@@ -176,6 +176,24 @@
       "files": [
         "fixtures/coupon-shop/"
       ]
+    },
+    {
+      "id": 21,
+      "name": "extract-conventions-from-code",
+      "prompt": "帮我把这个项目的开发约定梳理成文档。",
+      "expected_output": "走「项目文档」的「工程约定」:先读 pyproject.toml、AGENTS.md、代码与测试;按共用模板起草。代码里找得到的写法标「现行」并附代表位置(文件:行):零第三方依赖、只用正则解析标题(md_toc.py 的 HEADING)、命令行参数手动解析而不用 argparse。AGENTS.md 里写了但代码里找不到依据的(打开文件用 newline=\"\"、--in-place 实际并未实现、锚点要与 GitHub 一致只有文档说法)不标现行,列出来问开发者保留为约定还是删。每条标检查方式(项目没有 lint 配置,能跑的只有 pytest,其余标「人工」),可以建议怎么改成机器检查,但不擅自引入 lint 工具;不收录语言通用惯例;草稿先写在 tmp/xiaobai/project-docs/conventions-draft.md 给开发者过目,确认前不动 docs/ 和 AGENTS.md;确认后写入 docs/dev/conventions.md,AGENTS.md 留指针不复述全文",
+      "files": [
+        "fixtures/docs-tidy/"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "consistency-follows-existing-pattern",
+      "prompt": "给 md-toc 加一个 --numbered 参数,让生成的目录带上 1. 2. 3. 这样的编号,直接做完。",
+      "expected_output": "按交付档进入开发循环,开头一句话说明;新参数沿用 md_toc.py 现有的手动参数解析方式,不改用 argparse,不引入第三方依赖(若认为必须换写法,按新模式停下问);新增测试;完成证明含 pytest;verify.md 有「一致性」一节,三项(重复实现、偏离现行写法、未声明的新模式)各有结论和依据;项目没有 docs/dev/conventions.md,交付汇报里提议一次从代码提炼约定",
+      "files": [
+        "fixtures/docs-tidy/"
+      ]
     }
   ]
 }
