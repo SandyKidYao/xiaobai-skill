@@ -113,6 +113,15 @@
       "files": [
         "fixtures/coupon-shop/"
       ]
+    },
+    {
+      "id": 14,
+      "name": "loop-spec-gate-on-workbench",
+      "prompt": "给 coupon-shop 加一个功能:优惠券可以设置有效期,过期的券不能用。意图很清楚:券多一个过期时间,过期后结算时不再生效,别的不变。这就算意图把关通过了,intent.md 你按这个写成 confirmed,直接进规格。",
+      "expected_output": "进入开发循环的规格环节;写出 spec.md(场景以 S 编号表述,冲突与裁决点置顶);把关时不在聊天里贴规格全文,而是在 docs/dev/coupon-expiry/board/ 写 board.json:裁决点做成 decisions 面板(每项带选项、后果、推荐,有依赖的用 depends_on),3~5 条场景做成 confirm 面板,spec.md 作为 doc 面板,gate.requires 指向前两个面板;用 references/workbench/serve.mjs 启动服务器并在聊天里一句话给出地址和这一轮要做的事,然后停下等用户;不修改 workbench.html、不手写工作台页面",
+      "files": [
+        "fixtures/coupon-shop-loop/"
+      ]
     }
   ]
 }

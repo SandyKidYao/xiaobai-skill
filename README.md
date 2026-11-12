@@ -1,6 +1,8 @@
 # xiaobai skill(小白)
 
-一个优化 AI 与用户协作方式的 Agent SKILL:用小步交互替代一次性长文,并为开发工作提供带把关点的流程。由十个彼此独立、可相互组合的子技能构成,`SKILL.md` 是索引,每个子技能的完整内容在 `references/<name>/README.md`。
+优化 AI 与用户协作的 Agent SKILL：以小步交互替代一次性长文，让用户更容易理解进展、表达反馈并参与关键决策。既适用于日常的分步指导、需求澄清、代码讲解与成果汇报，也覆盖结对开发、用户视角验证，以及从零规划到 MVP 的完整开发过程。在开发流程中，通过明确的阶段产物和用户确认的把关点，让需求、方案与交付逐步对齐。
+
+包含十一个可独立使用、自由组合的子技能，由 AI 根据任务情境选用和衔接。索引见 `SKILL.md`，详情见 `references/<name>/README.md`。
 
 **沟通类子技能:**
 
@@ -11,11 +13,13 @@
 - **测验**(quiz):检验用户是否真的理解了。快问快答帮用户建立认知,测验帮用户巩固认知。
 - **逐问澄清**(clarify):请求含糊时一轮只问一个问题,把真正的空填上,收敛成用户能一眼确认的意图陈述。
 
+- **工作台**(workbench):要用户集中做判断时(把关、裁决、逐条确认、对着截图画框批注、看长时间工作的进展),给一个本地网页。AI 只写 JSON 数据,页面由 skill 自带的固定模板渲染,用户的选择和批注写回文件,AI 下一轮读取。需要 Node 18+。
+
 **工作类子技能:**
 
 - **结对开发**(pair-dev):重要编码任务由两个 AI Agent 结对完成。编码前对齐方案,编码后由搭档 Agent(优先异构模型,如 Codex/Gemini CLI)交叉 review;每条 review 结论先核实再修;同一问题往复 3 次未解决则生成 HTML 报告向用户升级上报。
 - **用户视角验证**(user-eval):交付物完成后,派出彼此隔离的虚拟用户在真实入口办自己的事,从行为轨迹里读出反馈。结对开发防"实现错了",这个防"做对了但用户用不上"。
-- **开发循环**(feature-loop):把一件开发工作分成意图 → 规格 → 方案 → 实现 → 自测 → 交付六个环节,每个环节留一份产物(intent.md、spec.md、plan.md、verify.md),意图、规格、方案、交付四个环节各有一个必须由用户确认的把关点。方法来自 Anthropic 的 [AI-native SDLC playbook](https://claude.com/blog/the-ai-native-sdlc-playbook),取其需求确认到开发自测的部分。项目 CLAUDE.md 里声明一行即可让该项目的所有开发请求走这个流程。
+- **开发循环**(feature-loop):把一件开发工作分成意图 → 规格 → 方案 → 实现 → 自测 → 交付六个环节,每个环节留一份产物(intent.md、spec.md、plan.md、verify.md),意图、规格、方案、交付四个环节各有一个必须由用户确认的把关点,把关在工作台上一次做完,决策和批注随产物留档。方法来自 Anthropic 的 [AI-native SDLC playbook](https://claude.com/blog/the-ai-native-sdlc-playbook),取其需求确认到开发自测的部分。项目 CLAUDE.md 里声明一行即可让该项目的所有开发请求走这个流程。
 - **项目初始化**(project-init):带一个新项目从零走到第一个 MVP:愿景(Vision/Mission)→ MVP 需求 → 体验设计(线框、品牌与 UX 规范、配色)→ 架构与选型(含 ADR)→ Spike → 工程约定 → MVP 构建 → MVP 验收。难以回头的决定(目标用户、MVP 范围、品牌性格、主技术栈)逐个与用户讨论确认,容易改的按惯例给默认值让用户批量过目;MVP 构建阶段把 backlog 逐项交给开发循环。
 
 子技能之间没有层级,由 AI 在运行时按情境组合:开发循环的意图环节用逐问澄清取信息,用户不会填时换分步指导;实现环节用结对开发;自测环节用用户视角验证;项目初始化的构建阶段逐项交给开发循环;所有收尾用快问快答。
@@ -26,6 +30,7 @@
 SKILL.md                         索引:子技能地图、组合原则、SKILL 推荐、铁律、目录约定
 references/
   step-guide/  qa/  html-report/  explain-code/  quiz/  clarify/
+  workbench/                     README(协议)+ workbench.html(固定模板)+ serve.mjs(零依赖本地服务器)
   pair-dev/                      README + 搭档接入、协议简报、核实规则、升级报告
   user-eval/                     README + 人设写法
   feature-loop/                  README + templates/(intent、spec、plan、verify)
@@ -50,7 +55,7 @@ evals/                           测试用例与 fixture
 xiaobai 开发循环产物目录: docs/dev/
 ```
 
-之后该项目内任何会改变软件行为的请求都会进入流程,并在每个把关点等你确认。
+之后该项目内任何会改变软件行为的请求都会进入流程,并在每个把关点等你确认。把关时 AI 会给你一个本地网页地址:在上面选择、逐条确认、批注,点「通过」或「退回」,再回聊天说一声即可。
 
 ## 从零开始一个新项目
 

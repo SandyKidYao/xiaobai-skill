@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xiaobai 工作台</title>
+<link rel="icon" href="data:,">
+<!--
+  xiaobai 工作台模板。AI 不改这个文件,只写数据:
+  board.json(内容)、events.jsonl(进展);用户的批注与决策写回 notes.json、decisions.json。
+  协议见同目录 README.md。所有数据都按纯文本渲染,不执行其中的任何 HTML 或脚本。
+-->
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#fff; --surface-2:#efede7; --line:#dcd8cf;
+  --text:#1d1c1a; --muted:#66625a; --accent:#2b4fa8; --accent-soft:#e3e9f7; --on-accent:#fff;
+  --ai:#6a3fa0; --ai-soft:#eee6f7; --user:#2b4fa8; --user-soft:#e3e9f7;
+  --warn:#9a5b00; --warn-soft:#fbefd9; --ok:#2d6a3e; --ok-soft:#e0f0e4; --bad:#a3332b; --bad-soft:#f8e3e0;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16171a; --surface:#1f2125; --surface-2:#282a2f; --line:#3a3d44;
+  --text:#ecebe7; --muted:#a19d95; --accent:#8fa9ef; --accent-soft:#25304a; --on-accent:#10131a;
+  --ai:#c1a2ea; --ai-soft:#352a45; --user:#8fa9ef; --user-soft:#25304a;
+  --warn:#e9b45c; --warn-soft:#3d3020; --ok:#86c99a; --ok-soft:#203528; --bad:#ef9a90; --bad-soft:#40231f;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 var(--sans)}
+main{max-width:960px;margin:0 auto;padding:0 16px 120px}
+h1{font-size:25px;line-height:1.3;margin:0 0 6px}
+h2{font-size:18px;margin:0}
+h3{font-size:15px;margin:0}
+p{margin:6px 0}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+pre{font:12.5px/1.6 var(--mono);white-space:pre;overflow-x:auto;background:var(--surface-2);border-radius:8px;padding:12px 14px;margin:8px 0}
+button{font:inherit;color:inherit;cursor:pointer}
+textarea{width:100%;font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;min-height:42px}
+textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.muted{color:var(--muted)} .small{font-size:13px}
+
+/* 顶栏 */
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.on{background:var(--ok-soft);color:var(--ok)} .pill.off{background:var(--warn-soft);color:var(--warn)}
+.bar nav{display:flex;gap:12px;flex-wrap:wrap;margin-left:auto}
+.bar nav a{color:var(--muted);text-decoration:none} .bar nav a:hover{color:var(--accent)}
+.ghost{font-size:12.5px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.ghost:hover{color:var(--accent);border-color:var(--accent)}
+
+/* 页首 */
+.hero{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:18px 22px;margin:20px 0 26px}
+.hero .stage{font-size:12.5px;color:var(--muted)}
+.hero .summary{font-size:16.5px;line-height:1.6;margin:4px 0 0}
+.focus{margin-top:14px;background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.focus b{display:block;font-size:12px;letter-spacing:.04em}
+
+/* 面板 */
+section.panel{margin:0 0 32px;scroll-margin-top:56px}
+.ph{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.ph .num{font:600 13px var(--mono);color:var(--accent)}
+.ph .ghost{margin-left:auto}
+.pnote{color:var(--muted);font-size:14px;margin:0 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.err{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px}
+
+/* 文档 */
+.doc{padding:6px 16px 10px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.meta span{font:12px var(--mono);background:var(--surface-2);color:var(--muted);border-radius:6px;padding:1px 8px}
+.blk{position:relative;border-radius:6px;padding:2px 34px 2px 8px;margin:0 -8px}
+.blk:hover{background:var(--surface-2)}
+.blk.has{box-shadow:inset 3px 0 0 var(--accent)}
+.blk>.add{position:absolute;right:4px;top:4px;opacity:0;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;width:24px;height:22px;line-height:18px;font-size:15px;padding:0}
+.blk:hover>.add,.blk>.add:focus{opacity:1}
+@media (hover:none){.blk>.add{opacity:.6}}
+.doc h1,.doc h2,.doc h3,.doc h4{margin:14px 0 4px;line-height:1.35}
+.doc h1{font-size:21px} .doc h2{font-size:18px} .doc h3{font-size:16px} .doc h4{font-size:15px}
+.doc ul,.doc ol{margin:4px 0;padding-left:0;list-style:none}
+.doc li.blk{padding-left:calc(22px + var(--ind,0) * 18px)}
+.doc li.blk::before{content:attr(data-mark);position:absolute;left:calc(8px + var(--ind,0) * 18px);color:var(--muted)}
+.doc blockquote{margin:4px 0;border-left:3px solid var(--line);padding-left:10px;color:var(--muted)}
+.doc table{border-collapse:collapse;font-size:13.5px;margin:6px 0;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+.doc th{background:var(--surface-2)}
+.doc hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.lnk{text-decoration:underline dotted;color:var(--muted)}
+details.fold>summary{cursor:pointer;color:var(--muted);font-size:13.5px;padding:4px 0}
+
+/* 批注 */
+.notes{list-style:none;padding:0;margin:6px 0}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;border-left:3px solid var(--user);background:var(--user-soft);padding:6px 10px;border-radius:0 8px 8px 0;margin-bottom:6px}
+.note.ai{border-left-color:var(--ai);background:var(--ai-soft)}
+.note.resolved{opacity:.6}
+.note .who{font-size:11.5px;font-weight:600;white-space:nowrap}
+.note .body{flex:1;min-width:0}
+.note .reply{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line);color:var(--muted)}
+.note .reply b{color:var(--ai)}
+.note .x{background:none;border:0;color:var(--muted);font-size:12.5px;padding:0 2px}
+.note .tag{font-size:11.5px;color:var(--muted)}
+.editor{margin:6px 0 10px}
+.editor .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;align-items:center}
+.editor .row .hint{margin-right:auto;font-size:12px;color:var(--muted)}
+
+/* 决策卡 */
+.dec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.dec.done{border-color:var(--accent)}
+.dec.locked{opacity:.55}
+.dec .q{display:flex;gap:10px;align-items:baseline}
+.dec .state{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.dec.done .state{color:var(--accent)}
+.dec .detail{font-size:13.5px;color:var(--muted);margin:4px 0 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0}
+.opt{text-align:left;background:var(--surface-2);border:2px solid transparent;border-radius:10px;padding:9px 12px}
+.opt:hover:not(:disabled){border-color:var(--line)}
+.opt:disabled{cursor:not-allowed}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt b{display:block;font-size:14px}
+.opt span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.rec{font-size:11.5px;color:var(--accent);font-weight:600}
+
+/* 逐条确认 */
+.cf{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.cf .k{font:600 13px var(--mono);color:var(--accent);padding-top:2px}
+.cf .yn{display:flex;gap:6px}
+.cf .yn button{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:3px 12px;font-size:13.5px}
+.cf .yn button.sel.yes{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.cf .yn button.sel.no{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.cf .more{grid-column:2/-1}
+
+/* 截图 */
+.shots{display:grid;gap:18px}
+.shot figure{margin:0}
+.shot .frame{position:relative;display:inline-block;max-width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:crosshair;touch-action:none;user-select:none}
+.shot img{display:block;max-width:100%;max-height:80vh;pointer-events:none}
+.box{position:absolute;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:4px;pointer-events:none}
+.box.ai{border-color:var(--ai);background:color-mix(in srgb,var(--ai) 12%,transparent)}
+.box.draft{border-style:dashed}
+.box i{position:absolute;left:-2px;top:-20px;font:600 11px/18px var(--mono);font-style:normal;background:var(--accent);color:var(--on-accent);padding:0 5px;border-radius:4px}
+.box.ai i{background:var(--ai)}
+.shot figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* 进展 */
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{position:relative;margin:0 0 10px;padding-left:10px;font-size:14px}
+.tl li::before{content:"";position:absolute;left:-21px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tl li.done::before{background:var(--ok)} .tl li.blocked::before{background:var(--bad)} .tl li.wait::before{background:var(--warn)}
+.tl li:first-child::before{box-shadow:0 0 0 4px var(--accent-soft);background:var(--accent)}
+.tl time{font:12px var(--mono);color:var(--muted);margin-right:8px}
+.tl .kind{font-size:11.5px;border-radius:99px;padding:0 7px;margin-right:6px;background:var(--surface-2);color:var(--muted)}
+
+iframe.free{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+
+/* 把关 */
+.gate{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:16px 18px;scroll-margin-top:56px}
+.req{list-style:none;padding:0;margin:8px 0;font-size:14px}
+.req li::before{content:"○ ";color:var(--muted)} .req li.ok::before{content:"● ";color:var(--ok)}
+.verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.verdicts button{border:2px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px;text-align:left}
+.verdicts button b{display:block}
+.verdicts button span{font-size:12.5px;color:var(--muted)}
+.verdicts button:disabled{opacity:.45;cursor:not-allowed}
+.verdicts button.sel{border-color:var(--accent);background:var(--accent-soft)}
+.verdict-done{margin-top:12px;border-radius:10px;padding:10px 14px;background:var(--ok-soft);color:var(--ok);font-size:14.5px}
+.verdict-done.reject{background:var(--bad-soft);color:var(--bad)}
+.formerr{color:var(--bad);font-size:13px;margin-top:6px}
+
+.offline{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;margin-top:16px;font-size:14px}
+.empty{max-width:560px;margin:15vh auto;text-align:center;color:var(--muted)}
+
+@media (max-width:680px){
+  .verdicts{grid-template-columns:1fr}
+  .bar nav{display:none}
+  .cf{grid-template-columns:1fr}
+  .cf .more{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<main id="app"><div class="empty">加载中…</div></main>
+<script>
+"use strict";
+// ---------- 状态 ----------
+const S = {
+  board: null, notes: [], decisions: [], events: [], docs: {},
+  online: false, sig: "", dragging: false,
+  editors: {},   // 打开的批注编辑器:key -> anchor
+  drafts: {},    // 所有输入框的未保存文本:key -> text
+  regions: {},   // 截图上画好、还没保存的框:key -> {x,y,w,h}
+  errors: {},
+};
+const POLL_MS = 3000;
+const $ = (s, el = document) => el.querySelector(s);
+const now = () => new Date().toISOString();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const encodePath = p => String(p).split("/").map(encodeURIComponent).join("/");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "html") el.innerHTML = v; // 只用于 inline() 的输出,它先整体转义再加标签
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style" && typeof v === "object") for (const [p, val] of Object.entries(v)) el.style.setProperty(p.replace(/[A-Z]/g, c => "-" + c.toLowerCase()), val);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+
+// ---------- 读写 ----------
+async function api(path, opts) {
+  const r = await fetch(path, { cache: "no-store", ...opts });
+  if (!r.ok) throw new Error(path + " " + r.status);
+  return r.json();
+}
+async function pull() {
+  const [board, notes, decisions, events] = await Promise.all(["api/board", "api/notes", "api/decisions", "api/events"].map(p => api(p)));
+  const docs = {};
+  for (const p of board.panels || []) {
+    if (p.type !== "doc" || !p.path) continue;
+    try {
+      const r = await fetch("files/" + encodePath(p.path), { cache: "no-store" });
+      docs[p.path] = r.ok ? await r.text() : null;
+    } catch { docs[p.path] = null; }
+  }
+  return { board, notes, decisions, events, docs };
+}
+async function refresh() {
+  if (S.dragging) return;
+  try {
+    const d = await pull();
+    const sig = JSON.stringify(d);
+    const wasOffline = !S.online;
+    S.online = true;
+    if (sig !== S.sig || wasOffline) { S.sig = sig; Object.assign(S, d); render(); }
+  } catch (e) {
+    if (S.online || !S.board) { S.online = false; render(); }
+  }
+}
+// 先改本地再提交,服务器按 id 合并;断线时只留在页面里,用「复制结果」带走。
+async function upsert(store, item) {
+  item.updatedAt = now();
+  const list = S[store];
+  const i = list.findIndex(x => x.id === item.id);
+  if (item.deleted) { if (i >= 0) list.splice(i, 1); }
+  else if (i >= 0) list[i] = { ...list[i], ...item };
+  else list.push(item);
+  render();
+  if (!S.online) return;
+  try {
+    await api("api/" + store, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
+  } catch { S.online = false; render(); }
+}
+
+// ---------- 决策与批注的查询 ----------
+const decision = id => S.decisions.find(d => d.id === id);
+const valueOf = key => (S.decisions.find(d => d.key === key && (d.kind === "choice" || d.kind === "confirm")) || {}).value;
+const panelDone = p => (p.items || []).every(it => valueOf(it.key));
+const noteNo = n => S.notes.indexOf(n) + 1;
+const notesWhere = fn => S.notes.filter(n => n.anchor && fn(n.anchor));
+
+function noteList(list) {
+  if (!list.length) return null;
+  return h("ul", { class: "notes" }, list.map(n => h("li", { class: "note" + (n.source === "ai" ? " ai" : "") + (n.status === "resolved" ? " resolved" : ""), id: "note-" + n.id },
+    h("span", { class: "who" }, "#" + noteNo(n) + " " + (n.source === "ai" ? "AI" : "你")),
+    h("div", { class: "body" },
+      h("div", null, n.text),
+      n.status === "resolved" ? h("div", { class: "tag" }, "已处理") : null,
+      n.reply ? h("div", { class: "reply" }, h("b", null, "AI 回复:"), n.reply) : null),
+    n.source !== "ai" ? h("button", { class: "x", title: "删除这条批注", onclick: () => upsert("notes", { id: n.id, deleted: true }) }, "删除") : null)));
+}
+
+function editor(key, anchor, placeholder) {
+  const dk = "ed:" + key;
+  const save = () => {
+    const text = (S.drafts[dk] || "").trim();
+    if (!text) return;
+    upsert("notes", { id: uid(), anchor, text, status: "open", source: "user", createdAt: now() });
+    delete S.drafts[dk]; delete S.editors[key]; delete S.regions[key];
+    render();
+  };
+  const cancel = () => { delete S.drafts[dk]; delete S.editors[key]; delete S.regions[key]; render(); };
+  return h("div", { class: "editor" },
+    h("textarea", { "data-draft": dk, placeholder: placeholder || "写下你的意见", oninput: e => (S.drafts[dk] = e.target.value),
+      onkeydown: e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } if (e.key === "Escape") cancel(); } }, S.drafts[dk] || ""),
+    h("div", { class: "row" }, h("span", { class: "hint" }, "⌘/Ctrl + 回车保存"),
+      h("button", { class: "ghost", onclick: cancel }, "取消"), h("button", { class: "ghost", onclick: save }, "保存")));
+}
+function openEditor(key, anchor) { S.editors[key] = anchor; render(); const t = $(`[data-draft="ed:${CSS.escape(key)}"]`); if (t) t.focus(); }
+
+// ---------- markdown(只认常用语法,全部先转义) ----------
+function inline(s) {
+  const codes = [];
+  let t = esc(s).replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
+  t = t.replace(/^\[( |x|X)\]\s/, (_, x) => (x === " " ? "☐ " : "☑ "));
+  t = t.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<i>$2</i>");
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, txt, url) => /^https?:\/\//.test(url)
+    ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${txt}</a>` : `<span class="lnk" title="${url}">${txt}</span>`);
+  return t.replace(/\u0000(\d+)\u0000/g, (_, n) => `<code>${codes[n]}</code>`);
+}
+function joinLines(parts) {
+  return parts.reduce((acc, s) => (!acc ? s : /[　-鿿＀-￯]$/.test(acc) && /^[　-鿿＀-￯]/.test(s) ? acc + s : acc + " " + s), "");
+}
+const splitRow = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+function parseMd(src) {
+  const lines = String(src).replace(/\r\n?/g, "\n").split("\n");
+  const blocks = []; let meta = null; let i = 0;
+  if (lines[0] === "---") {
+    const end = lines.indexOf("---", 1);
+    if (end > 0) { meta = lines.slice(1, end).map(l => l.match(/^([\w-]+):\s*(.*)$/)).filter(Boolean).map(m => [m[1], m[2]]); i = end + 1; }
+  }
+  const isList = l => /^\s*([-*+]|\d+[.)])\s+/.test(l);
+  const isSep = l => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
+  const starts = l => /^(#{1,6}\s|```|~~~|\s*>|\s*\|)/.test(l) || isList(l);
+  while (i < lines.length) {
+    const line = lines[i], ln = i + 1; let m;
+    if (!line.trim()) { i++; continue; }
+    if (/^\s*<!--/.test(line)) { while (i < lines.length && !lines[i].includes("-->")) i++; i++; continue; }
+    if ((m = line.match(/^\s*(```|~~~)/))) {
+      const body = []; i++;
+      while (i < lines.length && !lines[i].trim().startsWith(m[1])) body.push(lines[i++]);
+      i++; blocks.push({ type: "code", line: ln, text: body.join("\n") }); continue;
+    }
+    if ((m = line.match(/^(#{1,6})\s+(.*)$/))) { blocks.push({ type: "h", level: m[1].length, line: ln, text: m[2] }); i++; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { blocks.push({ type: "hr", line: ln }); i++; continue; }
+    if (line.trim().startsWith("|") && i + 1 < lines.length && isSep(lines[i + 1])) {
+      const rows = [splitRow(line)]; i += 2;
+      while (i < lines.length && lines[i].trim().startsWith("|")) rows.push(splitRow(lines[i++]));
+      blocks.push({ type: "table", line: ln, rows }); continue;
+    }
+    if (/^\s*>/.test(line)) {
+      const body = [];
+      while (i < lines.length && /^\s*>/.test(lines[i])) body.push(lines[i++].replace(/^\s*>\s?/, ""));
+      blocks.push({ type: "quote", line: ln, text: joinLines(body) }); continue;
+    }
+    if (isList(line)) {
+      const items = []; let n = 0;
+      while (i < lines.length) {
+        const l = lines[i], mm = l.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+        if (mm) { const ind = Math.floor(mm[1].replace(/\t/g, "  ").length / 2); items.push({ line: i + 1, ind, mark: /\d/.test(mm[2]) ? mm[2] : "•", text: mm[3] }); }
+        else if (l.trim() && /^\s{2,}/.test(l) && items.length) items[items.length - 1].text = joinLines([items[items.length - 1].text, l.trim()]);
+        else break;
+        i++; n++;
+      }
+      blocks.push({ type: "list", line: ln, items }); continue;
+    }
+    const body = [];
+    while (i < lines.length && lines[i].trim() && !(body.length && starts(lines[i]))) body.push(lines[i++].trim());
+    blocks.push({ type: "p", line: ln, text: joinLines(body) });
+  }
+  return { meta, blocks };
+}
+
+// ---------- 面板渲染 ----------
+function panelDoc(p) {
+  const src = S.docs[p.path];
+  if (src == null) return h("div", { class: "err" }, "读不到 " + p.path + "。路径要相对于项目根目录。");
+  const { meta, blocks } = parseMd(src);
+  const lines = new Set();
+  blocks.forEach(b => (b.type === "list" ? b.items.forEach(it => lines.add(it.line)) : lines.add(b.line)));
+  const mine = notesWhere(a => a.kind === "block" && a.panel === p.id);
+  const at = line => mine.filter(n => n.anchor.line === line);
+  const orphans = mine.filter(n => !lines.has(n.anchor.line));
+  const quoteOf = t => String(t).replace(/\s+/g, " ").slice(0, 60);
+  const wrap = (tag, b, text, content, extra) => {
+    const key = `b:${p.id}:${b.line}`, list = at(b.line);
+    const anchor = { panel: p.id, kind: "block", path: p.path, line: b.line, quote: quoteOf(text) };
+    return h(tag, { class: "blk" + (list.length ? " has" : ""), ...extra },
+      content,
+      h("button", { class: "add", title: "批注这一段", onclick: () => openEditor(key, anchor) }, "+"),
+      noteList(list), S.editors[key] ? editor(key, anchor, "对这一段的意见") : null);
+  };
+  const out = [];
+  if (meta && meta.length) out.push(h("div", { class: "meta" }, meta.filter(([, v]) => v).map(([k, v]) => h("span", null, k + ": " + v))));
+  for (const b of blocks) {
+    if (b.type === "h") out.push(wrap("div", b, b.text, h("h" + Math.min(b.level + 1, 4), { html: inline(b.text) })));
+    else if (b.type === "p") out.push(wrap("div", b, b.text, h("p", { html: inline(b.text) })));
+    else if (b.type === "quote") out.push(wrap("div", b, b.text, h("blockquote", { html: inline(b.text) })));
+    else if (b.type === "code") out.push(wrap("div", b, b.text, h("pre", null, b.text)));
+    else if (b.type === "hr") out.push(h("hr"));
+    else if (b.type === "table") out.push(wrap("div", b, b.rows.map(r => r.join(" | ")).join(" / "),
+      h("table", null, h("thead", null, h("tr", null, b.rows[0].map(c => h("th", { html: inline(c) })))),
+        h("tbody", null, b.rows.slice(1).map(r => h("tr", null, r.map(c => h("td", { html: inline(c) }))))))));
+    else if (b.type === "list") out.push(h("ul", null, b.items.map(it =>
+      wrap("li", it, it.text, h("span", { html: inline(it.text) }), { "data-mark": it.mark, style: { "--ind": it.ind } }))));
+  }
+  if (orphans.length) out.push(h("p", { class: "small muted" }, "以下批注的原段落已改动:"), noteList(orphans));
+  const body = h("div", { class: "card doc" }, out);
+  return p.collapsed ? h("details", { class: "fold" }, h("summary", null, "展开全文 · " + p.path), body) : body;
+}
+
+function panelDecisions(p) {
+  return (p.items || []).map((it, idx) => {
+    const id = "choice:" + it.key, cur = decision(id) || {};
+    const waiting = (it.depends_on || []).filter(k => !valueOf(k));
+    const locked = waiting.length > 0;
+    const dk = "dn:" + id;
+    return h("div", { class: "dec" + (cur.value ? " done" : "") + (locked ? " locked" : "") },
+      h("div", { class: "q" }, h("h3", null, (idx + 1) + ". " + it.question),
+        h("span", { class: "state" }, locked ? "先回答:" + waiting.map(labelOf).join("、") : cur.value ? "已选:" + cur.value : "待决")),
+      it.detail ? h("p", { class: "detail", html: inline(it.detail) }) : null,
+      h("div", { class: "opts" }, (it.options || []).map(o => h("button", {
+        class: "opt" + (cur.value === o.value ? " sel" : ""), disabled: locked,
+        onclick: () => upsert("decisions", { id, kind: "choice", key: it.key, value: o.value, source: "user" }),
+      }, o.recommend ? h("span", { class: "rec" }, "推荐") : null, h("b", null, o.value), o.desc ? h("span", null, o.desc) : null))),
+      h("textarea", { "data-draft": dk, placeholder: "补充说明,或给一个不在选项里的答案(可选)", disabled: locked,
+        oninput: e => (S.drafts[dk] = e.target.value),
+        onchange: e => { delete S.drafts[dk]; upsert("decisions", { id, kind: "choice", key: it.key, value: cur.value || "", note: e.target.value.trim(), source: "user" }); },
+      }, S.drafts[dk] ?? cur.note ?? ""));
+  });
+}
+function labelOf(key) {
+  for (const p of S.board.panels || []) for (const it of p.items || []) if (it.key === key) return it.question ? "「" + it.question.slice(0, 16) + "」" : key;
+  return key;
+}
+
+function panelConfirm(p) {
+  return (p.items || []).map(it => {
+    const id = "confirm:" + it.key, cur = decision(id) || {};
+    const dk = "cn:" + id;
+    const set = value => upsert("decisions", { id, kind: "confirm", key: it.key, value, note: (S.drafts[dk] ?? cur.note ?? "").trim(), source: "user" });
+    return h("div", { class: "cf" },
+      h("span", { class: "k" }, it.key),
+      h("div", { html: inline(it.text) }),
+      h("div", { class: "yn" },
+        h("button", { class: "yes" + (cur.value === "yes" ? " sel" : ""), onclick: () => set("yes") }, "对"),
+        h("button", { class: "no" + (cur.value === "no" ? " sel" : ""), onclick: () => set("no") }, "不对")),
+      cur.value === "no" || cur.note || S.drafts[dk] != null
+        ? h("div", { class: "more" }, h("textarea", { "data-draft": dk, placeholder: cur.value === "no" ? "哪里不对?应该是怎样?" : "补充(可选)",
+          oninput: e => (S.drafts[dk] = e.target.value),
+          onchange: e => { delete S.drafts[dk]; upsert("decisions", { id, kind: "confirm", key: it.key, value: cur.value || "", note: e.target.value.trim(), source: "user" }); },
+        }, S.drafts[dk] ?? cur.note ?? ""))
+        : null);
+  });
+}
+
+function panelImages(p) {
+  return h("div", { class: "shots" }, (p.items || []).map(it => {
+    const key = `r:${p.id}:${it.key}`;
+    const mine = notesWhere(a => a.kind === "region" && a.panel === p.id && a.image === it.key);
+    const box = (r, cls, label) => h("div", { class: "box " + cls, style: { left: r.x * 100 + "%", top: r.y * 100 + "%", width: r.w * 100 + "%", height: r.h * 100 + "%" } }, label ? h("i", null, label) : null);
+    const frame = h("div", { class: "frame", title: "在图上拖一个框(或点一下)来批注" },
+      h("img", { src: "files/" + encodePath(it.src), alt: it.caption || it.key, draggable: "false" }),
+      mine.map(n => box(n.anchor, n.source === "ai" ? "ai" : "", "#" + noteNo(n))),
+      S.regions[key] ? box(S.regions[key], "draft", "新") : null);
+    let start = null, temp = null;
+    const pos = e => { const r = frame.getBoundingClientRect(); return { x: Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1), y: Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1) }; };
+    frame.addEventListener("pointerdown", e => { if (e.button) return; start = pos(e); S.dragging = true; frame.setPointerCapture(e.pointerId); temp = box({ ...start, w: 0, h: 0 }, "draft"); frame.append(temp); });
+    frame.addEventListener("pointermove", e => {
+      if (!start) return; const q = pos(e);
+      Object.assign(temp.style, { left: Math.min(start.x, q.x) * 100 + "%", top: Math.min(start.y, q.y) * 100 + "%", width: Math.abs(q.x - start.x) * 100 + "%", height: Math.abs(q.y - start.y) * 100 + "%" });
+    });
+    const finish = e => {
+      if (!start) return; const q = pos(e); S.dragging = false;
+      let r = { x: Math.min(start.x, q.x), y: Math.min(start.y, q.y), w: Math.abs(q.x - start.x), h: Math.abs(q.y - start.y) };
+      if (r.w < 0.015 && r.h < 0.015) r = { x: Math.max(start.x - 0.03, 0), y: Math.max(start.y - 0.02, 0), w: 0.06, h: 0.04 }; // 点一下当作小框
+      start = null;
+      const round = v => Math.round(v * 1000) / 1000;
+      S.regions[key] = { x: round(r.x), y: round(r.y), w: round(r.w), h: round(r.h) };
+      openEditor(key, { panel: p.id, kind: "region", image: it.key, src: it.src, ...S.regions[key] });
+    };
+    frame.addEventListener("pointerup", finish);
+    frame.addEventListener("pointercancel", () => { start = null; S.dragging = false; render(); });
+    return h("div", { class: "shot" }, h("figure", null, frame, it.caption ? h("figcaption", { html: inline(it.caption) }) : null),
+      S.editors[key] ? editor(key, S.editors[key], "这个框里的问题或意见") : null, noteList(mine));
+  }));
+}
+
+function panelProgress() {
+  if (!S.events.length) return h("p", { class: "muted small" }, "还没有进展记录。");
+  const fmt = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }); };
+  const kinds = { step: "进行", done: "完成", blocked: "受阻", wait: "等你", note: "说明" };
+  return h("div", { class: "card" }, h("ul", { class: "tl" }, S.events.slice().reverse().map(e =>
+    h("li", { class: e.kind || "" }, h("time", null, fmt(e.t)), kinds[e.kind] ? h("span", { class: "kind" }, kinds[e.kind]) : null,
+      e.stage ? h("span", { class: "kind" }, e.stage) : null, h("span", { html: inline(e.text || "") })))));
+}
+
+function panelHtml(p) {
+  // 自由块放在沙箱 iframe 里:能跑自己的脚本,但碰不到工作台的数据和接口。
+  return h("iframe", { class: "free", sandbox: "allow-scripts", src: "files/" + encodePath(p.src), style: { height: (p.height || 480) + "px" }, title: p.title || "自由块" });
+}
+
+function panelText(p) {
+  const { blocks } = parseMd(p.body || "");
+  return h("div", { class: "card doc" }, blocks.map(b =>
+    b.type === "list" ? h("ul", null, b.items.map(it => h("li", { class: "blk", "data-mark": it.mark, style: { "--ind": it.ind }, html: inline(it.text) })))
+      : b.type === "code" ? h("pre", null, b.text)
+      : b.type === "h" ? h("h4", { html: inline(b.text) })
+      : h("p", { html: inline(b.text || "") })));
+}
+
+const RENDER = { doc: panelDoc, decisions: panelDecisions, confirm: panelConfirm, images: panelImages, progress: panelProgress, html: panelHtml, text: panelText };
+
+function panel(p, idx) {
+  const key = "p:" + p.id, anchor = { panel: p.id, kind: "panel" };
+  const fn = RENDER[p.type];
+  return h("section", { class: "panel", id: "panel-" + p.id },
+    h("div", { class: "ph" }, h("span", { class: "num" }, String(idx + 1).padStart(2, "0")), h("h2", null, p.title || p.id),
+      h("button", { class: "ghost", onclick: () => openEditor(key, anchor) }, "批注")),
+    p.note ? h("p", { class: "pnote", html: inline(p.note) }) : null,
+    noteList(notesWhere(a => a.kind === "panel" && a.panel === p.id)),
+    S.editors[key] ? editor(key, anchor, "对这一节的意见") : null,
+    fn ? fn(p) : h("div", { class: "err" }, "不认识的面板类型:" + p.type));
+}
+
+// ---------- 把关 ----------
+const VERDICTS = [
+  { value: "approve", label: "通过", desc: "按现在的样子往下走" },
+  { value: "approve-with-notes", label: "带备注通过", desc: "往下走,顺手处理我的批注,不用重做" },
+  { value: "reject", label: "退回", desc: "按批注改完再给我看" },
+];
+function gateSection() {
+  const g = S.board.gate;
+  if (!g) return null;
+  const id = "gate:" + g.key, cur = decision(id) || {};
+  const reqs = (g.requires || []).map(pid => (S.board.panels || []).find(p => p.id === pid)).filter(Boolean);
+  const allDone = reqs.every(panelDone);
+  const userNotes = S.notes.filter(n => n.source !== "ai" && n.status !== "resolved").length;
+  const dk = "gate-note:" + g.key;
+  const submit = value => {
+    const note = (S.drafts[dk] ?? cur.note ?? "").trim();
+    if (value !== "approve" && !note && !userNotes) { S.errors.gate = "带备注通过或退回时,写一句备注或至少留一条批注。"; render(); return; }
+    delete S.errors.gate; delete S.drafts[dk];
+    upsert("decisions", { id, kind: "gate", key: g.key, value, note, source: "user" });
+  };
+  const chosen = VERDICTS.find(v => v.value === cur.value);
+  return h("section", { class: "gate", id: "gate" },
+    h("h2", null, g.label || "把关"),
+    reqs.length ? h("ul", { class: "req" }, reqs.map(p => h("li", { class: panelDone(p) ? "ok" : "" }, h("a", { href: "#panel-" + p.id }, p.title || p.id),
+      " · " + (p.items || []).filter(it => valueOf(it.key)).length + "/" + (p.items || []).length))) : null,
+    userNotes ? h("p", { class: "small muted" }, "你留了 " + userNotes + " 条批注,会和结论一起交给 AI。") : null,
+    h("textarea", { "data-draft": dk, placeholder: "给 AI 的总体备注(可选)", oninput: e => (S.drafts[dk] = e.target.value) }, S.drafts[dk] ?? cur.note ?? ""),
+    h("div", { class: "verdicts" }, VERDICTS.map(v => h("button", {
+      class: cur.value === v.value ? "sel" : "", disabled: v.value === "approve" && !allDone,
+      title: v.value === "approve" && !allDone ? "先完成上面的决策和确认" : "", onclick: () => submit(v.value),
+    }, h("b", null, v.label), h("span", null, v.desc)))),
+    S.errors.gate ? h("div", { class: "formerr" }, S.errors.gate) : null,
+    chosen ? h("div", { class: "verdict-done" + (cur.value === "reject" ? " reject" : "") },
+      "已提交:" + chosen.label + "。" + (S.online ? "回到聊天说一声「好了」,AI 会读取。" : "现在没连上服务器,点顶栏「复制结果」贴回聊天。")) : null);
+}
+
+// ---------- 复制结果(断线兜底,也方便转给别的 Agent) ----------
+function digest() {
+  const b = S.board, out = ["# " + (b.title || "工作台") + " · 反馈"];
+  if (b.gate) { const g = decision("gate:" + b.gate.key); out.push("", "## 把关:" + (b.gate.label || b.gate.key), "- 结论:" + (g ? (VERDICTS.find(v => v.value === g.value) || {}).label : "(未提交)") + (g && g.note ? "。备注:" + g.note : "")); }
+  for (const p of b.panels || []) {
+    if (p.type !== "decisions" && p.type !== "confirm") continue;
+    out.push("", "## " + (p.title || p.id));
+    for (const it of p.items || []) {
+      const d = decision((p.type === "decisions" ? "choice:" : "confirm:") + it.key) || {};
+      const v = p.type === "confirm" ? ({ yes: "对", no: "不对" }[d.value] || "(未答)") : d.value || "(未选)";
+      out.push(`- ${p.type === "confirm" ? it.key + " " + it.text : it.question} → ${v}${d.note ? "(" + d.note + ")" : ""}`);
+    }
+  }
+  const open = S.notes.filter(n => n.source !== "ai");
+  if (open.length) {
+    out.push("", "## 批注");
+    for (const n of open) {
+      const a = n.anchor || {}, p = (b.panels || []).find(x => x.id === a.panel) || {};
+      const where = a.kind === "block" ? `${a.path}:${a.line}「${a.quote}」` : a.kind === "region" ? `${p.title || a.panel} / ${a.image} 框(${a.x},${a.y},${a.w},${a.h})` : p.title || a.panel;
+      out.push(`- #${noteNo(n)} [${where}] ${n.text}`);
+    }
+  }
+  return out.join("\n");
+}
+async function copyDigest(btn) {
+  const text = digest();
+  try { await navigator.clipboard.writeText(text); btn.textContent = "已复制"; setTimeout(() => (btn.textContent = "复制结果"), 1500); }
+  catch { window.prompt("复制下面的内容:", text); }
+}
+
+// ---------- 整页渲染 ----------
+function render() {
+  const app = $("#app");
+  if (!S.board) {
+    app.replaceChildren(h("div", { class: "empty" }, h("h2", null, "没连上工作台服务器"),
+      h("p", null, "在项目根目录运行 ", h("code", null, "node <skill>/references/workbench/serve.mjs <工作台目录>"), ",再打开它打印的地址。")));
+    return;
+  }
+  // 重绘前记下焦点和光标,重绘后还原,轮询刷新不打断输入。
+  const act = document.activeElement, dk = act && act.dataset ? act.dataset.draft : null;
+  const sel = dk ? [act.selectionStart, act.selectionEnd] : null;
+  const b = S.board;
+  document.title = (b.title || "工作台") + " · xiaobai";
+  const asks = (b.panels || []).filter(p => p.type === "decisions" || p.type === "confirm").flatMap(p => p.items || []);
+  const answered = asks.filter(it => valueOf(it.key)).length;
+  const copyBtn = h("button", { class: "ghost", onclick: e => copyDigest(e.currentTarget) }, "复制结果");
+  app.replaceChildren(...[
+    h("div", { class: "bar" },
+      h("span", { class: "pill " + (S.online ? "on" : "off") }, h("i"), S.online ? "已连接,自动保存" : "未连接"),
+      asks.length ? h("span", { class: "muted" }, answered + "/" + asks.length + " 已答") : null,
+      S.notes.length ? h("span", { class: "muted" }, S.notes.length + " 条批注") : null,
+      copyBtn,
+      h("nav", null, (b.panels || []).map(p => h("a", { href: "#panel-" + p.id }, p.title || p.id)), b.gate ? h("a", { href: "#gate" }, "把关") : null)),
+    S.online ? null : h("div", { class: "offline" }, "没连上服务器:你的操作只留在这个页面里。做完后点「复制结果」贴回聊天。"),
+    h("header", { class: "hero" },
+      b.stage ? h("div", { class: "stage" }, b.stage) : null,
+      h("h1", null, b.title || "工作台"),
+      b.summary ? h("p", { class: "summary", html: inline(b.summary) }) : null,
+      b.focus ? h("div", { class: "focus" }, h("b", null, "这一轮需要你做的"), h("span", { html: inline(b.focus) })) : null),
+    (b.panels || []).map(panel),
+    gateSection()].flat(Infinity).filter(x => x != null));
+  if (dk) {
+    const t = $(`[data-draft="${CSS.escape(dk)}"]`);
+    if (t) { t.focus(); if (sel) try { t.setSelectionRange(sel[0], sel[1]); } catch {} }
+  }
+}
+
+refresh().then(() => { if (!S.board) render(); });
+setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>

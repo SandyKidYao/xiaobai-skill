@@ -3,7 +3,7 @@
 `evals.json` 是本 skill 的测试用例;`fixtures/` 是测试用的示例项目。
 
 - `coupon-shop/`:未声明开发循环的普通项目。用例 1~4 测结对开发,6~8 测显式触发开发循环、不误触发、逐问澄清。
-- `coupon-shop-loop/`:CLAUDE.md 里声明了"走 xiaobai 开发循环"和产物目录。用例 5、9 测项目级开启后是否进入流程并在把关点停下。
+- `coupon-shop-loop/`:CLAUDE.md 里声明了"走 xiaobai 开发循环"和产物目录。用例 5、9 测项目级开启后是否进入流程并在把关点停下。用例 14 测规格把关是否用工作台承载(写 board.json、启动服务器、聊天里只给地址和焦点)。
 - `init-resume/`:一个走完愿景与 MVP 需求两阶段的无界面 CLI 项目(md-linkcheck)。用例 12 测项目初始化能否按 roadmap.md 断点续做、跳过体验设计、单向门决策逐个确认。用例 10、11 不需要 fixture,在空目录里跑。
 
 跑测试时的注意事项:
