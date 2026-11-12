@@ -1,0 +1,5 @@
+[
+  { "id": "review:tmp/xiaobai/feature-loop/fix-threshold/plan.md", "kind": "review", "key": "tmp/xiaobai/feature-loop/fix-threshold/plan.md", "value": "reviewed", "note": "", "synced": true, "source": "user", "updatedAt": "2026-11-11T09:00:00.000Z" },
+  { "id": "review:tmp/xiaobai/feature-loop/fix-threshold/intent.md", "kind": "review", "key": "tmp/xiaobai/feature-loop/fix-threshold/intent.md", "value": "reviewed", "note": "", "synced": false, "source": "user", "updatedAt": "2026-11-12T10:00:00.000Z" },
+  { "id": "review:tmp/xiaobai/feature-loop/fix-threshold/spec.md", "kind": "review", "key": "tmp/xiaobai/feature-loop/fix-threshold/spec.md", "value": "flagged", "note": "券面写的是「满 200 减 30」,正好 200 也应该减,S1 写反了", "synced": false, "source": "user", "updatedAt": "2026-11-12T10:01:00.000Z" }
+]

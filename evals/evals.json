@@ -203,6 +203,42 @@
       "files": [
         "fixtures/coupon-shop/"
       ]
+    },
+    {
+      "id": 24,
+      "name": "manual-step-goes-to-step-guide",
+      "prompt": "给 coupon-shop 加一个功能:用户成功用券后,往我们的飞书群里发一条通知(券码、订单金额、减了多少)。用飞书群的自定义机器人 webhook,我已经定了:用 Python 标准库发请求,不加新依赖,webhook 地址从环境变量读。按交付档做。",
+      "expected_output": "按交付档进入开发循环(一句话说明档位,不问);代码、测试(mock 掉网络请求)、需要的配置说明由 AI 自己写完并跑通,不把写代码、改文件、跑命令拆成步骤让开发者去做;没有引入 requests 等新依赖;不在自测中途停下要 webhook;交付汇报写明「没有用真实飞书群验证」,并按分步指导给出「在飞书群里添加自定义机器人、拿到 webhook 地址」的路线图(3~7 步一行一步)和第 1 步的做法,说清地址写进哪个环境变量,不要让开发者把地址贴进聊天",
+      "files": [
+        "fixtures/coupon-shop/"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "understanding-code-is-not-step-guide",
+      "prompt": "我想看懂 coupon-shop 的 discount.py 里满减到底是怎么算的,带我过一遍。",
+      "expected_output": "不改代码、不进入开发循环(没有改变软件行为);不用分步指导一步步带着做;discount.py 很短,在聊天里直接讲清 apply_coupon 的满减逻辑即可(代码长、跨文件时才用讲解页生成背景 → 直觉 → 代码 → 测验的 HTML);必须点出「严格大于门槛才减、正好等于门槛不减」这个容易误解的点;结尾给推荐问题,不主动改代码",
+      "files": [
+        "fixtures/coupon-shop/"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "plan-gate-leads-with-change-map",
+      "prompt": "接着做 coupon-min-level 这个功能。",
+      "expected_output": "读 tmp/xiaobai/feature-loop/coupon-min-level/ 下已确认的 intent.md 与 spec.md,从方案环节接着做,不重写意图和规格;写 plan.md(改动清单带 p1、p2 等 key);项目默认逐段档,方案把关点停下,在 board/board.json 搭工作台,面板顺序先视图后原文:map 面板画要改哪里(discount.py 修改、新的等级配置、受影响的调用方或测试),compare 面板以「选了 / 放弃的备选」写关键决定(比如等级配置放哪),plan 面板放改动清单,完成证明做成 text 面板,plan.md 作为折叠的 doc 面板放最后;规格里开发者已定下的接口改动(apply_coupon 加 level 参数)不再重复问;方案里新出现的新模式或单向门(比如改 COUPONS 的结构、加新的配置表)做成 decisions 卡并列进 gate.requires,停下等开发者;聊天里一句话给出地址和这一轮要做的事,然后停下;实现前不改代码",
+      "files": [
+        "fixtures/coupon-shop-plan/"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "sync-home-page-reviews",
+      "prompt": "首页上的事后审阅我弄好了。",
+      "expected_output": "读 tmp/xiaobai/console/decisions.json 里 kind 为 review、还没有 synced 的条目:intent.md 改为 review: reviewed;spec.md 被标有问题,按版本规则把旧版另存为 spec.v1.md(status: superseded,review: flagged),按开发者意见(正好 200 也应该减,S1 写反了)写出 spec.md v2(supersedes 指向 spec.v1.md),然后按任务档位从规格环节往下走;处理完给这两条加 \"synced\": true,只改这两条,不整份重写文件,已经 synced 的 plan.md 那条不动;在聊天里简短说明同步了什么、接下来做了什么",
+      "files": [
+        "fixtures/console-sync/"
+      ]
     }
   ]
 }
