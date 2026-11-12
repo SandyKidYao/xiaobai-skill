@@ -67,7 +67,7 @@
 
 ## 事后审阅
 
-档位跳过的把关点不停,但产物照写,frontmatter 标 `review: deferred`,`status` 照常改为 `confirmed` 并往下走。停下由开发者通过的标 `review: gated`。
+档位跳过的把关点不停,但产物照写,frontmatter 标 `review: deferred`,`status` 照常改为 `confirmed` 并往下走。停下由开发者通过的标 `review: gated`。verify.md 不对应把关点,随交付把关填 `gated`。
 
 - **交付时列出**。交付汇报里用一行列出本次跳过的把关点和对应产物,工作台上把这些产物作为折叠的 `doc` 面板放在后面,开发者愿意就顺手审。
 - **审阅之后**。开发者审过(工作台上通过,或聊天里说"看过了没问题")→ 改为 `review: reviewed`。发现问题 → 改为 `review: flagged`,按交付环节"开发者提出修改"的规则回到对应环节;`flagged` 是收紧档位的信号。

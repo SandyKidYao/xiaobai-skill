@@ -2,7 +2,7 @@
 artifact: verify
 slug: <slug>
 status: draft            # 自测全部通过后改 confirmed;用户验收后改 accepted
-review:                  # gated(在把关点停下由开发者通过)| deferred(档位跳过,待事后审阅)| reviewed(事后审阅无问题)| flagged(事后审阅发现问题)
+review:                  # 自测不是把关点,随交付把关填:交付把关任何档位都停,开发者验收后填 gated;不要填 deferred
 version: 1
 based_on: plan.md v1
 verified_commit: <git commit 或文件指纹>
