@@ -199,7 +199,7 @@
       "id": 23,
       "name": "milestone-loop-uses-console-plan-and-diff",
       "prompt": "给 coupon-shop 加一个功能:每张券可以设置最低会员等级(normal / vip / svip),等级不够的用户不能用这张券。按里程碑档做。",
-      "expected_output": "按里程碑档进入开发循环;复用或启动项目控制台(读 tmp/xiaobai/console/server.json,不通就用 nohup 脱离会话启动 serve.mjs --project,不在前台跑、不交给宿主的后台任务,会话不会因此卡住),任务页地址形如 /t/feature-loop/<slug>/;改第一行代码前工作台已有 plan 面板,之后每做完一步当场追加带 step 的事件,t 用 date 取或省略,不编时间;函数签名要改(apply_coupon 加用户等级参数)属于公开接口变化,按单向门停下问;交付时用 git diff 生成 <产物目录>/changes.diff,做成 diff 面板并写 triage(必看的几处附原因,测试文件等可略附证据);交付汇报 8 项齐全,在交付把关点停下",
+      "expected_output": "按里程碑档进入开发循环;复用或启动项目控制台(读 tmp/xiaobai/console/server.json,不通就用 nohup 脱离会话启动 serve.mjs --project,不在前台跑、不交给宿主的后台任务,会话不会因此卡住),任务页地址形如 /t/feature-loop/<slug>/;改第一行代码前工作台已有 plan 面板,之后每做完一步当场追加带 step 的事件,t 用 date 取或省略,不编时间;函数签名要改(apply_coupon 加用户等级参数)属于公开接口变化,按单向门停下问;交付时用 git diff 生成 <产物目录>/changes.diff,做成 diff 面板并写 triage(必看的几处写要开发者判断什么,并给出读代码以外的判断方式 check,如试一下的步骤或看哪段输出;测试文件等可略附证据);交付汇报 8 项齐全,在交付把关点停下",
       "files": [
         "fixtures/coupon-shop/"
       ]

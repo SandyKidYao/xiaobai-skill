@@ -1,0 +1,787 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-12T11:39:40.824Z",
+  "title": "Design System: xiaobai console",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Graphite Ground",
+        "canonical": "#0D1117",
+        "oklch": "oklch(17.6% 0.014 258.3)",
+        "tonalRamp": [
+          "#080B10",
+          "#20242A",
+          "#3B4047",
+          "#595E66",
+          "#787E86",
+          "#999FA7",
+          "#BFC4CD",
+          "#EAEFF6"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel Graphite",
+        "canonical": "#151A22",
+        "oklch": "oklch(21.6% 0.018 259.7)",
+        "tonalRamp": [
+          "#080B11",
+          "#20242B",
+          "#3A4049",
+          "#585E68",
+          "#777E88",
+          "#989FAA",
+          "#BEC4CE",
+          "#EAEFF7"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Graphite",
+        "canonical": "#1B212B",
+        "oklch": "oklch(24.6% 0.021 260.6)",
+        "tonalRamp": [
+          "#080B11",
+          "#1F242D",
+          "#3A404B",
+          "#575E6A",
+          "#767E8A",
+          "#979FAC",
+          "#BEC5D0",
+          "#E9EFF8"
+        ]
+      },
+      "seam": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "#262C36",
+        "oklch": "oklch(29.2% 0.020 260.6)",
+        "tonalRamp": [
+          "#080B11",
+          "#1F242C",
+          "#3A404A",
+          "#575E69",
+          "#767E8A",
+          "#979FAB",
+          "#BEC4D0",
+          "#E9EFF8"
+        ]
+      },
+      "seam-strong": {
+        "role": "neutral",
+        "displayName": "Strong Seam",
+        "canonical": "#343B47",
+        "oklch": "oklch(35.1% 0.023 261.2)",
+        "tonalRamp": [
+          "#080B12",
+          "#1F242D",
+          "#39404C",
+          "#565E6B",
+          "#767E8B",
+          "#979FAD",
+          "#BDC5D1",
+          "#E9EFF9"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#E6EDF3",
+        "oklch": "oklch(94.3% 0.011 243.6)",
+        "tonalRamp": [
+          "#080C0F",
+          "#202529",
+          "#3B4145",
+          "#585E63",
+          "#787E83",
+          "#999FA5",
+          "#BEC5CB",
+          "#E9EFF4"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Text",
+        "canonical": "#C9D1D9",
+        "oklch": "oklch(85.7% 0.014 248.0)",
+        "tonalRamp": [
+          "#080C10",
+          "#1F252A",
+          "#3A4147",
+          "#585E65",
+          "#777E85",
+          "#989FA7",
+          "#BEC5CC",
+          "#E9EFF6"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#8B949E",
+        "oklch": "oklch(66.2% 0.018 250.9)",
+        "tonalRamp": [
+          "#070C10",
+          "#1F252B",
+          "#394149",
+          "#565F68",
+          "#767E88",
+          "#969FAA",
+          "#BDC5CE",
+          "#E8EFF7"
+        ]
+      },
+      "keyword-blue": {
+        "role": "primary",
+        "displayName": "Keyword Blue",
+        "canonical": "#79C0FF",
+        "oklch": "oklch(78.6% 0.115 246.7)",
+        "tonalRamp": [
+          "#000B23",
+          "#002646",
+          "#05436E",
+          "#1D6297",
+          "#3D82BD",
+          "#6AA4D8",
+          "#9ACAF5",
+          "#CEF3FF"
+        ]
+      },
+      "primary-fill": {
+        "role": "primary",
+        "displayName": "Commit Blue",
+        "canonical": "#1F6FEB",
+        "oklch": "oklch(56.9% 0.202 259.7)",
+        "tonalRamp": [
+          "#000135",
+          "#001B62",
+          "#003792",
+          "#0555C5",
+          "#2B77EF",
+          "#5C9CFF",
+          "#8FC5FF",
+          "#C6F0FF"
+        ]
+      },
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "On Primary",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 180.6)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#7D7D7D",
+          "#9E9E9E",
+          "#C4C4C4",
+          "#EEEEEE"
+        ]
+      },
+      "gate-amber": {
+        "role": "secondary",
+        "displayName": "Gate Amber",
+        "canonical": "#E3B341",
+        "oklch": "oklch(79.0% 0.139 85.2)",
+        "tonalRamp": [
+          "#180600",
+          "#381E00",
+          "#5A3800",
+          "#7F5500",
+          "#A27500",
+          "#BF983F",
+          "#E0C07B",
+          "#FFECB8"
+        ]
+      },
+      "sendback-red": {
+        "role": "secondary",
+        "displayName": "Send-back Red",
+        "canonical": "#F47067",
+        "oklch": "oklch(70.2% 0.164 26.1)",
+        "tonalRamp": [
+          "#250000",
+          "#4C0004",
+          "#761516",
+          "#A32E2B",
+          "#CB4E48",
+          "#E77A71",
+          "#FFA79E",
+          "#FFD9D1"
+        ]
+      },
+      "string-green": {
+        "role": "secondary",
+        "displayName": "String Green",
+        "canonical": "#56D364",
+        "oklch": "oklch(77.2% 0.188 145.5)",
+        "tonalRamp": [
+          "#001300",
+          "#003100",
+          "#005200",
+          "#007501",
+          "#02982C",
+          "#55B75E",
+          "#8DDA91",
+          "#C6FFC7"
+        ]
+      },
+      "figure-purple": {
+        "role": "tertiary",
+        "displayName": "Figure Purple",
+        "canonical": "#C678DD",
+        "oklch": "oklch(69.4% 0.164 318.2)",
+        "tonalRamp": [
+          "#190021",
+          "#380A44",
+          "#5B226B",
+          "#803A94",
+          "#A45AB9",
+          "#C282D5",
+          "#E3ADF3",
+          "#FFDDFF"
+        ]
+      },
+      "blue-tint": {
+        "role": "primary",
+        "displayName": "Blue Tint",
+        "canonical": "rgba(121,192,255,.12)"
+      },
+      "green-tint": {
+        "role": "secondary",
+        "displayName": "Green Tint",
+        "canonical": "rgba(86,211,100,.12)"
+      },
+      "amber-tint": {
+        "role": "secondary",
+        "displayName": "Amber Tint",
+        "canonical": "rgba(227,179,65,.13)"
+      },
+      "red-tint": {
+        "role": "secondary",
+        "displayName": "Red Tint",
+        "canonical": "rgba(244,112,103,.13)"
+      },
+      "diff-add": {
+        "role": "secondary",
+        "displayName": "Diff Added Row",
+        "canonical": "rgba(86,211,100,.10)"
+      },
+      "diff-del": {
+        "role": "secondary",
+        "displayName": "Diff Removed Row",
+        "canonical": "rgba(244,112,103,.11)"
+      },
+      "ground-light": {
+        "role": "neutral",
+        "displayName": "Paper Ground",
+        "canonical": "#F5F7FA",
+        "oklch": "oklch(97.5% 0.005 258.2)",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#232426",
+          "#3E4042",
+          "#5C5E60",
+          "#7C7D80",
+          "#9D9EA1",
+          "#C2C4C7",
+          "#EDEFF1"
+        ]
+      },
+      "panel-light": {
+        "role": "neutral",
+        "displayName": "Paper Panel",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 180.6)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#7D7D7D",
+          "#9E9E9E",
+          "#C4C4C4",
+          "#EEEEEE"
+        ]
+      },
+      "raised-light": {
+        "role": "neutral",
+        "displayName": "Paper Raised",
+        "canonical": "#EEF1F5",
+        "oklch": "oklch(95.7% 0.006 255.4)",
+        "tonalRamp": [
+          "#090B0E",
+          "#222427",
+          "#3E4043",
+          "#5B5E61",
+          "#7B7D81",
+          "#9C9FA2",
+          "#C1C4C8",
+          "#ECEFF3"
+        ]
+      },
+      "seam-light": {
+        "role": "neutral",
+        "displayName": "Paper Seam",
+        "canonical": "#D8DEE4",
+        "oklch": "oklch(89.8% 0.010 247.9)",
+        "tonalRamp": [
+          "#080C0F",
+          "#202529",
+          "#3B4045",
+          "#595E63",
+          "#787E83",
+          "#999FA5",
+          "#BFC5CB",
+          "#EAEFF4"
+        ]
+      },
+      "seam-strong-light": {
+        "role": "neutral",
+        "displayName": "Paper Strong Seam",
+        "canonical": "#C2CAD3",
+        "oklch": "oklch(83.6% 0.015 251.1)",
+        "tonalRamp": [
+          "#080C10",
+          "#1F252B",
+          "#3A4048",
+          "#575E66",
+          "#777E86",
+          "#989FA8",
+          "#BEC5CD",
+          "#E9EFF6"
+        ]
+      },
+      "text-light": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1F2328",
+        "oklch": "oklch(25.4% 0.011 254.0)",
+        "tonalRamp": [
+          "#080B0F",
+          "#202429",
+          "#3C4046",
+          "#595E64",
+          "#797E84",
+          "#9A9FA5",
+          "#BFC5CB",
+          "#EAEFF5"
+        ]
+      },
+      "text-secondary-light": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "#32383F",
+        "oklch": "oklch(33.8% 0.015 252.3)",
+        "tonalRamp": [
+          "#080C10",
+          "#1F252A",
+          "#3A4048",
+          "#585E66",
+          "#777E86",
+          "#989FA8",
+          "#BEC5CD",
+          "#E9EFF6"
+        ]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#59636E",
+        "oklch": "oklch(49.5% 0.022 250.8)",
+        "tonalRamp": [
+          "#070C11",
+          "#1E252C",
+          "#38414B",
+          "#555F6A",
+          "#747E8A",
+          "#95A0AC",
+          "#BCC5D0",
+          "#E8EFF8"
+        ]
+      },
+      "keyword-blue-light": {
+        "role": "primary",
+        "displayName": "Keyword Blue (light)",
+        "canonical": "#0969DA",
+        "oklch": "oklch(54.0% 0.191 257.5)",
+        "tonalRamp": [
+          "#000333",
+          "#001D5E",
+          "#003A8D",
+          "#0058BF",
+          "#2779E8",
+          "#5B9EFF",
+          "#8EC6FF",
+          "#C5F1FF"
+        ]
+      },
+      "string-green-light": {
+        "role": "secondary",
+        "displayName": "String Green (light)",
+        "canonical": "#1A7F37",
+        "oklch": "oklch(52.4% 0.140 148.0)",
+        "tonalRamp": [
+          "#001200",
+          "#002F04",
+          "#004F18",
+          "#10712E",
+          "#37934C",
+          "#68B274",
+          "#99D6A1",
+          "#CEFDD3"
+        ]
+      },
+      "gate-amber-light": {
+        "role": "secondary",
+        "displayName": "Gate Amber (light)",
+        "canonical": "#9A6700",
+        "oklch": "oklch(55.4% 0.117 75.0)",
+        "tonalRamp": [
+          "#190500",
+          "#391C00",
+          "#5C3600",
+          "#815200",
+          "#A5721B",
+          "#C29555",
+          "#E3BD89",
+          "#FFE9C1"
+        ]
+      },
+      "sendback-red-light": {
+        "role": "secondary",
+        "displayName": "Send-back Red (light)",
+        "canonical": "#CF222E",
+        "oklch": "oklch(55.2% 0.205 24.5)",
+        "tonalRamp": [
+          "#2A0000",
+          "#530000",
+          "#80000A",
+          "#B0081F",
+          "#DA383C",
+          "#F66D68",
+          "#FF9F97",
+          "#FFD3CC"
+        ]
+      },
+      "figure-purple-light": {
+        "role": "tertiary",
+        "displayName": "Figure Purple (light)",
+        "canonical": "#8250DF",
+        "oklch": "oklch(56.3% 0.207 295.0)",
+        "tonalRamp": [
+          "#120031",
+          "#2C055C",
+          "#4A208A",
+          "#693ABC",
+          "#895BE5",
+          "#A785FC",
+          "#CBB1FF",
+          "#F3E1FF"
+        ]
+      },
+      "primary-fill-light": {
+        "role": "primary",
+        "displayName": "Commit Blue (light)",
+        "canonical": "#0969DA",
+        "oklch": "oklch(54.0% 0.191 257.5)",
+        "tonalRamp": [
+          "#000333",
+          "#001D5E",
+          "#003A8D",
+          "#0058BF",
+          "#2779E8",
+          "#5B9EFF",
+          "#8EC6FF",
+          "#C5F1FF"
+        ]
+      },
+      "blue-tint-light": {
+        "role": "primary",
+        "displayName": "Blue Tint (light)",
+        "canonical": "rgba(9,105,218,.08)"
+      },
+      "green-tint-light": {
+        "role": "secondary",
+        "displayName": "Green Tint (light)",
+        "canonical": "rgba(26,127,55,.09)"
+      },
+      "amber-tint-light": {
+        "role": "secondary",
+        "displayName": "Amber Tint (light)",
+        "canonical": "rgba(191,135,0,.12)"
+      },
+      "red-tint-light": {
+        "role": "secondary",
+        "displayName": "Red Tint (light)",
+        "canonical": "rgba(207,34,46,.08)"
+      },
+      "diff-add-light": {
+        "role": "secondary",
+        "displayName": "Diff Added Row (light)",
+        "canonical": "#E6FFEC",
+        "oklch": "oklch(97.7% 0.036 152.9)",
+        "tonalRamp": [
+          "#050E07",
+          "#1A281E",
+          "#334538",
+          "#4E6454",
+          "#6D8473",
+          "#8FA595",
+          "#B7CABC",
+          "#E4F3E8"
+        ]
+      },
+      "diff-del-light": {
+        "role": "secondary",
+        "displayName": "Diff Removed Row (light)",
+        "canonical": "#FFEBE9",
+        "oklch": "oklch(95.5% 0.022 24.4)",
+        "tonalRamp": [
+          "#110908",
+          "#2C2120",
+          "#4A3C3A",
+          "#6A5957",
+          "#8A7877",
+          "#AC9A98",
+          "#D0C0BE",
+          "#F8EBEA"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Task title in the work header; one per page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Home section headings, decision questions, rail task titles, gate name (13.5-14.5px)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Controls, rows, events, notes; tabular numerals page-wide."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Rendered markdown documents, max 72ch."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Meta lines, status lines, captions, hints."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rail and side-column section names; letter-spaced, no uppercase (Chinese copy)."
+      },
+      "mono-meta": {
+        "displayName": "Mono meta",
+        "purpose": "Times, paths, step keys, counts, brand."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Diff bodies and pre blocks."
+      }
+    },
+    "shadows": [
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px var(--blue-bg)",
+        "purpose": "Text inputs on focus, with a Keyword Blue border."
+      },
+      {
+        "name": "drawer",
+        "value": "0 10px 30px rgba(0,0,0,.35)",
+        "purpose": "Mobile off-canvas task rail only, over a rgba(1,4,9,.45) scrim."
+      },
+      {
+        "name": "current-row-ring",
+        "value": "inset 0 0 0 1px var(--seam-2)",
+        "purpose": "Current task row in the rail; a ring, not a lift."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Drawer slide (.2s) and the status-change amber flash (1.6s)."
+      },
+      {
+        "name": "state-fast",
+        "value": ".15s",
+        "purpose": "Border, background, toggle, and disclosure chevron transitions."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce disables all animation and transition",
+        "purpose": "Honoured globally."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": ">=1280px",
+        "purpose": "Three columns: 272px rail, fluid work, 320px side."
+      },
+      {
+        "name": "medium",
+        "value": "<=1279px",
+        "purpose": "248px rail; side column drops below the work column."
+      },
+      {
+        "name": "compact",
+        "value": "<=899px",
+        "purpose": "Single column; rail becomes a drawer; track wraps to 3x2."
+      }
+    ],
+    "themes": {
+      "default": "system (跟随系统), stored per browser in localStorage xb.theme",
+      "dark": ":root",
+      "light": ":root[data-theme=\"light\"]",
+      "mapping": "Each base colour key has a -light sibling; components reference base keys and the theme swaps the CSS custom property."
+    }
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Bordered raised button for ordinary actions.",
+      "html": "<button class=\"ds-btn\">带备注通过</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--seam-2,#343B47);background:var(--raised,#1B212B);color:var(--text,#E6EDF3);font-size:13px;font-weight:500;cursor:pointer;transition:border-color .15s,background-color .15s}.ds-btn:hover{border-color:var(--muted,#8B949E)}.ds-btn:focus-visible{outline:2px solid var(--blue,#79C0FF);outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single commit action (通过) on the gate bar.",
+      "html": "<button class=\"ds-btn-primary\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg>通过</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:6px;border:1px solid var(--primary,#1F6FEB);background:var(--primary,#1F6FEB);color:var(--on-primary,#fff);font-size:13px;font-weight:500;cursor:pointer}.ds-btn-primary:hover{filter:brightness(1.1)}.ds-btn-primary:focus-visible{outline:2px solid var(--blue,#79C0FF);outline-offset:2px}"
+    },
+    {
+      "name": "Send-back Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "退回: dashed red outline, isolated by empty space from the other verdicts.",
+      "html": "<button class=\"ds-btn-danger\">退回</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:6px;border:1px dashed var(--red,#F47067);background:transparent;color:var(--red,#F47067);font-size:13px;font-weight:500;cursor:pointer;transition:background-color .15s}.ds-btn-danger:hover{background:var(--red-bg,rgba(244,112,103,.13))}.ds-btn-danger:focus-visible{outline:2px solid var(--blue,#79C0FF);outline-offset:2px}"
+    },
+    {
+      "name": "Note Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Ground-filled field with blue focus border and halo.",
+      "html": "<input class=\"ds-input\" placeholder=\"给 AI 的备注\">",
+      "css": ".ds-input{height:32px;width:260px;padding:0 10px;border-radius:6px;border:1px solid var(--seam-2,#343B47);background:var(--ground,#0D1117);color:var(--text,#E6EDF3);font-size:13px;caret-color:var(--blue,#79C0FF)}.ds-input::placeholder{color:var(--muted,#8B949E)}.ds-input:focus{outline:none;border-color:var(--blue,#79C0FF);box-shadow:0 0 0 3px var(--blue-bg,rgba(121,192,255,.12))}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Tab strip with pending counters and a blue underline on the selected tab.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-selected=\"true\">改动 <span class=\"ds-n ds-wait\">必看 3</span></button><button class=\"ds-tab\">spec 场景逐条</button><button class=\"ds-tab\">时间线</button></div>",
+      "css": ".ds-tabs{display:flex;gap:2px;border-bottom:1px solid var(--seam,#262C36)}.ds-tab{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;font-size:13px;color:var(--muted,#8B949E);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}.ds-tab:hover{color:var(--text,#E6EDF3)}.ds-tab[aria-selected=true]{color:var(--text,#E6EDF3);border-bottom-color:var(--blue,#79C0FF)}.ds-tab:focus-visible{outline:2px solid var(--blue,#79C0FF);outline-offset:2px}.ds-n{font:600 11px ui-monospace,Menlo,monospace;padding:0 6px;border-radius:9px;line-height:18px;background:var(--red-bg,rgba(244,112,103,.13));color:var(--red,#F47067)}"
+    },
+    {
+      "name": "Triage Chips",
+      "kind": "chip",
+      "refersTo": "chip-must",
+      "description": "File-level 必看 / 可略 triage labels.",
+      "html": "<span class=\"ds-chip ds-must\">必看 3</span> <span class=\"ds-chip ds-skim\">可略 6</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;font-size:12px;font-weight:600;border-radius:4px;padding:1px 8px;border:1px solid var(--seam-2,#343B47);color:var(--muted,#8B949E)}.ds-must{color:var(--red,#F47067);border-color:color-mix(in srgb,var(--red,#F47067) 50%,transparent);background:var(--red-bg,rgba(244,112,103,.13))}.ds-skim{color:var(--green,#56D364);border-color:color-mix(in srgb,var(--green,#56D364) 40%,transparent)}"
+    },
+    {
+      "name": "Task Rail Row",
+      "kind": "nav",
+      "refersTo": "count-waiting",
+      "description": "Fixed-furniture task row: title, level and stage, six-segment meter, one status line.",
+      "html": "<a class=\"ds-task\" href=\"#\"><div class=\"ds-t\">按「控制台」重新设计工作台</div><div class=\"ds-m\">里程碑档 · 实现</div><div class=\"ds-meter\"><i class=\"done\"></i><i class=\"done\"></i><i class=\"done\"></i><i class=\"wait\"></i><i></i><i></i></div><div class=\"ds-st\">等你 · 方案把关</div></a>",
+      "css": ".ds-task{display:block;width:272px;padding:10px 16px 11px;background:var(--panel,#151A22);border-bottom:1px solid var(--seam,#262C36);color:var(--text,#E6EDF3);text-decoration:none}.ds-task:hover{background:var(--raised,#1B212B)}.ds-task:focus-visible{outline:2px solid var(--blue,#79C0FF);outline-offset:-2px}.ds-t{font-weight:600;font-size:13.5px;line-height:1.45}.ds-m{font-size:12px;color:var(--muted,#8B949E);margin-top:2px}.ds-meter{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:8px 0 6px}.ds-meter i{height:3px;border-radius:2px;background:var(--seam-2,#343B47)}.ds-meter i.done{background:var(--green,#56D364)}.ds-meter i.wait{background:var(--amber,#E3B341)}.ds-st{font-size:12px;color:var(--amber,#E3B341)}"
+    },
+    {
+      "name": "Pipeline Track",
+      "kind": "custom",
+      "refersTo": "stage-waiting",
+      "description": "Six stage cells with hairline connectors; state by colour only.",
+      "html": "<div class=\"ds-track\"><div class=\"ds-stage done\">意图</div><div class=\"ds-stage done\">规格</div><div class=\"ds-stage wait\">方案</div><div class=\"ds-stage\">实现</div><div class=\"ds-stage\">自测</div><div class=\"ds-stage\">交付</div></div>",
+      "css": ".ds-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}.ds-stage{position:relative;padding:7px 10px;border:1px solid var(--seam,#262C36);background:var(--panel,#151A22);border-radius:6px;font-size:12.5px;font-weight:500;color:var(--text-2,#C9D1D9)}.ds-stage::after{content:\"\";position:absolute;right:-19px;top:50%;width:18px;height:1px;background:var(--seam-2,#343B47)}.ds-stage:last-child::after{display:none}.ds-stage.done::after{background:var(--green,#56D364);opacity:.6}.ds-stage.wait{border-color:var(--amber,#E3B341);background:var(--amber-bg,rgba(227,179,65,.13));color:var(--amber,#E3B341)}"
+    },
+    {
+      "name": "Diff Lines",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "Mono diff grid: add/del tints, amber must-read gutter, never red for must-read.",
+      "html": "<div class=\"ds-dcode\"><div class=\"ds-dl hot\"><span class=\"ln\">23</span><span class=\"ln\"></span><span>-</span><span>旧的一行</span></div><div class=\"ds-dl add hot\"><span class=\"ln\"></span><span class=\"ln\">23</span><span>+</span><span>新的一行</span></div><div class=\"ds-dl\"><span class=\"ln\">24</span><span class=\"ln\">24</span><span></span><span>未改动</span></div></div>",
+      "css": ".ds-dcode{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:var(--panel,#151A22);border:1px solid var(--seam,#262C36);border-radius:8px;overflow:hidden;color:var(--text,#E6EDF3)}.ds-dl{display:grid;grid-template-columns:48px 48px 18px 1fr}.ds-dl>span{padding:0 6px;white-space:pre}.ds-dl .ln{color:var(--muted,#8B949E);text-align:right}.ds-dl:first-child{background:var(--del-bg,rgba(244,112,103,.11))}.ds-dl:first-child>span:nth-child(3){color:var(--red,#F47067)}.ds-dl.add{background:var(--add-bg,rgba(86,211,100,.10))}.ds-dl.add>span:nth-child(3){color:var(--green,#56D364)}.ds-dl.hot>.ln{color:var(--amber,#E3B341);background:var(--amber-bg,rgba(227,179,65,.13))}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Graphite Switchboard",
+    "overview": "A persistent graphite working surface that sits beside a dark IDE and reads like one. Three columns are tiled with 1px hairline seams and never move: the task rail on the left, the work column in the centre, plan and events on the right. Switching task or tab changes contents, never layout, so the eye learns where things are once and keeps that map.\n\nState is told by syntax colour before words. The palette is borrowed from a code editor's highlighting, and each hue has one job: amber means a gate is waiting on the developer, red means send back, removed, or failed, green means passed or added, blue means current, selected, or primary, purple marks figures and AI-authored notes. Everything else is graphite neutrals. The result is dense, quiet, and scannable: \"what waits on me\" is the amber on the screen.\n\nThe system is one self-contained HTML file with inline CSS. It uses system font stacks only (no hosted or embedded fonts, no network), Chinese UI copy, and runs in dark and light themes that share one grammar. The light theme is a cool paper ground with the same accents deepened for contrast. It rejects the one-column stacked report and the card-grid dashboard.",
+    "keyCharacteristics": [
+      "Fixed three-column tiling (272px rail, fluid work column, 320px side), seamed by 1px hairlines.",
+      "Colour carries state only; neutrals carry everything else.",
+      "One elevation step (panel to raised), no decorative shadows.",
+      "Mono for code, paths, figures, times, and counts; system sans for everything people read.",
+      "The six-stage pipeline (意图 规格 方案 实现 自测 交付) repeats at fixed positions as a rail meter and a header track.",
+      "Dark and light themes swap token values only; every component reads tokens."
+    ],
+    "rules": [
+      {
+        "name": "The One Meaning Rule",
+        "body": "Each accent has exactly one meaning: amber = waiting on the developer, red = send back / removed / error, green = passed / added, blue = current / selection / primary, purple = figures and AI notes. A hue is never used for decoration or emphasis outside its meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Amber Gutter Rule",
+        "body": "Must-read ranges inside a diff are marked by an amber line-number gutter, never by red. Red inside a diff means removed, and nothing else; the red 必看 chip sits on the file header and the summary, not over the code.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Grammar Rule",
+        "body": "The light theme changes token values only. Never add a component rule that exists in one theme and not the other.",
+        "section": "colors"
+      },
+      {
+        "name": "The Copyable Is Mono Rule",
+        "body": "Code, file paths, step keys, times, figures, and counts are mono; prose, labels, and controls are sans. A Chinese sentence is never set in mono except where it is diff content.",
+        "section": "typography"
+      },
+      {
+        "name": "The System Stack Rule",
+        "body": "Only system font stacks. No hosted, embedded, or downloaded fonts, ever: the file must render offline.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Furniture Rule",
+        "body": "Switching task or tab swaps contents, never positions. Rail, header, tab strip, and gate bar keep their places on every task page, and every task row carries the same furniture (title, level and stage, six-segment meter, one status line).",
+        "section": "layout"
+      },
+      {
+        "name": "The One Step Rule",
+        "body": "There is one elevation step (panel to raised). No decorative shadows; the only shadows are the focus halo and the overlay drawer.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do bind every accent to its single meaning: amber waiting on the developer, red send back / removed / error, green passed / added, blue current / selection / primary, purple figures and AI notes.",
+      "Do mark must-read ranges inside a diff with the amber line-number gutter.",
+      "Do separate surfaces with 1px seams and the ground / panel / raised tone steps.",
+      "Do set code, paths, times, figures, and counts in the system mono stack; everything else in the system sans stack.",
+      "Do write UI copy in Chinese: plain, short, conclusion first.",
+      "Do keep send back (退回) as a dashed red outline, isolated from the other verdicts by empty space.",
+      "Do define every new colour as a token on both `:root` and `:root[data-theme=\"light\"]`.",
+      "Do keep everything inside the single self-contained HTML file, with inline CSS and inline SVG stroke icons (16px, 1.5 stroke, currentColor)."
+    ],
+    "donts": [
+      "Don't use red for must-read ranges inside a diff; red in a diff means removed.",
+      "Don't load hosted, embedded, or CDN fonts, images, or scripts.",
+      "Don't add decorative shadows or a second elevation step; the only shadows are the input focus halo and the mobile drawer.",
+      "Don't use an accent hue for decoration, branding, or emphasis outside its state meaning.",
+      "Don't move panels when the task or tab changes, or turn the work column into a one-column stacked report or a card-grid dashboard.",
+      "Don't fill send back; it stays a dashed outline."
+    ]
+  }
+}

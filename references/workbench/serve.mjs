@@ -152,9 +152,9 @@ function titleOf(body) {
   return h ? h.replace(/^#\s+/, "").replace(/^[^::]{1,8}[::]\s*/, "").trim() : "";
 }
 
-// plan.md 里「新模式与单向门」一节的条目,"无"开头的不算。
-function newPatterns(body) {
-  const i = body.findIndex((l) => /^##\s+新模式与单向门/.test(l));
+// plan.md 里某一节(「新模式与单向门」「偏离附记」)的条目;"无"开头的和模板占位不算。
+function sectionItems(body, heading) {
+  const i = body.findIndex((l) => l.startsWith("## ") && l.slice(3).trim().startsWith(heading));
   if (i < 0) return [];
   const out = [];
   for (const l of body.slice(i + 1)) {
@@ -193,7 +193,8 @@ async function gateState(dir) {
   return {
     title: board.title || "",
     gate: g ? { key: g.key, label: g.label || g.key, verdict } : null,
-    history: gates.map((d) => ({ key: d.key, value: d.value, at: d.updatedAt || "" })),
+    history: gates.map((d) => ({ key: d.key, value: d.value, note: d.note || "", at: d.updatedAt || "" })),
+    lastEvent: (await readEvents(dir)).slice(-1)[0] || null,
   };
 }
 
@@ -201,7 +202,7 @@ async function scanProject() {
   const tasks = [];
   for (const slug of await subdirs(join(XB, "feature-loop"))) {
     const dir = join(XB, "feature-loop", slug);
-    const t = { kind: "feature-loop", slug, title: "", level: "", artifacts: [], patterns: [], updatedAt: 0, acceptedAt: "", board: null };
+    const t = { kind: "feature-loop", slug, title: "", level: "", artifacts: [], patterns: [], deviations: [], updatedAt: 0, acceptedAt: "", board: null };
     for (const name of ARTIFACTS) {
       const file = join(dir, name + ".md");
       if (!existsSync(file)) continue;
@@ -209,9 +210,9 @@ async function scanProject() {
       const { meta, body } = frontmatter(text);
       const mtime = (await stat(file)).mtimeMs;
       t.updatedAt = Math.max(t.updatedAt, mtime);
-      t.artifacts.push({ name, path: relative(ROOT, file).split(sep).join("/"), status: meta.status || "", review: meta.review || "" });
+      t.artifacts.push({ name, path: relative(ROOT, file).split(sep).join("/"), status: meta.status || "", review: meta.review || "", mtime: new Date(mtime).toISOString() });
       if (name === "intent") { t.title = titleOf(body); t.level = meta.level || ""; }
-      if (name === "plan") t.patterns = newPatterns(body);
+      if (name === "plan") { t.patterns = sectionItems(body, "新模式与单向门"); t.deviations = sectionItems(body, "偏离附记"); }
       // 验收时间取 verify.md:它不参与事后审阅,AI 同步其他产物的 frontmatter 不会改动它
       if (name === "verify") t.acceptedAt = new Date(mtime).toISOString();
     }
@@ -225,7 +226,7 @@ async function scanProject() {
     const board = await gateState(dir);
     if (!board) continue;
     const mtime = (await stat(join(dir, "board.json"))).mtimeMs;
-    tasks.push({ kind: "workbench", slug, title: board.title, level: "", artifacts: [], patterns: [], updatedAt: mtime, acceptedAt: "", board, accepted: false });
+    tasks.push({ kind: "workbench", slug, title: board.title, level: "", artifacts: [], patterns: [], deviations: [], updatedAt: mtime, acceptedAt: "", board, accepted: false });
   }
   tasks.sort((a, b) => b.updatedAt - a.updatedAt);
   for (const t of tasks) t.updatedAt = new Date(t.updatedAt).toISOString();

@@ -33,3 +33,7 @@ tmp/
 
 # eval fixtures keep their process dirs
 !evals/fixtures/*/tmp/
+
+# impeccable runtime (decision sketches, review captures); questions/ ignores itself
+.impeccable/mocks/
+.impeccable/review/

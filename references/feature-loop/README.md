@@ -131,7 +131,7 @@
   7. 可选:一句调档建议(见「定档」)。
   8. 推荐问题。
 
-  工作台上放:差异与风险写进 `summary`;**改动的 diff** 用 `git -c core.quotePath=false diff`(未提交时对工作区,已提交时对起点 commit;新文件先 `git add -N`)写成 `<产物目录>/changes.diff`,做成 `diff` 面板并写 `triage`:必看的几处各写为什么要人看,可略的写为什么可以不看并附证据,写法见「工作台」;有界面的交付物把关键页面截图放进 `images` 面板,让用户对着截图验收和画框提意见;spec 场景逐条的通过情况做成 `text` 面板;verify.md 作为 `doc` 面板。附「讲解页」帮评审者或用户理解改动;用户需要向别人转述时可用「测验」([../quiz/README.md](../quiz/README.md))。
+  工作台上放:差异与风险写进 `summary`;**改动的 diff** 用 `git -c core.quotePath=false diff`(未提交时对工作区,已提交时对起点 commit;新文件先 `git add -N`)写成 `<产物目录>/changes.diff`,做成 `diff` 面板并写 `triage`:必看的几处各写要开发者判断什么(`reason`)和最省力的判断方式(`check`:能在页面上试就给步骤,能看截图或输出就给截图或输出,读代码是最后的办法),可略的写为什么可以不看并附证据,写法见「工作台」;有界面的交付物把关键页面截图放进 `images` 面板,让用户对着截图验收和画框提意见;spec 场景逐条的通过情况做成 `text` 面板;verify.md 作为 `doc` 面板。附「讲解页」帮评审者或用户理解改动;用户需要向别人转述时可用「测验」([../quiz/README.md](../quiz/README.md))。
 
   **沉淀**:汇报前按「项目文档」([../project-docs/README.md](../project-docs/README.md))做一次**沉淀**,把产物里仍然成立的结论写进正式位置:
   - spec 的场景已经落成测试,测试就是行为的记录,不另写文档;面向使用者的行为变化写进 `docs/guides/` 或 `docs/product/`。
