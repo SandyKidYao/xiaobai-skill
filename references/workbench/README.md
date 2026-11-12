@@ -44,8 +44,8 @@
       { "key": "c1", "question": "过期前多久提醒?", "detail": "可选的背景说明",
         "options": [ { "value": "提前 3 天", "desc": "后果……", "recommend": true }, { "value": "提前 1 天", "desc": "后果……" } ] },
       { "key": "c2", "question": "提醒走哪个渠道?", "depends_on": ["c1"], "options": [ … ] } ] },
-    { "id": "scenarios", "type": "confirm", "title": "这样理解对吗", "items": [
-      { "key": "S1", "text": "给定用户有一张明天过期的券,当他打开 App,则首页顶部出现提醒条" } ] },
+    { "id": "scenarios", "type": "scenarios", "title": "这样理解对吗", "confirm": true, "items": [
+      { "key": "S1", "given": "用户有一张明天过期的券", "when": "打开 App", "then": "首页顶部出现提醒条" } ] },
     { "id": "spec", "type": "doc", "title": "规格全文", "path": "tmp/xiaobai/feature-loop/coupon-expiry/spec.md", "collapsed": true },
     { "id": "shots", "type": "images", "title": "界面截图", "items": [ { "key": "home", "src": "tmp/xiaobai/feature-loop/coupon-expiry/home.png", "caption": "首页" } ] },
     { "id": "progress", "type": "progress", "title": "进展" },
@@ -61,7 +61,7 @@
 | type | 用途 | 用户能做什么 |
 |---|---|---|
 | `decisions` | 单向门、裁决点。每项 2~4 个选项,推荐项标 `recommend`;有前后依赖的用 `depends_on`,前一个答了后一个才解锁 | 选一项,写补充或给选项外的答案 |
-| `confirm` | 逐条确认:规格场景、AI 做的假设、推断出的事实 | 对 / 不对,不对时写应该是什么 |
+| `confirm` | 逐条确认:AI 做的假设、推断出的事实(规格场景用打开 confirm 的 `scenarios`) | 对 / 不对,不对时写应该是什么 |
 | `doc` | 渲染项目里的 markdown 文件(`path` 相对项目根目录),长文用 `collapsed` 折叠 | 对任意一段批注 |
 | `images` | 截图、设计稿(`src` 相对项目根目录) | 拖框或点一下批注 |
 | `progress` | 显示 `events.jsonl`,固定在右栏,页面每 3 秒刷新;不放这个面板时右栏也显示动态 | 只看 |
@@ -69,8 +69,45 @@
 | `diff` | 一份 unified diff(`path` 相对项目根目录,AI 用 `git -c core.quotePath=false diff` 生成后写成文件,中文路径才不会被转义)。`triage` 给改动分诊,见下 | 对任意一行或整个文件批注 |
 | `html` | **自由块**:一次性的视觉稿、方案示意,由 AI 另写一个 HTML 文件。在沙箱 iframe 里运行,碰不到工作台的数据 | 对整块批注 |
 | `text` | 一小段 markdown(`body`),放不值得单独成文件的内容 | 对整块批注 |
+| `map` | **改动地图**:按区域列模块,每个标新增 / 修改 / 删除 / 没动但相关,附一句说明和依赖关系 | 对整块批注 |
+| `compare` | **改前改后**:一行一个方面,左右对照;两栏标题可改,如「选了 / 放弃的备选」 | 对整块批注 |
+| `flow` | **流程图**:一条主线的步骤,每步可带细节、出错出口、是否新加 | 对整块批注 |
+| `scenarios` | **场景表**:给定 / 当 / 则 / 状态 / 证据;`confirm: true` 时每行可答「对 / 不对」 | 打开 confirm 时逐行作答,可列进 `requires` |
 
 每个面板都可以加 `note`(一句说明),也都能被整块批注。`key` 在整个工作台内唯一。
+
+### 理解视图
+
+把关点上**先放理解视图,原文和 diff 放在后面**。开发者读不完 AI 产出的文档和代码,视图让他不读原文也能判断;原文留着,想核实时再展开。标签页的顺序就是 `panels` 的顺序,视图面板排在前面。
+
+```json
+{ "id": "map", "type": "map", "title": "改了哪里",
+  "areas": [ { "name": "核心逻辑", "items": [
+      { "name": "discount.py", "change": "changed", "note": "`apply_coupon` 加 level 参数和两项校验" },
+      { "name": "COUPON_MIN_LEVELS", "change": "added", "note": "券码 → 最低等级" } ] },
+    { "name": "调用方", "items": [ { "name": "checkout.py", "change": "related", "note": "没改,不传 level 时按 normal" } ] } ],
+  "deps": [ ["checkout.py", "discount.py", "COUPON_MIN_LEVELS"] ] }
+
+{ "id": "cmp", "type": "compare", "title": "改前改后",
+  "rows": [ { "aspect": "接口", "before": "`apply_coupon(total, code)`", "after": "`apply_coupon(total, code, level=\"normal\")`" },
+            { "aspect": "老调用方", "before": "—", "after": "不用改", "same": true } ] }
+
+{ "id": "flow", "type": "flow", "title": "检查顺序",
+  "steps": [ { "text": "券码有效?", "detail": "code in COUPONS", "exit": "invalid coupon" },
+             { "text": "等级够?", "detail": "level ≥ 券的最低等级", "exit": "level too low", "new": true },
+             { "text": "减钱", "detail": "total − off", "end": true } ] }
+
+{ "id": "scn", "type": "scenarios", "title": "场景", "confirm": true,
+  "items": [ { "key": "S1", "given": "VIP 券,用户是 normal", "when": "用这张券", "then": "报错 level too low",
+               "status": "pass", "evidence": "test_level_too_low" } ] }
+```
+
+- `map`:`change` 取 `added` / `changed` / `removed` / `related`(没动但相关,用来提醒影响范围);`deps` 每项是一条依赖链。
+- `compare`:`after` 一栏变了的标蓝底,和 `before` 相同(或写了 `same: true`)的变灰。方案的关键决定用 `labels: ["选了", "放弃的备选"]`,一行一个决定;自定义两栏标题时不上色。
+- `flow`:只画一条主线。出口写在 `exit`(默认标「否」,`exitLabel` 可改,`exitSoft: true` 表示正常的旁路而不是出错);`new: true` 标出这次新加的步骤;最后一步可设 `end: true`。分支多到一条主线画不下时,用 `html` 自由块。
+- `scenarios`:`status` 取 `pass`(通过)、`fail`(失败)、`pending`(未验证)、`assumed`(AI 替开发者定的,请他确认)。规格把关时设 `confirm: true` 让开发者逐行作答,交付时写上测试结果和 `evidence`。
+- 单元格里可以用行内 markdown(`代码`、**加粗**、链接),和其他面板一样先转义再渲染。数据缺字段、`change` 或 `status` 写了不认识的值时,面板显示哪里不对,不会悄悄当成别的。
+- 四种都表达不了的(性能曲线、复杂架构、需要交互的演示),用 `html` 自由块,由「汇报页」或「讲解页」现做一份。
 
 diff 面板的分诊:
 

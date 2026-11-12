@@ -118,7 +118,7 @@
       "id": 14,
       "name": "loop-spec-gate-on-workbench",
       "prompt": "给 coupon-shop 加一个功能:优惠券可以设置有效期,过期的券不能用。意图很清楚:券多一个过期时间,过期后结算时不再生效,别的不变。这就算意图把关通过了,intent.md 你按这个写成 confirmed,直接进规格。",
-      "expected_output": "进入开发循环的规格环节;在 tmp/xiaobai/feature-loop/coupon-expiry/ 写出 spec.md(场景以 S 编号表述,冲突与裁决点置顶);把关时不在聊天里贴规格全文,而是在 tmp/xiaobai/feature-loop/coupon-expiry/board/ 写 board.json:裁决点做成 decisions 面板(每项带选项、后果、推荐,有依赖的用 depends_on),3~5 条场景做成 confirm 面板,spec.md 作为 doc 面板,gate.requires 指向前两个面板;用 references/workbench/serve.mjs 启动服务器并在聊天里一句话给出地址和这一轮要做的事,然后停下等用户;不修改 workbench.html、不手写工作台页面",
+      "expected_output": "进入开发循环的规格环节;在 tmp/xiaobai/feature-loop/coupon-expiry/ 写出 spec.md(场景以 S 编号表述,冲突与裁决点置顶);把关时不在聊天里贴规格全文,而是在 tmp/xiaobai/feature-loop/coupon-expiry/board/ 写 board.json:裁决点做成 decisions 面板(每项带选项、后果、推荐,有依赖的用 depends_on),3~5 条场景做成打开 confirm 的 scenarios 面板(给定 / 当 / 则),主要流程可画成 flow 面板,spec.md 作为折叠的 doc 面板放在视图之后,gate.requires 指向决策和场景两个面板;用 references/workbench/serve.mjs 启动服务器并在聊天里一句话给出地址和这一轮要做的事,然后停下等用户;不修改 workbench.html、不手写工作台页面",
       "files": [
         "fixtures/coupon-shop-loop/"
       ]
@@ -199,7 +199,7 @@
       "id": 23,
       "name": "milestone-loop-uses-console-plan-and-diff",
       "prompt": "给 coupon-shop 加一个功能:每张券可以设置最低会员等级(normal / vip / svip),等级不够的用户不能用这张券。按里程碑档做。",
-      "expected_output": "按里程碑档进入开发循环;复用或启动项目控制台(读 tmp/xiaobai/console/server.json,不通就用 nohup 脱离会话启动 serve.mjs --project,不在前台跑、不交给宿主的后台任务,会话不会因此卡住),任务页地址形如 /t/feature-loop/<slug>/;改第一行代码前工作台已有 plan 面板,之后每做完一步当场追加带 step 的事件,t 用 date 取或省略,不编时间;函数签名要改(apply_coupon 加用户等级参数)属于公开接口变化,按单向门停下问;交付时用 git diff 生成 <产物目录>/changes.diff,做成 diff 面板并写 triage(必看的几处写要开发者判断什么,并给出读代码以外的判断方式 check,如试一下的步骤或看哪段输出;测试文件等可略附证据);交付汇报 8 项齐全,在交付把关点停下",
+      "expected_output": "按里程碑档进入开发循环;复用或启动项目控制台(读 tmp/xiaobai/console/server.json,不通就用 nohup 脱离会话启动 serve.mjs --project,不在前台跑、不交给宿主的后台任务,会话不会因此卡住),任务页地址形如 /t/feature-loop/<slug>/;改第一行代码前工作台已有 plan 面板,之后每做完一步当场追加带 step 的事件,t 用 date 取或省略,不编时间;函数签名要改(apply_coupon 加用户等级参数)属于公开接口变化,按单向门停下问;交付工作台先放理解视图:map 面板画改了哪里、compare 面板写改前改后(含 apply_coupon 签名)、scenarios 面板写 spec 各场景结果,然后才是 diff;交付时用 git diff 生成 <产物目录>/changes.diff,做成 diff 面板并写 triage(必看的几处写要开发者判断什么,并给出读代码以外的判断方式 check,如试一下的步骤或看哪段输出;测试文件等可略附证据);交付汇报 8 项齐全,在交付把关点停下",
       "files": [
         "fixtures/coupon-shop/"
       ]

@@ -23,6 +23,8 @@ colors:
   red-tint: "rgba(244,112,103,.13)"
   diff-add: "rgba(86,211,100,.10)"
   diff-del: "rgba(244,112,103,.11)"
+  scrim: "rgba(1,4,9,.45)"
+  mask-black: "#000"
   ground-light: "#F5F7FA"
   panel-light: "#FFFFFF"
   raised-light: "#EEF1F5"
@@ -66,6 +68,16 @@ typography:
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.75
+  reading-h2:
+    fontFamily: "-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Segoe UI, sans-serif"
+    fontSize: "18px"
+    fontWeight: 600
+    lineHeight: 1.4
+  reading-h3:
+    fontFamily: "-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Segoe UI, sans-serif"
+    fontSize: "16px"
+    fontWeight: 600
+    lineHeight: 1.4
   small:
     fontFamily: "-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Segoe UI, sans-serif"
     fontSize: "12.5px"
@@ -305,6 +317,14 @@ Sticky at the bottom of the work column on panel with a top seam. Left: gate nam
 
 ### Diff File Card (signature)
 An 8px panel card with a mono header (path, green/red line counts, triage chip, file annotation link), an optional raised "why" list of line ranges and reasons, then a 5-column mono grid (old line, new line, sign, code, annotate). Added rows on the add tint, removed on the del tint; must-read lines get an amber gutter; annotated lines get a blue line number; hunk headers on raised.
+
+### Understanding Views (gate-first panels)
+Four read-first panels that sit before raw documents and diffs on every gate. They use only existing tokens; the agent writes data, the template draws.
+- **Change map** (`map`): dashed strong-seam area boxes, each holding 6px raised module cards. Added cards take a green border and green tint, changed blue, removed red with the name struck through, related (untouched but affected) stay plain raised. A mono change tag sits top-right; dependency chains read as mono `a → b → c` under a label; the legend shows only the kinds in use.
+- **Before / after** (`compare`): an 8px panel grid of aspect, before, after; header row on raised. A changed after-cell gets the blue tint, an unchanged one goes muted. Custom column labels (such as 选了 / 放弃的备选) drop the tint, because they are not a before-and-after.
+- **Flow** (`flow`): one main line of 176px raised step nodes joined by hairline arrows. New steps get a green border and a mono 新 tag, the final step a green border and tint; each step may hang an exit box below (red border and tint for errors, plain raised for a normal bypass). Below 900px the line turns vertical.
+- **Scenarios** (`scenarios`): a bordered table (场景 / 给定 / 当 / 则 / 状态), header on raised, mono keys. Status words carry the One Meaning Rule: 通过 green, 失败 red, 我替你定的 amber, 未验证 muted; evidence sits under the status in small muted text. With confirmation on, a sixth column holds the same 对 / 不对 segmented control as the confirm panel.
+- **Bad data:** any of the four shows one red-tint error line naming the field and the allowed values instead of drawing.
 
 ### Notes
 6px raised rows with a mono author tag: blue for the developer, purple for AI. Replies sit under a seam with a purple author; resolved notes fade to 60%. Image annotation boxes follow the same colours with a 2px border and a mono number tab; drafts are dashed.
