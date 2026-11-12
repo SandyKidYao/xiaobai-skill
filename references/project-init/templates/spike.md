@@ -25,7 +25,7 @@ affects: <ADR-NNNN>
 ## 实验
 
 - 环境:<版本、平台、账号类型>
-- 代码:`.xiaobai/project-init/spikes/<slug>/`(用完即弃,不进主代码库)
+- 代码:`tmp/xiaobai/project-init/spikes/<slug>/`(用完即弃,不进主代码库)
 - 做了什么:<步骤>
 
 ## 证据

@@ -1,11 +1,11 @@
 ---
 name: xiaobai
-description: 优化 AI 与用户的协作方式:用小步交互替代一次性长文,并为开发工作提供带把关点的流程。由十一个可独立使用、可相互组合的子技能构成。用户请求指导/教学/带领完成某项工作→分步指导;替用户完成复杂工作后汇报结果→快问快答(结论先行+推荐问题,不写长报告);汇报或展示内容→图表化可交互的 HTML 汇报页;想搞懂一个 diff/PR/代码变更或一段代码→"背景-直觉-代码-测验"讲解页;检验用户是否真的理解→测验;需要用户集中评审、批注、做决策或看长时间工作的进展→工作台(AI 只写 JSON,固定模板渲染成本地网页,用户的批注与决策写回文件);请求含糊需要动手前问清→逐问澄清(一轮一问);用户要求"结对编程""让另一个 AI/Agent 检查代码""交叉 review""用 Codex/Gemini 帮忙看看"或重要改动要求更高质量保证→双 Agent 结对开发;"模拟用户试试""用用户视角验证""看看好不好用"或重要交付物完成后要检验真实效果→用户视角验证;用户要求"走流程/按开发循环做"或项目 CLAUDE.md 声明使用 xiaobai 开发循环→意图-规格-方案-实现-自测-交付的开发循环,每个把关点等用户确认;用户要从零开始一个新项目("我想做一个 X""项目初始化""从想法做到 MVP")→项目初始化,愿景-MVP 需求-体验设计-架构与选型-Spike-工程约定-MVP 构建-验收,单向门决策逐个与用户确认。Use when guiding step-by-step, reporting results of complex work, presenting content, explaining a code change, checking understanding with a quiz, collecting the user's decisions, annotations and gate approvals on a templated local workbench page, clarifying an ambiguous request, pair programming / cross-review with another AI agent, validating a deliverable from simulated end-user perspectives, or running a feature through a gated intent→spec→plan→build→verify→handoff development loop, or kicking off a new project from zero to its first MVP (vision, MVP scope, UI/brand design, architecture and tech selection, spikes, engineering conventions, MVP build and acceptance).
+description: 优化 AI 与用户的协作方式:用小步交互替代一次性长文,并为开发工作提供带把关点的流程。由十二个可独立使用、可相互组合的子技能构成。用户请求指导/教学/带领完成某项工作→分步指导;替用户完成复杂工作后汇报结果→快问快答(结论先行+推荐问题,不写长报告);汇报或展示内容→图表化可交互的 HTML 汇报页;想搞懂一个 diff/PR/代码变更或一段代码→"背景-直觉-代码-测验"讲解页;检验用户是否真的理解→测验;需要用户集中评审、批注、做决策或看长时间工作的进展→工作台(AI 只写 JSON,固定模板渲染成本地网页,用户的批注与决策写回文件);请求含糊需要动手前问清→逐问澄清(一轮一问);用户要求"结对编程""让另一个 AI/Agent 检查代码""交叉 review""用 Codex/Gemini 帮忙看看"或重要改动要求更高质量保证→双 Agent 结对开发;"模拟用户试试""用用户视角验证""看看好不好用"或重要交付物完成后要检验真实效果→用户视角验证;用户要求"走流程/按开发循环做"或项目 CLAUDE.md 声明使用 xiaobai 开发循环→意图-规格-方案-实现-自测-交付的开发循环,每个把关点等用户确认;用户要从零开始一个新项目("我想做一个 X""项目初始化""从想法做到 MVP")→项目初始化,愿景-MVP 需求-体验设计-架构与选型-Spike-工程约定-MVP 构建-验收,单向门决策逐个与用户确认;新建、修改或整理 README、AGENTS.md/CLAUDE.md、CHANGELOG、项目介绍页、docs/ 目录,要写设计/方案/实验/报告类文档,或"README 太乱""AGENTS.md 太大""文档和代码对不上"→项目文档,按读者与项目类型定内容,docs/ 只放仍然成立的正式文档,会过期的过程文档放 tmp/,收尾时沉淀结论。Use when guiding step-by-step, reporting results of complex work, presenting content, explaining a code change, checking understanding with a quiz, collecting the user's decisions, annotations and gate approvals on a templated local workbench page, clarifying an ambiguous request, pair programming / cross-review with another AI agent, validating a deliverable from simulated end-user perspectives, or running a feature through a gated intent→spec→plan→build→verify→handoff development loop, or kicking off a new project from zero to its first MVP (vision, MVP scope, UI/brand design, architecture and tech selection, spikes, engineering conventions, MVP build and acceptance), or writing, updating or slimming down a project's README, AGENTS.md/CLAUDE.md, CHANGELOG, project landing page or docs/ tree, and deciding whether a design note, experiment log or report belongs in docs/ or tmp/.
 ---
 
 # 小白:小步交互,可把控的开发
 
-人一次只能消化一小块信息,输出的价值在于对方读完能立刻行动或立刻理解,而不在于覆盖面。AI 写代码不再是瓶颈,瓶颈转到了人要理解、要决定的环节。本 skill 用十一个子技能解决这两件事:让每次沟通小而准,让人的注意力落在真正需要判断的地方。
+人一次只能消化一小块信息,输出的价值在于对方读完能立刻行动或立刻理解,而不在于覆盖面。AI 写代码不再是瓶颈,瓶颈转到了人要理解、要决定的环节。本 skill 用十二个子技能解决这两件事:让每次沟通小而准,让人的注意力落在真正需要判断的地方。
 
 这份文件是索引。**进入某个子技能前,先读它的 README 全文**,一次只加载用到的。
 
@@ -24,6 +24,7 @@ description: 优化 AI 与用户的协作方式:用小步交互替代一次性�
 | 用户视角验证 | 用户要求模拟用户;重要的面向用户的交付物完成后(提议一次) | 一般测试请求;拿不到真实入口且用户不接受降级 | [references/user-eval/README.md](references/user-eval/README.md) |
 | 开发循环 | 用户要求走流程;项目 CLAUDE.md 声明使用 | 项目未声明且用户未要求的普通编码请求 | [references/feature-loop/README.md](references/feature-loop/README.md) |
 | 项目初始化 | 从零开始一个新项目,走到第一个 MVP:愿景、MVP 需求、体验设计、架构与选型、Spike、工程约定、构建、验收 | 已在迭代的项目加功能(→开发循环);只要一个脚手架 | [references/project-init/README.md](references/project-init/README.md) |
+| 项目文档 | 新建或修改 README、AGENTS.md/CLAUDE.md、CHANGELOG、项目页、`docs/` 下的文档,包括顺手改;要写设计、方案、实验、报告这类文档时决定放 `docs/` 还是 `tmp/`;工作收尾时沉淀结论;用户说文档太乱、太大、对不上 | 要成品文件(→kami) | [references/project-docs/README.md](references/project-docs/README.md) |
 
 用户明确要求完整文档、一次性输出全部内容时,不套用任何子技能,按用户要求输出;要的是成品文件(PDF、幻灯片、简历、一页纸)时用 kami,没装先推荐(见「SKILL 推荐」)。
 
@@ -37,6 +38,7 @@ description: 优化 AI 与用户的协作方式:用小步交互替代一次性�
 - 结对开发的升级上报、用户视角验证的反馈,都用汇报页承载全貌、快问快答引导。
 - 讲解页页尾嵌测验;快问快答聊到"这段代码怎么回事"时提议讲解页。
 - 项目初始化的愿景与 MVP 阶段用逐问澄清;MVP 构建阶段把 backlog 逐项交给开发循环,验收阶段用用户视角验证。
+- 项目文档在项目初始化的工程约定阶段建 README 和 AGENTS.md,在开发循环交付、项目初始化验收时把过程产物里仍然成立的结论沉淀进 `docs/`;体检与瘦身的归类结果放工作台上逐条确认。
 
 调用是软的:宿主缺某项能力(没有外部 CLI、没有浏览器)时,按被调用子技能自己的降级规则处理,并如实告知用户降级了什么。缺的是「SKILL 推荐」里的外部 SKILL 时不直接降级,先按那一节的流程推荐。
 
@@ -99,10 +101,12 @@ xiaobai 只管协作的节奏,内容的工艺交给专门的 SKILL。下面这�
 
 ## 目录与产物约定
 
-- **过程产物**(结对台账、验证轨迹、HTML 页面、Spike 实验代码)放工程根的统一工作目录 `.xiaobai/<子技能名>/<slug>/`。首次创建 `.xiaobai/` 时写入一个只有一行 `*` 的 `.gitignore`,整个目录连同 gitignore 自己都不进版本控制;创建后用 `git status` 核实。项目不可写或用户反对时退回会话临时目录。
-- **结论产物**(开发循环的 intent.md、spec.md、plan.md、verify.md;项目初始化的 vision.md、mvp.md、设计规范、架构、ADR 等)是决策记录,放哪由项目决定:读项目 CLAUDE.md 里的声明;没有就问一次并把答案写进 CLAUDE.md,之后不再问。
+- **两类产物**。规则来自「项目文档」([references/project-docs/README.md](references/project-docs/README.md)):现在仍然成立、半年后还要读的是**正式文档**,放 `docs/` 并进版本控制;伴随研发产生、会随迭代过期的是**过程产物**,放过程目录,不进版本控制。xiaobai 各子技能产生的东西几乎都是过程产物:开发循环的 intent/spec/plan/verify、工作台数据、结对台账、验证轨迹、HTML 页面、项目初始化的 roadmap、MVP 需求、Spike。有价值的结论在收尾时**沉淀**进正式文档。
+- **过程目录**是工程根的 `tmp/`,xiaobai 的过程产物放 `tmp/xiaobai/<子技能名>/<slug>/`。首次创建时检查 `tmp/` 是否已被项目的 `.gitignore` 忽略(`git check-ignore -q tmp/x`);没有就在 `tmp/` 里写一个只有一行 `*` 的 `.gitignore`,创建后用 `git status` 核实。项目在说明文件里声明了别的过程目录(`xiaobai 过程目录: <dir>`)时按声明。已有项目里旧的 `.xiaobai/` 不迁移,新产物写到新位置。项目不可写或用户反对时退回会话临时目录。
+- **正式文档**(项目初始化的 vision.md、设计规范、架构、ADR、工程约定,以及沉淀出来的结论)放 `docs/` 下的固定分类,结构见「项目文档」。
+- 各子技能说的"项目 CLAUDE.md"指项目给 Agent 的说明文件的正本:正本是 AGENTS.md(CLAUDE.md 只引用它)时,声明写进 AGENTS.md。规则见「项目文档」。
 - HTML 文件名以当天真实日期开头(`YYYY-MM-DD-`),交付时给绝对路径。
-- **工作台**的数据(`board.json`、`decisions.json`、`notes.json`、`events.jsonl`)是决策记录,开发循环的放在产物目录 `<slug>/board/` 随产物进版本控制;其他场景放 `.xiaobai/workbench/<slug>/`。工作台页面本身不复制,由 skill 自带的模板渲染。
+- **工作台**的数据(`board.json`、`decisions.json`、`notes.json`、`events.jsonl`)是过程产物:开发循环的放在它的产物目录 `<slug>/board/`,其他场景放 `tmp/xiaobai/workbench/<slug>/`。工作台页面本身不复制,由 skill 自带的模板渲染。
 
 ## 共同的语言风格
 

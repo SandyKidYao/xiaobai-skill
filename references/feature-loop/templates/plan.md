@@ -6,7 +6,7 @@ version: 1
 confirmed_at:
 supersedes:
 based_on: spec.md v1
-pair_dev: false          # 是否启用结对开发;启用时搭档元信息见 .xiaobai/pair-dev/<slug>/plan.md
+pair_dev: false          # 是否启用结对开发;启用时搭档元信息见 tmp/xiaobai/pair-dev/<slug>/plan.md
 user_eval: false         # 是否启用用户视角验证,以及授权深度(只看反应 / 授权修复 / 自主循环)
 ---
 

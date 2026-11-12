@@ -30,3 +30,6 @@ node_modules/
 
 # Temporary workspace
 tmp/
+
+# eval fixtures keep their process dirs
+!evals/fixtures/*/tmp/

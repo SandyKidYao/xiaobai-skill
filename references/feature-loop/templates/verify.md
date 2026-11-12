@@ -25,7 +25,7 @@ verified_commit: <git commit 或文件指纹>
 ## 用户视角验证(启用时)
 
 - 授权深度:<只看反应 / 授权修复 / 自主循环>
-- case 数:<n>;轨迹:`.xiaobai/user-eval/<slug>/`
+- case 数:<n>;轨迹:`tmp/xiaobai/user-eval/<slug>/`
 - 反馈摘要:<按"哪类用户在什么处境需要什么结果"写,附证据回指>
 
 ## 与 spec 的差异

@@ -51,7 +51,7 @@
 
 ## 产物与目录
 
-HTML 文件,按「汇报页」的存放与命名规则放在 `.xiaobai/explain-code/`。
+HTML 文件,按「汇报页」的存放与命名规则放在 `tmp/xiaobai/explain-code/`。
 
 ## 禁止事项
 

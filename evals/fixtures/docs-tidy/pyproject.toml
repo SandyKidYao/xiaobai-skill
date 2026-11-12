@@ -1,0 +1,8 @@
+[project]
+name = "md-toc"
+version = "0.2.1"
+description = "Generate a table of contents for Markdown files"
+requires-python = ">=3.9"
+
+[project.scripts]
+md-toc = "md_toc:main"

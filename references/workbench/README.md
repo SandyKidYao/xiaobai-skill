@@ -43,10 +43,10 @@
       { "key": "c2", "question": "提醒走哪个渠道?", "depends_on": ["c1"], "options": [ … ] } ] },
     { "id": "scenarios", "type": "confirm", "title": "这样理解对吗", "items": [
       { "key": "S1", "text": "给定用户有一张明天过期的券,当他打开 App,则首页顶部出现提醒条" } ] },
-    { "id": "spec", "type": "doc", "title": "规格全文", "path": "docs/dev/coupon-expiry/spec.md", "collapsed": true },
-    { "id": "shots", "type": "images", "title": "界面截图", "items": [ { "key": "home", "src": ".xiaobai/feature-loop/coupon-expiry/home.png", "caption": "首页" } ] },
+    { "id": "spec", "type": "doc", "title": "规格全文", "path": "tmp/xiaobai/feature-loop/coupon-expiry/spec.md", "collapsed": true },
+    { "id": "shots", "type": "images", "title": "界面截图", "items": [ { "key": "home", "src": "tmp/xiaobai/feature-loop/coupon-expiry/home.png", "caption": "首页" } ] },
     { "id": "progress", "type": "progress", "title": "进展" },
-    { "id": "mock", "type": "html", "title": "方案示意", "src": ".xiaobai/feature-loop/coupon-expiry/mock.html", "height": 420 },
+    { "id": "mock", "type": "html", "title": "方案示意", "src": "tmp/xiaobai/feature-loop/coupon-expiry/mock.html", "height": 420 },
     { "id": "proof", "type": "text", "title": "完成证明", "body": "- pytest 全绿\n- 新增 6 个测试覆盖 S1~S6" }
   ],
   "gate": { "key": "spec-v1", "label": "规格把关", "requires": ["conflicts", "scenarios"] }
@@ -85,9 +85,9 @@
 
 ```json
 [
-  { "id": "m2k1x9ab", "anchor": { "panel": "spec", "kind": "block", "path": "docs/dev/coupon-expiry/spec.md", "line": 23, "quote": "提醒在每天 9 点发送" },
+  { "id": "m2k1x9ab", "anchor": { "panel": "spec", "kind": "block", "path": "tmp/xiaobai/feature-loop/coupon-expiry/spec.md", "line": 23, "quote": "提醒在每天 9 点发送" },
     "text": "时区按用户所在地", "status": "open", "source": "user", "createdAt": "…" },
-  { "id": "m2k1y0cd", "anchor": { "panel": "shots", "kind": "region", "image": "home", "src": ".xiaobai/…/home.png", "x": 0.1, "y": 0.62, "w": 0.3, "h": 0.08 },
+  { "id": "m2k1y0cd", "anchor": { "panel": "shots", "kind": "region", "image": "home", "src": "tmp/xiaobai/…/home.png", "x": 0.1, "y": 0.62, "w": 0.3, "h": 0.08 },
     "text": "这个按钮太不显眼", "status": "resolved", "source": "user", "reply": "改成了实心主色按钮" }
 ]
 ```
@@ -105,7 +105,7 @@
 
 ## 流程
 
-1. **建目录,写 board.json**。目录由调用方决定(见「存放」)。`summary` 先写结论;`focus` 写清这一轮用户要做的事,具体到个数。截图、自由块 HTML 这类过程文件放 `.xiaobai/`。
+1. **建目录,写 board.json**。目录由调用方决定(见「存放」)。`summary` 先写结论;`focus` 写清这一轮用户要做的事,具体到个数。截图、自由块 HTML 这类文件和工作台放在一起或放同一个过程目录下。
 2. **启动服务器**。在项目根目录后台运行 `node <本目录>/serve.mjs <工作台目录>`,读它打印的地址(端口被占会自动顺延)。同一个工作台的服务器已经在跑就复用,不重复启动。
 3. **聊天里只说一件事**:一句话说这一轮要用户做什么,附地址。可以的话替用户在浏览器里打开。不把页面内容复述进聊天。
 4. **结束回合,等用户**。用户在页面上操作完会回聊天说一声("好了"),或者直接在聊天里回答,两种都接受。
@@ -128,9 +128,12 @@
 
 ## 存放
 
-- 「开发循环」的工作台放在产物目录下:`<产物目录>/<slug>/board/`,与 intent.md、spec.md 并排,一起进版本控制,作为决策记录。md 仍是事实来源,工作台的 JSON 是旁挂的批注与决策记录。
-- 其他场景放 `.xiaobai/workbench/<slug>/`。
-- 截图、自由块 HTML、实验文件这类体积大的过程文件放 `.xiaobai/<子技能名>/<slug>/`,在 board.json 里用相对项目根目录的路径引用。
+工作台数据是过程产物,放过程目录 `tmp/`,不进版本控制(见 [SKILL.md](../../SKILL.md) 的目录约定)。
+
+- 「开发循环」的工作台放在它的产物目录下:`tmp/xiaobai/feature-loop/<slug>/board/`,与 intent.md、spec.md 并排。md 是事实来源,工作台的 JSON 是旁挂的批注与决策记录。
+- 其他场景放 `tmp/xiaobai/workbench/<slug>/`。
+- 截图、自由块 HTML、实验文件这类文件放 `tmp/xiaobai/<子技能名>/<slug>/`,在 board.json 里用相对项目根目录的路径引用。
+- 一件事做完后,用户在工作台上做的关键决定要随结论沉淀:进 ADR、正式文档或提交说明,见「项目文档」。
 
 ## 降级
 

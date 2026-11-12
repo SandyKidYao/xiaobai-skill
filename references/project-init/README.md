@@ -8,7 +8,7 @@
 
 - 用户要从零开始一个新项目:"我想做一个 X""帮我启动一个新项目""项目初始化""从想法做到 MVP"。
 - 用户手上只有想法或零散文档,还没有代码或只有空仓库。
-- 产物目录里已有本子技能的产物(用户中途回来、换了会话)→ 读 `roadmap.md` 接着做。
+- 过程目录里已有 `tmp/xiaobai/project-init/roadmap.md`(用户中途回来、换了会话)→ 读它接着做。
 
 ## 何时不用
 
@@ -27,25 +27,25 @@
 
 ## 进入时需要知道
 
-1. **产物放哪**。这些产物是项目的长期文档,默认放进仓库的 `docs/` 并进版本控制。读项目 CLAUDE.md 的声明,如 `xiaobai 项目初始化产物目录: docs/`;没有 → 问一次,得到答案后写进 CLAUDE.md(还没有 CLAUDE.md 就新建),之后不再问。用户不想进版本控制 → 放 `.xiaobai/project-init/`。
+1. **产物放哪**。产物分两类,规则见「项目文档」([../project-docs/README.md](../project-docs/README.md)):长期成立的**正式文档**(愿景、设计规范、架构、ADR、工程约定)放 `docs/` 下对应分类并进版本控制;MVP 做完就过期的**过程产物**(roadmap、MVP 需求、backlog、Spike、线框和配色稿)放 `tmp/xiaobai/project-init/`,不进版本控制,MVP 验收时把仍然成立的结论沉淀进 `docs/`。默认值不用问;项目说明文件里有别的声明时按声明。每个阶段的产物路径见下文和「产物与目录」。
 2. **起点**。只有一句话的想法、已有需求文档、已有设计稿、已有空仓库,都可能。已有材料先读,读出来的内容作为默认值,只问真正的空。
 3. **用户的背景**。用户熟悉哪些语言和框架、是一个人还是团队、预算和时间约束。这直接影响选型,在愿景阶段顺带问清(属于约束字段)。
 4. **当前处于哪个阶段**。`roadmap.md` 存在时读它的阶段表接着做,不重头。
 
 ## 八个阶段
 
-每个阶段的格式:做什么、产物、把关。模板都在 [templates/](templates/)。进入第一个阶段时先按 [templates/roadmap.md](templates/roadmap.md) 建 `roadmap.md`,之后每过一个把关点更新它。
+每个阶段的格式:做什么、产物、把关。模板都在 [templates/](templates/)。进入第一个阶段时先按 [templates/roadmap.md](templates/roadmap.md) 建 `tmp/xiaobai/project-init/roadmap.md`,之后每过一个把关点更新它。
 
 ### 1. 愿景
 
 - **做什么**:用「逐问澄清」([../clarify/README.md](../clarify/README.md))填 vision 模板。顺序是问题 → 目标用户 → 价值主张 → Vision 与 Mission → 非目标 → 成功指标 → 约束。问题用用户的处境描述,不写解决方案;目标用户要具体到一类人在一种处境下,"所有人"不算;列出**最冒险的假设**(如果不成立整个项目就不成立的那几条),它们决定 MVP 要验证什么。不讨论技术。
-- **产物**:`product/vision.md`,模板 [templates/vision.md](templates/vision.md)。
+- **产物**:`docs/product/vision.md`,模板 [templates/vision.md](templates/vision.md)。
 - **把关**:用「快问快答」([../qa/README.md](../qa/README.md))呈现:一句话 Vision、一句话 Mission、目标用户、最冒险的假设、我做的假设。用户确认 → `confirmed`。
 
 ### 2. MVP 需求
 
 - **做什么**:从最冒险的假设倒推 MVP:这个 MVP 要验证哪条假设、用户走完哪一条**核心旅程**就算验证了。把旅程拆成用户故事(U 编号),每条带验收标准("给定…当…则…");用 MoSCoW 分级,只有 Must 进 MVP;列出**明确不做**的清单,容易被默认包含的功能(登录、设置、多语言、后台管理)要逐个表态。判断是否有界面,决定第 3 阶段进不进。
-- **产物**:`product/mvp.md`,模板 [templates/mvp.md](templates/mvp.md)。
+- **产物**:`tmp/xiaobai/project-init/mvp.md`,模板 [templates/mvp.md](templates/mvp.md)。MVP 范围是这一阶段的计划,做完就过期,所以是过程产物;验收后沉淀进 `docs/product/`。
 - **把关**:MVP 范围是单向门。先把"做不做"有争议的功能逐个问清,一次一个;然后挑 3~5 条最容易理解偏差的故事让用户逐条确认。用户确认 → `confirmed`。
 
 ### 3. 体验设计(有界面时)
@@ -57,13 +57,13 @@
 **3a. 信息架构与线框**
 
 - **做什么**:列出核心旅程经过的页面和页面间的跳转(信息架构),然后为关键页面画**低保真线框**:灰度、无品牌色、用真实感的示例内容而不是占位符。给 2~3 个结构方向(导航方式、信息密度、主操作位置不同),而不是一个方向的三种微调。每个关键页面标出空、加载、错误状态。用 effective-html 的 `html-wireframe`(按 [SKILL.md](../../SKILL.md)「SKILL 推荐」的流程:没装先推荐,用户拒绝后才按「汇报页」([../html-report/README.md](../html-report/README.md))的 HTML 规范手写)。
-- **产物**:`design/wireframes/` 下的 HTML 线框(入选方向),落选方向留 `.xiaobai/project-init/`。信息架构写进 `design/design.md` 的对应节。
+- **产物**:`tmp/xiaobai/project-init/wireframes/` 下的 HTML 线框,入选和落选方向都在这里(线框在界面实现后就过期)。信息架构写进 `docs/design/design.md` 的对应节。
 - **把关**:让用户选方向,再沿核心旅程走一遍:"用户在这里点 X,到达哪个页面,看到什么,对吗"。用户确认 → 线框定稿。
 
 **3b. 品牌、UX 规范与配色**
 
 - **做什么**:先定品牌性格:3 个形容词和 3 个"不是"(如"可靠、克制、温暖;不是花哨、不是冷漠、不是廉价"),这是单向门,问用户。由性格推出语气、字体与字号阶梯、间距阶梯、圆角与阴影、组件原则、交互反馈(空、加载、错误、成功)、可访问性底线(WCAG 2.2 AA)。配色给 2~3 个方向,每个方向定义语义 token(主色、表面、文字、边框、成功、警告、危险),**亮色和暗色都给**,并套到同一张入选线框上做成视觉稿对比。文字与背景的对比度用脚本算,正文至少 4.5:1、大字和界面元素至少 3:1,不靠目测;颜色不能是传达信息的唯一手段。视觉方向(配色、字体、视觉稿)用 frontend-design(按 [SKILL.md](../../SKILL.md)「SKILL 推荐」的流程:没装先推荐,用户拒绝后才按本节手写);它负责做出辨识度,本节的对比度、亮暗双色和 token 要求不变。
-- **产物**:`design/design.md`(模板 [templates/design.md](templates/design.md))、`design/tokens.css`(或所选前端栈惯用的 token 格式)、配色视觉稿 HTML。
+- **产物**:`docs/design/design.md`(模板 [templates/design.md](templates/design.md))、`docs/design/tokens.css`(或所选前端栈惯用的 token 格式);配色视觉稿 HTML 放 `tmp/xiaobai/project-init/`。token 在构建阶段的行走骨架里落进代码后,代码里的 token 文件就是事实来源:删掉 `docs/design/tokens.css`,design.md 改为链接代码里的文件。
 - **把关**:品牌性格、配色方向各问一次,各一轮;其余规范作为双向门整组过目。用户确认 → `confirmed`。
 
 ### 4. 架构与选型
@@ -73,7 +73,7 @@
   2. **系统架构**:画系统上下文(谁和系统交互)和容器图(有哪些可部署单元、各自职责、如何通信),写核心旅程的数据流和初版数据模型。默认从最简单能满足驱动的形态开始:单体或模块化单体、一个数据库、少用外部服务;引入更复杂的形态必须由某个驱动支撑。图用 archify 画(按 [SKILL.md](../../SKILL.md)「SKILL 推荐」的流程:没装先推荐,用户拒绝后才用 effective-html 的 `html-diagram` 或手写「汇报页」),markdown 里可用 Mermaid。
   3. **技术选型**:为每个容器定语言、框架、数据存储、托管,以及认证、支付等关键服务。评判标准按顺序:满足架构驱动、用户或团队熟悉、生态成熟且在维护、成本与许可证、AI 协作友好(文档完善、主流、AI 写得准)。版本以查到的官方文档为准,不凭记忆。偏好成熟无聊的技术,新技术要有驱动撑腰。每个单向门决策写一份 ADR(架构决策记录)。
   4. 选型或架构里靠推理定不下的点,对应 ADR 标 `proposed`,列入第 5 阶段。
-- **产物**:`tech/architecture.md`(模板 [templates/architecture.md](templates/architecture.md))、`tech/adr/NNNN-<slug>.md`(模板 [templates/adr.md](templates/adr.md))。
+- **产物**:`docs/tech/architecture.md`(模板 [templates/architecture.md](templates/architecture.md))、`docs/tech/adr/NNNN-<slug>.md`(模板 [templates/adr.md](templates/adr.md))。
 - **把关**:先用一段快问快答呈现架构全貌(可附「汇报页」或 archify 页面),确认形态;再逐个 ADR 呈现选项、后果和推荐,一次一个。用户确认 → 架构 `confirmed`,不需要 Spike 的 ADR 改 `accepted`。
 
 ### 5. Spike(有关键技术不确定性时)
@@ -83,9 +83,9 @@ Spike 是一次限时、用完即弃的技术实验,目的是用证据回答一�
 - **何时开**:第三方 API 能否满足需求、性能能否达标、两个库哪个真能用、某种架构在目标平台上是否可行,这类答错代价高、靠读文档和推理定不下的问题。不开 Spike 的:熟悉的技术、文档写得清楚的事、改起来便宜的决定。
 - **做什么**:
   1. 列出候选 Spike,每个写清要回答的问题(能用"是/否"或一个数字回答)、成功判定、时间盒、成本量级。交用户选做哪几个;任务小的时候主动说明成本并建议合并或省去。
-  2. 每个 Spike 在 `.xiaobai/project-init/spikes/<slug>/` 里写最小可运行代码,在真实环境里跑,记录命令与输出。到时间盒还没结论就停,结论写"未定"并说明卡在哪。
+  2. 每个 Spike 在 `tmp/xiaobai/project-init/spikes/<slug>/` 里写最小可运行代码,在真实环境里跑,记录命令与输出。到时间盒还没结论就停,结论写"未定"并说明卡在哪。
   3. 结论只有三种:证实、证伪、未定。写清它对哪份 ADR 产生什么影响。
-- **产物**:`tech/spikes/<slug>.md`(模板 [templates/spike.md](templates/spike.md));实验代码是过程产物,不进主代码库,构建阶段按工程约定重写。
+- **产物**:`tmp/xiaobai/project-init/spikes/<slug>.md`(模板 [templates/spike.md](templates/spike.md))。Spike 记录和实验代码都是过程产物,不进主代码库,构建阶段按工程约定重写;结论及其证据摘要写进受影响的 ADR,ADR 是它在 `docs/` 里的沉淀。
 - **把关**:快问快答呈现结论和对 ADR 的影响。证实 → 用户确认后 ADR 改 `accepted`;证伪或未定 → 回到第 4 阶段改选型,旧 ADR 标 `superseded`,新 ADR 指向它。
 
 ### 6. 工程约定
@@ -97,23 +97,23 @@ Spike 是一次限时、用完即弃的技术实验,目的是用证据回答一�
   - 测试分层、测试命令、覆盖要求
   - CI(默认每次提交跑 lint 和测试)
   - 依赖管理与锁文件、配置与密钥(`.env.example` 进库,真实密钥永不进库)
-  - 文档:README 写清三步内跑起来;项目 CLAUDE.md 写给 AI 协作者的约定
+  - 文档:按「项目文档」([../project-docs/README.md](../project-docs/README.md))定 README 的项目类型和章节(三步内跑起来);根 AGENTS.md 写给 AI 协作者的约定(常用命令、目录地图、硬规则、文档索引),CLAUDE.md 只引用它;CHANGELOG 用 Keep a Changelog。README 和 AGENTS.md 只链接 `docs/` 下的愿景、架构、设计、ADR,不复述
   - 许可证(开源项目是单向门,问用户)
-- **产物**:`tech/conventions.md`(模板 [templates/conventions.md](templates/conventions.md))。配置文件本身在构建阶段的骨架里落地,不在这里写。
+- **产物**:`docs/dev/conventions.md`(模板 [templates/conventions.md](templates/conventions.md))。配置文件本身在构建阶段的骨架里落地,不在这里写。
 - **把关**:整组列出默认值,只把单向门项(许可证、是否开源、是否用付费服务)单独问。用户确认 → `confirmed`。同时在项目 CLAUDE.md 写入开发循环的声明,问一次是否启用(推荐启用,因为下一阶段靠它构建)。
 
 ### 7. MVP 构建
 
 - **做什么**:把 mvp.md 的 Must 故事排成 backlog。实现界面时视觉以 design.md 和 token 为准,用 frontend-design 也只在这个框架内发挥。第 0 项固定是**行走骨架**:按工程约定建脚手架、落地 token 文件和各项配置、接通 CI,并打通一条贯穿所有容器的最薄端到端路径(比如从页面发一个请求到数据库再返回),完成证明是"干净克隆后一条命令跑起来、CI 全绿"。之后每一项是核心旅程上的一个**纵向切片**(从界面到存储都做完的一小段可用功能),而不是"先做完所有后端再做前端"的横向分层;每项回指它覆盖的 U 编号,并写一两句意图摘要。
-- **产物**:`product/backlog.md`,模板 [templates/backlog.md](templates/backlog.md)。
+- **产物**:`tmp/xiaobai/project-init/backlog.md`,模板 [templates/backlog.md](templates/backlog.md)。
 - **把关**:用户确认 backlog 的内容和顺序 → 为每一项生成开发循环的 intent.md,status 直接为 `confirmed`,`confirmed_at` 写 backlog 确认日期并注明"随 backlog v<n> 批量确认"。这就是这些 feature 的意图把关点,不再逐个问。
 - **之后**:逐项进入「开发循环」,从规格环节开始,规格、方案、交付把关点照常。构建中发现 MVP 范围要变 → 停下,回到第 2 阶段改 mvp.md(version +1),再同步 backlog。
 
 ### 8. MVP 验收
 
 - **做什么**:逐条核对 mvp.md 的成功标准,每条附证据(命令输出、截图、实际操作记录),不能核实的如实写"未验证"。MVP 是面向用户的交付物,提议一次「用户视角验证」([../user-eval/README.md](../user-eval/README.md)),用 vision.md 的目标用户作人设来源,附成本量级。然后做一次简短回顾:最冒险的假设哪些得到了验证、哪些还没有;哪些决定事后看需要重新审视;MVP 之后的候选方向。
-- **产物**:更新 `roadmap.md` 的验收与回顾节;需要重新审视的决定记进对应 ADR 的"后续"栏。
-- **把关**:快问快答汇报验收结果和回顾,可附「汇报页」承载全貌。用户验收 → 全部产物 status 改 `accepted`,建议连同代码一起提交。MVP 成功标准要求上线时,部署作为 backlog 的一项完成;生产运维不在本子技能范围内。
+- **产物**:更新 `tmp/xiaobai/project-init/roadmap.md` 的验收与回顾节;需要重新审视的决定记进对应 ADR 的"后续"栏。然后按「项目文档」做一次**沉淀**:MVP 实际交付的功能、面向的用户写进 `docs/product/`(现在时,写已经做出来的,不写计划);README 按项目类型写好;没做的 Should/Could 和候选方向不进 `docs/`,转成 issues 或留在过程目录。
+- **把关**:快问快答汇报验收结果和回顾,可附「汇报页」承载全貌。用户验收 → 全部产物 status 改 `accepted`,建议把代码和 `docs/` 一起提交。MVP 成功标准要求上线时,部署作为 backlog 的一项完成;生产运维不在本子技能范围内。
 
 ## 产物状态与版本
 
@@ -136,18 +136,23 @@ Spike 是一次限时、用完即弃的技术实验,目的是用证据回答一�
 
 ## 产物与目录
 
-默认目录 `docs/`,由项目 CLAUDE.md 声明:
+正式文档进 `docs/`(分类见「项目文档」),过程产物进过程目录(规则见 [SKILL.md](../../SKILL.md) 的目录约定):
 
 ```
-docs/
-  roadmap.md                 阶段状态、决策索引、未决问题、变更记录
-  product/  vision.md  mvp.md  backlog.md
-  design/   design.md  tokens.css  wireframes/*.html  palette-*.html
-  tech/     architecture.md  conventions.md  adr/NNNN-<slug>.md  spikes/<slug>.md
-  dev/<feature-slug>/        开发循环的产物(MVP 构建阶段产生)
+docs/                          正式文档,进版本控制
+  product/  vision.md          验收后沉淀:MVP 交付的功能
+  design/   design.md  tokens.css(落进代码后删除)
+  tech/     architecture.md  adr/NNNN-<slug>.md
+  dev/      conventions.md
+
+tmp/xiaobai/project-init/   过程产物,不进版本控制
+  roadmap.md                   阶段状态、决策索引、未决问题、变更记录
+  mvp.md  backlog.md
+  wireframes/*.html  palette-*.html
+  spikes/<slug>.md  spikes/<slug>/
 ```
 
-过程产物(落选的线框和配色方向、Spike 实验代码、中间页面)放 `.xiaobai/project-init/`,规则见 [SKILL.md](../../SKILL.md) 的目录约定。
+MVP 构建阶段每个 feature 的开发循环产物在 `tmp/xiaobai/feature-loop/<slug>/`。
 
 ## 禁止事项
 

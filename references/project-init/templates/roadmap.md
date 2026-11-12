@@ -2,25 +2,26 @@
 artifact: roadmap
 project: <project-slug>
 started_at: <YYYY-MM-DD>
-artifact_dir: docs/
+docs_dir: docs/
+process_dir: tmp/xiaobai/project-init/
 ---
 
 # 项目路线图:<项目名>
 
-跨会话的事实来源。每过一个把关点更新阶段表;回退时在变更记录里写一行。
+跨会话的事实来源。每过一个把关点更新阶段表;回退时在变更记录里写一行。本文件是过程产物,放在过程目录,不进版本控制;产物路径都相对项目根目录。
 
 ## 阶段
 
 | # | 阶段 | 状态 | 产物 | 确认日期 |
 |---|---|---|---|---|
-| 1 | 愿景 | 未开始 / 进行中 / 已确认 | product/vision.md | |
-| 2 | MVP 需求 | | product/mvp.md | |
-| 3 | 体验设计 | 或"不适用:无界面" | design/ | |
-| 4 | 架构与选型 | | tech/architecture.md、tech/adr/ | |
-| 5 | Spike | 或"不适用:无关键不确定性" | tech/spikes/ | |
-| 6 | 工程约定 | | tech/conventions.md | |
-| 7 | MVP 构建 | 已完成 <n>/<m> 项 | product/backlog.md、dev/ | |
-| 8 | MVP 验收 | | 本文件验收节 | |
+| 1 | 愿景 | 未开始 / 进行中 / 已确认 | docs/product/vision.md | |
+| 2 | MVP 需求 | | tmp/xiaobai/project-init/mvp.md | |
+| 3 | 体验设计 | 或"不适用:无界面" | docs/design/、tmp/xiaobai/project-init/wireframes/ | |
+| 4 | 架构与选型 | | docs/tech/architecture.md、docs/tech/adr/ | |
+| 5 | Spike | 或"不适用:无关键不确定性" | tmp/xiaobai/project-init/spikes/ | |
+| 6 | 工程约定 | | docs/dev/conventions.md | |
+| 7 | MVP 构建 | 已完成 <n>/<m> 项 | tmp/xiaobai/project-init/backlog.md、tmp/xiaobai/feature-loop/ | |
+| 8 | MVP 验收 | | 本文件验收节;沉淀进 docs/product/ | |
 
 ## 决策索引
 
@@ -28,9 +29,9 @@ artifact_dir: docs/
 
 | 决策 | 结论 | 记录 |
 |---|---|---|
-| 目标用户 | <…> | product/vision.md |
-| MVP 范围 | <…> | product/mvp.md |
-| 主技术栈 | <…> | tech/adr/0001-<slug>.md |
+| 目标用户 | <…> | docs/product/vision.md |
+| MVP 范围 | <…> | tmp/xiaobai/project-init/mvp.md |
+| 主技术栈 | <…> | docs/tech/adr/0001-<slug>.md |
 
 ## 未决问题
 

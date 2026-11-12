@@ -84,4 +84,4 @@ token 文件:`tokens.css`(或所选前端栈惯用的格式),工程骨架直接�
 
 ## 落选方向
 
-<落选的线框和配色方向各一行:是什么、为什么没选。原稿在 `.xiaobai/project-init/`。>
+<落选的线框和配色方向各一行:是什么、为什么没选。原稿在 `tmp/xiaobai/project-init/`。>

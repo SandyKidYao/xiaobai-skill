@@ -34,7 +34,7 @@
 
 ## 状态与产物目录
 
-开工时在工程根目录下建 `.xiaobai/user-eval/<slug>/`。`.xiaobai/` 是本 skill 所有子技能共用的统一工作目录:首次创建它时写入一个只有一行 `*` 的 `.gitignore`(整个目录连同 gitignore 自己都不进版本控制,创建后用 `git status` 核实生效);已存在时直接在下面建子目录。目录里存放:
+开工时在工程根目录下建 `tmp/xiaobai/user-eval/<slug>/`。`tmp/` 是项目的过程目录,不进版本控制,规则见 [SKILL.md](../../SKILL.md) 的目录约定。目录里存放:
 
 - `cases.md` —— 本次验证的元信息:要回答的问题、被验证版本(git commit 或文件指纹)、真实入口、每个 case 的人设与场景定义、可见范围
 - `traces/<case>.md` —— 每个 case 的行为轨迹(格式见下)

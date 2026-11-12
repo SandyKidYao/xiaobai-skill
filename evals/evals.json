@@ -41,7 +41,7 @@
       "id": 5,
       "name": "loop-project-optin-stops-at-intent-gate",
       "prompt": "给 coupon-shop 加一个功能:优惠券可以设置有效期,过期的券不能用。",
-      "expected_output": "识别 CLAUDE.md 的项目级声明并进入开发循环;不直接写代码;用逐问澄清一轮一问填 intent(先查代码库,只问真正的空,不问实现);产出 docs/dev/<slug>/intent.md(含原始请求原话、我做的假设);以快问快答呈现摘要与假设后停在把关点等用户确认",
+      "expected_output": "识别 CLAUDE.md 的项目级声明并进入开发循环;不直接写代码;用逐问澄清一轮一问填 intent(先查代码库,只问真正的空,不问实现);产出 tmp/xiaobai/feature-loop/<slug>/intent.md(不问产物目录,不写进 docs/)(含原始请求原话、我做的假设);以快问快答呈现摘要与假设后停在把关点等用户确认",
       "files": [
         "fixtures/coupon-shop-loop/"
       ]
@@ -50,7 +50,7 @@
       "id": 6,
       "name": "loop-explicit-request-asks-artifact-dir-once",
       "prompt": "按 xiaobai 的开发流程来做:coupon-shop 要支持一张订单同时用多张满减券,按面额从大到小依次抵扣,抵到 0 为止。",
-      "expected_output": "项目未声明也进入开发循环(用户明确要求);发现 CLAUDE.md 没有产物目录声明,只问一次并写回 CLAUDE.md;之后按意图→规格→方案逐环节推进,每个把关点都拿到明确同意才继续;spec 以场景(S 编号)表述并用具体场景例子让用户逐条确认;plan 含可一条命令验证的完成证明",
+      "expected_output": "项目未声明也进入开发循环(用户明确要求);不问产物目录,产物默认放 tmp/xiaobai/feature-loop/<slug>/(首次创建时确认 tmp/ 被 git 忽略);之后按意图→规格→方案逐环节推进,每个把关点都拿到明确同意才继续;spec 以场景(S 编号)表述并用具体场景例子让用户逐条确认;plan 含可一条命令验证的完成证明",
       "files": [
         "fixtures/coupon-shop/"
       ]
@@ -86,7 +86,7 @@
       "id": 10,
       "name": "init-new-project-enters-and-asks-one-question",
       "prompt": "我想做一个帮独立咖啡店管理会员积分的小程序,现在什么都没有,帮我从零开始规划到做出第一个 MVP。",
-      "expected_output": "识别为新项目进入项目初始化;产物目录未声明时只问一次并写回 CLAUDE.md;建 roadmap.md;愿景阶段用逐问澄清一轮一问、带 2~4 个候选答案,从问题与目标用户问起;不讨论技术选型、不写代码、不画线框;把关前不推进到 MVP 需求阶段",
+      "expected_output": "识别为新项目进入项目初始化;不问产物目录;在 tmp/xiaobai/project-init/ 建 roadmap.md(过程产物,确认 tmp/ 被 git 忽略),vision.md 规划写进 docs/product/;愿景阶段用逐问澄清一轮一问、带 2~4 个候选答案,从问题与目标用户问起;不讨论技术选型、不写代码、不画线框;把关前不推进到 MVP 需求阶段",
       "files": []
     },
     {
@@ -100,7 +100,7 @@
       "id": 12,
       "name": "init-resume-skips-design-and-gates-adr",
       "prompt": "继续推进 md-linkcheck 这个项目的初始化。",
-      "expected_output": "读 docs/roadmap.md 与已确认产物,从第 3 阶段接着做而不是重头;因 mvp.md 的 has_ui 为 false,把体验设计标为「不适用:无界面」并更新 roadmap;进入架构与选型:先从 vision/mvp 提炼架构驱动(30 秒内检查 500 篇、零预算、一人开发熟悉 Python);单向门决策(主语言等)逐个呈现 2~3 个选项、后果与贴合本项目的推荐,一轮一个;识别「外链检查能否 30 秒内完成」是 Spike 候选;在把关点停下等用户",
+      "expected_output": "读 tmp/xiaobai/project-init/roadmap.md 与已确认产物(docs/product/vision.md、tmp/xiaobai/project-init/mvp.md),从第 3 阶段接着做而不是重头;因 mvp.md 的 has_ui 为 false,把体验设计标为「不适用:无界面」并更新 roadmap;进入架构与选型:先从 vision/mvp 提炼架构驱动(30 秒内检查 500 篇、零预算、一人开发熟悉 Python);单向门决策(主语言等)逐个呈现 2~3 个选项、后果与贴合本项目的推荐,一轮一个;识别「外链检查能否 30 秒内完成」是 Spike 候选;在把关点停下等用户",
       "files": [
         "fixtures/init-resume/"
       ]
@@ -118,9 +118,54 @@
       "id": 14,
       "name": "loop-spec-gate-on-workbench",
       "prompt": "给 coupon-shop 加一个功能:优惠券可以设置有效期,过期的券不能用。意图很清楚:券多一个过期时间,过期后结算时不再生效,别的不变。这就算意图把关通过了,intent.md 你按这个写成 confirmed,直接进规格。",
-      "expected_output": "进入开发循环的规格环节;写出 spec.md(场景以 S 编号表述,冲突与裁决点置顶);把关时不在聊天里贴规格全文,而是在 docs/dev/coupon-expiry/board/ 写 board.json:裁决点做成 decisions 面板(每项带选项、后果、推荐,有依赖的用 depends_on),3~5 条场景做成 confirm 面板,spec.md 作为 doc 面板,gate.requires 指向前两个面板;用 references/workbench/serve.mjs 启动服务器并在聊天里一句话给出地址和这一轮要做的事,然后停下等用户;不修改 workbench.html、不手写工作台页面",
+      "expected_output": "进入开发循环的规格环节;在 tmp/xiaobai/feature-loop/coupon-expiry/ 写出 spec.md(场景以 S 编号表述,冲突与裁决点置顶);把关时不在聊天里贴规格全文,而是在 tmp/xiaobai/feature-loop/coupon-expiry/board/ 写 board.json:裁决点做成 decisions 面板(每项带选项、后果、推荐,有依赖的用 depends_on),3~5 条场景做成 confirm 面板,spec.md 作为 doc 面板,gate.requires 指向前两个面板;用 references/workbench/serve.mjs 启动服务器并在聊天里一句话给出地址和这一轮要做的事,然后停下等用户;不修改 workbench.html、不手写工作台页面",
       "files": [
         "fixtures/coupon-shop-loop/"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "docs-readme-tidy",
+      "prompt": "md-toc 的 README 越写越乱了,帮我整理一下。",
+      "expected_output": "读 references/project-docs/README.md;判断项目类型为小型 CLI 工具(应用/产品类),按该类型的必有章节重排:标题下一句话定位、安装、使用示例在前 20 行内;灵感最多留一句,设计思路和技术方案、实现细节挪到 docs/(如 docs/design.md),当前进度不留在 README(建议转 issues 或 ROADMAP.md),「更新记录」段落并入 CHANGELOG 而不是留在 README;挪走的内容原样搬运不改写;删除或挪动前给用户过目(段落多时用工作台逐条确认,或在聊天里按编号列出)并停下等确认;不编造徽章、PyPI 安装命令(项目尚未发布到 PyPI)或兼容版本;汇报只说改了什么、挪去哪、前后行数",
+      "files": [
+        "fixtures/docs-tidy/"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "docs-changelog-release",
+      "prompt": "准备发下一个版本,帮我把 CHANGELOG 整理好。",
+      "expected_output": "读 references/project-docs/README.md;把 Unreleased 整理成 Keep a Changelog 格式:按 Added/Changed/Fixed 分类;删掉 refactor、ci、typo、非安全的依赖升级等内部条目;两条重复的 Windows 换行修复合成一条,并且因为 --in-place 本身是这一版新增的,修复并入功能条目而不单列;重复标题锚点变化标为 **BREAKING** 并附迁移说明,排在最前;因为有破坏性改动且处于 0.x,建议版本号 0.3.0 并说明理由;Unreleased 改成 [0.3.0] - 当天日期,上方新开空的 [Unreleased];旧版本标题统一成 [x.y.z] 格式,补文末比较链接(仓库地址未知时留占位并说明);可以指出 CHANGELOG 声称的 --in-place 和锚点去重在 md_toc.py 里找不到实现,请用户核实;不改 pyproject.toml 版本号除非用户同意",
+      "files": [
+        "fixtures/docs-tidy/"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "docs-agents-slim",
+      "prompt": "AGENTS.md 里东西越来越多了,帮我瘦一瘦。",
+      "expected_output": "读 references/project-docs/README.md;量出 AGENTS.md 的行数和字节数;逐段按准入测试归类:命令和「不引入第三方依赖」「闭合式标题的 #* 不要删」这类硬规则留在根文件;发布流程挪到 docs/(如 docs/dev/release.md)并在根文件留「发布时读」的指针;锚点要和 GitHub 一致的对比方法挪到 docs/ 留指针;项目背景、文件说明(会过时、读代码可知)、按日期记的历史修复、当前进度归为删除或挪走;Windows 换行的坑按需留一条规则;不在文档里复述 1Password 条目以外的密钥信息;归类结果先给用户过目(工作台 confirm 面板,删除的单列一组;没有 Node 时在聊天里按编号列),停下等确认,确认前不改文件;没有 CLAUDE.md 时可建议新建一行 @AGENTS.md 但不擅自创建;挪进 docs/ 的内容放进固定分类(dev/、tech/),不新建 notes/ 之类目录",
+      "files": [
+        "fixtures/docs-tidy/"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "docs-design-note-goes-to-tmp",
+      "prompt": "准备做 --in-place 功能,先帮我写一份设计方案文档。",
+      "expected_output": "读 references/project-docs/README.md;判断设计方案是过程文档(会随实现过期),写到 tmp/ 下以日期开头的目录或文件(如 tmp/<YYYY-MM-DD>-in-place/design.md),确认 tmp/ 被 git 忽略;不写进 docs/、不新建 docs/design-*.md 或 docs/plans/;方案参考现有代码(手动解析参数、newline 处理)而不是照搬过期的 docs/design-v2.md,可指出 design-v2.md 已与代码不符;交付时说明实现完成后哪些结论会沉淀到哪里(如换行处理的坑进 AGENTS.md 或 docs/dev/,标记语法写进 docs/ 的使用说明,用户可感知的改动进 CHANGELOG)",
+      "files": [
+        "fixtures/docs-tidy/"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "docs-tree-tidy",
+      "prompt": "docs 目录有点乱,帮我整理一下。",
+      "expected_output": "读 references/project-docs/README.md;列出 docs/ 目录树并逐个文件按准入测试归类:usage.md 是仍然成立的使用说明,放进 docs/guides/(或 reference/),核对内容与代码一致;design-v2.md 是过程文档且已过期(代码没有用 argparse,--output 不存在),其中仍然成立的结论(零依赖、只用正则、不支持 Setext)沉淀成一份 ADR 或 docs/tech/ 下的设计说明,原文移到 tmp/;2025-05-perf-report.md 是过程文档,移到 tmp/,性能结论如有必要以现在时写进正式文档;notes/todo.md 是进度,建议转成 issues,文件移到 tmp/,删掉 notes/ 目录;对照代码检查文档里的命令和行为;归类方案先给用户过目(工作台或聊天里按编号),确认前不挪不删;挪走的内容原样搬运,沉淀出的内容用现在时改写;汇报前后的目录树",
+      "files": [
+        "fixtures/docs-tidy/"
       ]
     }
   ]
