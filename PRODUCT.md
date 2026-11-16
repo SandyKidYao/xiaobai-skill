@@ -35,9 +35,9 @@ Not a chat UI, not a CI dashboard, not a hosted code-review service. The agent w
 
 ## Capabilities and Constraints
 
-- Task-page panels: decisions, confirm, doc, images, plan, diff (must/skim triage, line and file annotations), progress, sandboxed html, text. Gate verdicts: approve, approve with notes, send back.
-- Home: gates waiting on the developer, deferred reviews grouped by task, system changes since the last visit, levels and gate record.
-- Confirmed additions for the redesign: a persistent task sidebar, new-gate reminders (pending count in the tab title, optional desktop notification), a per-task timeline of gates, send-backs, deferred reviews, and deviations.
+- Task-page panels: decisions, confirm, doc, images, plan, diff (must/skim triage, line and file annotations), progress, sandboxed html, text, and the understanding views (map, compare, flow, scenarios). The gate has one submit button; when the developer left feedback it adds one question, 改完先给我看 (stored as approve / approve-with-notes / reject).
+- Home: gates waiting on the developer, running tasks, then folded rows for system changes since the last visit, deferred reviews grouped by task, and other tasks.
+- Layout (revised 2026-11-16 after two days of trial use): one column per page, a gate page does one thing. No task sidebar, side column, tabs, or pipeline track; home answers only "is anything waiting on me". Kept: new-gate reminders (pending count in the tab title, optional desktop notification) and a per-task timeline in the footer.
 - Not in scope: keyboard command layer, page actions that wake the agent.
 - One self-contained HTML file with inline CSS and JS. No external fonts, CDN, images, or network requests; system font stacks only. The same template serves home and task pages, and the legacy single-board mode `serve.mjs <dir>` keeps working.
 - Content (diffs, markdown, agent output) renders as passive text; nothing in it executes.

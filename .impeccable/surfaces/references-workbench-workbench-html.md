@@ -7,6 +7,8 @@ related_targets: []
 
 # Surface: xiaobai console (home + task pages)
 
+> **Revised 2026-11-16.** After two days of real use the developer found the three-column console heavier, not lighter. The layout below is superseded: every page is now one column, a gate page does one thing (要你定的 → 帮你判断 → 原文 → 进展, sticky submit bar), and the gate has one submit button plus 改完先给我看 when there is feedback. Rail, side column, tabs, pipeline track, and the send-back button are gone. Palette, type, and panel components are unchanged. DESIGN.md is current; this contract and `.impeccable/design.json` are kept as history.
+
 Mode: Operate. One template serves the project home `/`, task pages `/t/<kind>/<slug>/`, and the legacy single board.
 
 Audience and job: a developer supervising AI coding agents. Two scenes: kept open beside a dark IDE during big features and glanced at; opened from a chat link, handled, closed. Job: see what waits on them and why, review must-read changes first, decide (approve / approve with notes / send back), annotate, check plan progress, look back at a task's history.

@@ -65,8 +65,6 @@ pre{font:12.5px/1.6 var(--mono);white-space:pre;overflow-x:auto;background:var(-
 .btn:disabled{opacity:.42;cursor:not-allowed}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .btn.primary:hover:not(:disabled){border-color:var(--primary);filter:brightness(1.1)}
-.btn.danger{background:transparent;border:1px dashed var(--red);color:var(--red)}
-.btn.danger:hover:not(:disabled){background:var(--red-bg);border-color:var(--red)}
 .btn.sm{height:26px;padding:0 10px;font-size:12px}
 .btn.on{border-color:var(--blue);background:var(--blue-bg);color:var(--text)}
 .btn.on.ok{border-color:var(--green);background:var(--green-bg)}
@@ -74,41 +72,14 @@ pre{font:12.5px/1.6 var(--mono);white-space:pre;overflow-x:auto;background:var(-
 .link{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);border-radius:4px;padding:2px 4px}
 .link:hover{color:var(--text)}
 
-/* 外壳:三栏固定,切换只换内容 */
-.shell{display:grid;grid-template-columns:272px minmax(0,1fr) 320px;min-height:100vh}
-.shell.norail{grid-template-columns:minmax(0,1fr) 320px}
-.rail{position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel);border-right:1px solid var(--seam);display:flex;flex-direction:column;z-index:30}
-.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--panel);border-left:1px solid var(--seam)}
-.work{min-width:0;display:flex;flex-direction:column}
-.mbar{display:none}
-
-/* 任务栏 */
-.rhead{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--seam)}
-.brand{font:600 13.5px var(--mono);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 页面:单栏,从上往下读;一个把关页只做一件事 */
+.page{max-width:820px;margin:0 auto;padding:0 28px}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--seam);font-size:13px}
+.topbar .back{display:inline-flex;align-items:center;gap:8px;color:var(--blue)}
+.brand{font:600 13px var(--mono);color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .conn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
 .conn i{width:7px;height:7px;border-radius:50%;background:var(--green)} .conn.off i{background:var(--red)} .conn.off{color:var(--red)}
-.nav{display:flex;align-items:center;gap:9px;margin:10px 10px 4px;padding:8px 10px;border-radius:6px;color:var(--text);font-weight:500}
-.nav:hover{background:var(--raised);text-decoration:none}
-.nav.cur{background:var(--raised)}
-.count{margin-left:auto;font:600 11.5px var(--mono);padding:1px 8px;border-radius:10px;background:var(--raised);color:var(--muted);border:1px solid var(--seam)}
-.count.wait{background:var(--amber-bg);color:var(--amber);border-color:transparent}
-.rlabel{display:flex;justify-content:space-between;padding:14px 16px 6px}
-.tasks{list-style:none;margin:0;padding:0;border-top:1px solid var(--seam)}
-.task{display:block;padding:10px 16px 11px;border-bottom:1px solid var(--seam);color:var(--text)}
-.task:hover{background:var(--raised);text-decoration:none}
-.task.cur{background:var(--raised);box-shadow:inset 0 0 0 1px var(--seam-2)}
-.task .t{font-weight:600;font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.task .m{font-size:12px;color:var(--muted);margin-top:2px}
-.meter{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:8px 0 6px}
-.meter i{height:3px;border-radius:3px;background:var(--seam-2)}
-.meter i.done{background:var(--green)} .meter i.cur{background:var(--blue)} .meter i.wait{background:var(--amber)}
-.meter.closed i{background:var(--muted);opacity:.55}
-.st{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:3px}
-.st.wait{color:var(--amber)} .st.bad{color:var(--red)} .st.run{color:var(--blue)}
-.st.chg{animation:chg 1.6s cubic-bezier(.16,1,.3,1)}
-@keyframes chg{from{background:var(--amber-bg)}to{background:transparent}}
-.rfoot{margin-top:auto;padding:12px 16px 14px;border-top:1px solid var(--seam);display:grid;gap:10px}
-.rrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.count{font:600 11.5px var(--mono);padding:1px 8px;border-radius:10px;background:var(--amber-bg);color:var(--amber)}
 .seg{display:inline-flex;border:1px solid var(--seam-2);border-radius:6px;overflow:hidden}
 .seg button{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;font-size:12px;color:var(--muted)}
 .seg button+button{border-left:1px solid var(--seam-2)}
@@ -118,51 +89,46 @@ pre{font:12.5px/1.6 var(--mono);white-space:pre;overflow-x:auto;background:var(-
 .toggle input::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--text);transition:transform .15s}
 .toggle input:checked{background:var(--primary)} .toggle input:checked::after{transform:translateX(12px);background:#fff}
 
-/* 工作区 */
-.banner{margin:16px 28px 0;padding:10px 14px;border-radius:6px;border:1px solid var(--seam);background:var(--red-bg);color:var(--text);font-size:13px;display:flex;gap:8px;align-items:center}
+/* 头部与分段 */
+.banner{margin:16px 0 0;padding:10px 14px;border-radius:6px;border:1px solid var(--seam);background:var(--red-bg);color:var(--text);font-size:13px;display:flex;gap:8px;align-items:center}
 .banner .ic{color:var(--red)}
-.whead{padding:22px 28px 0}
-.whead .row{display:flex;align-items:flex-start;gap:12px}
-.whead h1{font-size:20px;line-height:1.4;margin:0;font-weight:600;letter-spacing:-.01em;flex:1;min-width:0}
-.wmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font:12px var(--mono);color:var(--muted);margin-top:6px}
-.wmeta b{color:var(--text-2);font-weight:500;font-family:var(--sans)}
-.summary{color:var(--text-2);margin:10px 0 0;max-width:82ch}
-.track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:18px}
-.stage{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:7px 10px;border:1px solid var(--seam);background:var(--panel);border-radius:6px;font-size:12.5px;color:var(--muted)}
-.stage::after{content:"";position:absolute;right:-19px;top:50%;width:18px;height:1px;background:var(--seam-2)}
-.stage:last-child::after{display:none}
-.stage .nm{color:var(--text-2);font-weight:500;white-space:nowrap}
-.stage .tm{margin-left:auto;font:11.5px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stage.done .ic{color:var(--green)} .stage.done::after{background:var(--green);opacity:.6}
-.stage.cur{border-color:var(--blue)} .stage.cur .ic{color:var(--blue)}
-.stage.done:has(+ .stage.cur)::after{background:var(--blue);opacity:1}
-.stage.wait{border-color:var(--amber);background:var(--amber-bg)} .stage.wait .ic,.stage.wait .tm{color:var(--amber)}
-.focus{margin:16px 28px 0;display:flex;gap:12px;align-items:baseline;padding:10px 14px;border:1px solid var(--seam);background:var(--raised);border-radius:6px;max-width:100ch}
-.focus .k{color:var(--amber);font-size:12px;font-weight:600;white-space:nowrap}
-.tabs{display:flex;gap:12px;padding:0 28px;margin-top:18px;border-bottom:1px solid var(--seam)}
-.tablist{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
-.tablist::-webkit-scrollbar{display:none}
-.tabs .tend{margin-left:auto;align-self:center;white-space:nowrap;flex:none}
-.tab{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
-.tab:hover{color:var(--text)}
-.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--blue)}
-.n{font:600 11px var(--mono);padding:0 6px;border-radius:10px;background:var(--raised);color:var(--muted);line-height:18px}
-.n.wait{background:var(--amber-bg);color:var(--amber)} .n.bad{background:var(--red-bg);color:var(--red)} .n.ok{background:transparent;color:var(--green);padding:0}
-.pane{padding:20px 28px 32px;flex:1}
-.phead{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-height:26px}
-.phead .pnote{color:var(--muted);font-size:13px;margin:0}
-.phead .end{margin-left:auto;display:flex;gap:6px}
-.gatebar{position:sticky;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--seam);padding:12px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.gatebar .gl{display:flex;flex-direction:column;min-width:0;flex:1}
-.gatebar .gl b{font-size:13px;font-weight:600}
-.gatebar .req{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
-.gatebar .req button{color:var(--amber);font-size:12px}
-.gatebar .req .ok{color:var(--green)}
-.gatebar input{width:260px;height:32px;border-radius:6px;border:1px solid var(--seam-2);background:var(--ground);padding:0 10px;font-size:13px}
-.gatebar .acts{display:flex;align-items:center;gap:8px}
-.gatebar .gap{width:22px}
-.gatebar .done{width:100%;font-size:12.5px;color:var(--green)} .gatebar .done.bad{color:var(--red)}
-.formerr{width:100%;color:var(--red);font-size:12.5px}
+.whead{padding:26px 0 0}
+.whead h1{font-size:20px;line-height:1.4;margin:0;font-weight:600;letter-spacing:-.01em}
+.wmeta{font-size:13px;color:var(--muted);margin-top:4px}
+.summary{color:var(--text-2);margin:12px 0 0;font-size:15px;line-height:1.75}
+.focus{margin:8px 0 0;color:var(--muted);font-size:13.5px}
+.sec{margin-top:32px}
+.sec>.sh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.sec>.sh h2{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--muted);margin:0}
+.sec>.sh .rt{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.ask+.ask{margin-top:22px}
+.ask>h3{font-size:14px;font-weight:600;margin:0 0 10px}
+.pnote{color:var(--muted);font-size:13px;margin:0 0 10px}
+.pact{margin-top:8px}
+details.pf{border-top:1px solid var(--seam)}
+details.pf:last-child{border-bottom:1px solid var(--seam)}
+details.pf>summary{display:flex;align-items:center;gap:8px;padding:11px 2px;cursor:pointer;list-style:none}
+details.pf>summary::-webkit-details-marker{display:none}
+details.pf>summary:hover b{color:var(--blue)}
+details.pf>summary b{font-weight:600}
+details.pf>summary .rt{margin-left:auto;font-size:12.5px;color:var(--muted);text-align:right}
+details.pf>summary .ic{color:var(--muted);transition:transform .15s}
+details.pf[open]>summary .ic{transform:rotate(90deg)}
+details.pf>.pbody{padding:2px 0 20px}
+details.pf.quiet>summary{color:var(--muted);font-size:13.5px}
+
+/* 提交栏:只问一件事 */
+.gatebar{position:sticky;bottom:0;z-index:5;background:var(--ground);border-top:1px solid var(--seam);margin-top:36px;padding:12px 0 14px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.gatebar .gl{flex:1;min-width:200px;font-size:13px;color:var(--muted);display:flex;gap:6px 12px;flex-wrap:wrap;align-items:baseline}
+.gatebar .gl .bad{color:var(--red)}
+.gatebar .gl .todo{color:var(--amber);font-size:13px}
+.gatebar .acts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:var(--text)}
+.chk input{accent-color:var(--primary);width:14px;height:14px;margin:0;cursor:pointer}
+.gatebar .gnote{width:100%}
+.gatebar .done{width:100%;font-size:12.5px;color:var(--green)} .gatebar .done.stale{color:var(--amber)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:20px 0 40px;font-size:12.5px;color:var(--muted)}
+.foot .link{padding:2px 0}
 
 /* 容器 */
 .sheet{background:var(--panel);border:1px solid var(--seam);border-radius:8px}
@@ -350,11 +316,10 @@ details.dfile:not([open]) .dhead{border-bottom:0}
 .tline .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
 .tline ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--text-2)} .tline ul li{margin:2px 0}
 
-/* 右栏 */
-.sblock{padding:16px 18px;border-bottom:1px solid var(--seam)}
+/* 计划与动态 */
+.sblock+.sblock{margin-top:18px}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .shead .fig{font:600 12px var(--mono);color:var(--purple)}
-.hsec .shead .label.mono{color:var(--purple)}
 .bar{height:3px;background:var(--seam-2);border-radius:3px;overflow:hidden;margin-bottom:10px}
 .bar span{display:block;height:100%;background:var(--green)}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -372,54 +337,30 @@ details.dfile:not([open]) .dhead{border-bottom:0}
 .ev .k{font-weight:600}
 .ev.e-done .k{color:var(--green)} .ev.e-blocked .k{color:var(--red)} .ev.e-wait .k{color:var(--amber)} .ev.e-step .k{color:var(--blue)}
 .ev .x{color:var(--text-2);margin-top:2px;overflow-wrap:anywhere}
-.ev .tk{display:block;font-size:12px;color:var(--muted);margin-top:1px}
 
 /* 首页 */
-.hsec{padding:0 28px;margin-top:28px}
-.hsec>.shead{margin-bottom:10px}
-.hsec h2{font-size:14px;font-weight:600;margin:0}
+.hrows{display:grid;gap:8px}
+.hrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--seam);border-radius:8px;background:var(--panel)}
+.hrow.wait{border-left:3px solid var(--amber)}
+.hrow .grow{flex:1;min-width:0}
+.hrow .grow>a,.hrow .grow>b{font-weight:600;color:var(--text)}
+.hrow .grow>a:hover{color:var(--blue)}
+.hrow .m{font-size:12.5px;color:var(--muted);margin-top:2px}
+.hrow .m.wait{color:var(--amber)} .hrow .m.bad{color:var(--red)} .hrow .m.run{color:var(--blue)}
 .rows{border:1px solid var(--seam);border-radius:8px;background:var(--panel)}
-.hrow{padding:11px 14px;border-top:1px solid var(--seam)}
-.hrow:first-child{border-top:0}
-.hrow .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.hrow .top .grow{flex:1;min-width:200px;font-weight:500}
+.brow{padding:11px 14px;border-top:1px solid var(--seam)}
+.brow:first-child{border-top:0}
+.brow .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.brow .top .grow{flex:1;min-width:200px;font-weight:500}
 .tag{font-size:12px;color:var(--muted);white-space:nowrap}
 .tag.wait{color:var(--amber)} .tag.ok{color:var(--green)} .tag.bad{color:var(--red)}
-.hrow .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.hrow ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-2)}
-.hrow .docbox{margin-top:8px}
-table.rec{border-collapse:collapse;width:100%;font-size:13px;background:var(--panel);border:1px solid var(--seam);border-radius:8px;overflow:hidden;display:block;overflow-x:auto}
-table.rec th,table.rec td{border-bottom:1px solid var(--seam);padding:7px 12px;text-align:left;white-space:nowrap}
-table.rec tr:last-child td{border-bottom:0}
-table.rec th{background:var(--raised);font-weight:600;font-size:12px;color:var(--muted);letter-spacing:.04em}
-table.rec td.t{white-space:normal;min-width:200px;width:100%}
-table.rec .ok{color:var(--green)} table.rec .run{color:var(--blue)}
+.brow .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.brow ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-2)}
+.brow .docbox{margin-top:8px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:1279px){
-  .shell{grid-template-columns:248px minmax(0,1fr);grid-template-rows:auto 1fr}
-  .shell.norail{grid-template-columns:minmax(0,1fr)}
-  .rail{grid-row:1/span 2}
-  .side{position:static;height:auto;border-left:0;border-top:1px solid var(--seam);grid-column:2}
-  .shell.norail .side{grid-column:1}
-  .track{gap:12px} .stage::after{right:-13px;width:12px} .stage .tm{display:none}
-  .pane{flex:none}
-}
-@media (max-width:899px){
-  .shell,.shell.norail{display:block}
-  .rail{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);transform:translateX(-100%);visibility:hidden;transition:transform .2s cubic-bezier(.16,1,.3,1),visibility 0s .2s}
-  .rail.open{transform:none;visibility:visible;transition:transform .2s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  .scrim{position:fixed;inset:0;z-index:25;background:rgba(1,4,9,.45)}
-  .mbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--seam)}
-  .mbar .mtitle{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tabs .tend span{display:none}
-  .tablist{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:24px}
-  .gatebar{gap:8px} .gatebar .req{display:none} .gatebar input{height:30px}
-  .whead,.pane,.hsec{padding-left:16px;padding-right:16px}
-  .tabs{padding:0 16px} .focus,.banner{margin-left:16px;margin-right:16px}
-  .gatebar{padding:10px 16px}
-  .gatebar input{width:100%}
-  .track{grid-template-columns:repeat(3,minmax(0,1fr))} .stage:nth-child(3)::after{display:none}
+@media (max-width:699px){
+  .page{padding:0 16px}
   .doc{padding:14px 16px}
   .cf{grid-template-columns:1fr}
   .cf .more{grid-column:auto}
@@ -431,6 +372,7 @@ table.rec .ok{color:var(--green)} table.rec .run{color:var(--blue)}
   .vcol{width:100%}
   .vcmp{grid-template-columns:1fr 1fr} .vcmp .asp{grid-column:1/-1;background:var(--raised)} .vcmp>.hd:first-child{display:none}
   .tline>li{grid-template-columns:18px 1fr} .tline time{grid-column:2;order:3}
+  .gatebar .acts{width:100%;justify-content:flex-end}
 }
 </style>
 </head>
@@ -441,21 +383,17 @@ table.rec .ok{color:var(--green)} table.rec .run{color:var(--blue)}
 // ---------- 状态 ----------
 const S = {
   mode: null,      // "board" 任务页或单个工作台;"home" 项目控制台首页
-  project: false,  // 是否运行在项目控制台里(决定有没有任务栏)
+  project: false,  // 是否运行在项目控制台里(决定有没有「← 全部任务」和时间线)
   board: null, console: null, notes: [], decisions: [], events: [], docs: {}, consoleDecisions: [],
   online: false, sig: "", dragging: false,
-  tab: null,       // 任务页当前标签
-  railOpen: false, // 窄屏下任务栏抽屉
-  open: {},        // 展开的折叠块:key -> true,重绘后保持
+  open: {},        // 折叠块的展开状态:key -> true/false,重绘后保持
   editors: {},     // 打开的批注编辑器:key -> anchor
   drafts: {},      // 所有输入框的未保存文本:key -> text
   regions: {},     // 截图上画好、还没保存的框:key -> {x,y,w,h}
-  errors: {},
-  status: {},      // 任务栏上一轮的状态文字,用来标出变化
+  gateShow: {},    // 「改完先给我看」:gate key -> true/false;没动过时按有没有「不对」给默认值
   known: null,     // 已知的待把关 id,用来判断"新出现"
 };
 const POLL_MS = 3000;
-const STAGES = ["意图", "规格", "方案", "实现", "自测", "交付"];
 const $ = (s, el = document) => el.querySelector(s);
 const now = () => new Date().toISOString();
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -482,24 +420,20 @@ function h(tag, attrs, ...kids) {
 
 // 图标:固定的一套线性图标,16px、1.5 描边
 const ICONS = {
-  grid: '<path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z"/>',
   check: '<path d="M3.5 8.5l3 3 6-7"/>',
   done: '<circle cx="8" cy="8" r="6"/><path d="M5.5 8.2l1.8 1.8 3.2-3.6"/>',
   todo: '<circle cx="8" cy="8" r="6"/>',
   run: '<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/>',
   wait: '<circle cx="8" cy="8" r="6"/><path d="M8 5v3.3l2 1.3"/>',
   alert: '<circle cx="8" cy="8" r="6"/><path d="M8 5v3.6M8 10.9v.1"/>',
-  back: '<circle cx="8" cy="8" r="6"/><path d="M10 6l-4 4M6 6l4 4"/>',
   file: '<path d="M4 1.8h5l3 3v9.4H4z"/><path d="M9 1.8v3h3"/>',
   sun: '<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',
   moon: '<path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z"/>',
   monitor: '<rect x="2" y="2.8" width="12" height="8.4" rx="1.2"/><path d="M6 14h4M8 11.2V14"/>',
-  bell: '<path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z"/><path d="M6.8 14.2h2.4"/>',
   copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>',
   plus: '<path d="M8 3.5v9M3.5 8h9"/>',
   note: '<path d="M2.5 3.2h11v7.6H7.2l-3 2.6v-2.6H2.5z"/>',
   chev: '<path d="M6 4l4 4-4 4"/>',
-  menu: '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>',
   off: '<path d="M2 2l12 12"/><path d="M5.2 3.3A6 6 0 0 1 14 8M12.6 12.7A6 6 0 0 1 3.3 5.2"/>',
 };
 function icon(name) {
@@ -531,12 +465,13 @@ async function pull() {
   const [board, notes, decisions, events] = await Promise.all(["api/board", "api/notes", "api/decisions", "api/events"].map(p => api(p)));
   const docs = {};
   for (const p of board.panels || []) {
+    if (!p || typeof p !== "object") continue;
     if ((p.type !== "doc" && p.type !== "diff") || !p.path) continue;
     docs[p.path] = await fetchText(p.path);
   }
   const out = { board, notes, decisions, events, docs };
   if (S.project) {
-    // 任务栏与时间线要整个项目的数据;服务器每次都要扫一遍产物,任务页上最多 10 秒取一次。取不到不影响任务页本身
+    // 顶栏的等你计数与时间线要整个项目的数据;服务器每次都要扫一遍产物,任务页上最多 10 秒取一次。取不到不影响任务页本身
     if (!S.console || Date.now() - (S.consoleAt || 0) > 10000) {
       try { out.console = await api("/api/console"); out.consoleDecisions = await api("/api/decisions"); S.consoleAt = Date.now(); } catch {}
     } else { out.console = S.console; out.consoleDecisions = S.consoleDecisions; }
@@ -560,7 +495,7 @@ async function refresh() {
     const sig = JSON.stringify(d);
     const wasOffline = !S.online;
     S.online = true;
-    if (sig !== S.sig || wasOffline) { S.sig = sig; Object.assign(S, d); notifyGates(); markChanges(); render(); }
+    if (sig !== S.sig || wasOffline) { S.sig = sig; Object.assign(S, d); notifyGates(); render(); jumpToHash(); }
   } catch (e) {
     if (S.online || !(S.board || S.console)) { S.online = false; render(); }
   }
@@ -590,20 +525,6 @@ function currentTask() {
   const slug = decodeURIComponent(m[2]);
   return tasksOf().find(t => t.kind === m[1] && t.slug === slug) || null;
 }
-// 当前环节:0~5 对应 STAGES,6 表示已验收
-function stageOf(t) {
-  if (!t || t.kind !== "feature-loop") return null;
-  if (t.accepted) return { idx: 6, waiting: false };
-  const a = Object.fromEntries(t.artifacts.map(x => [x.name, x]));
-  const g = t.board && t.board.gate;
-  let idx = 0;
-  if (a.intent) idx = a.intent.status === "draft" ? 0 : 1;
-  if (a.spec) idx = a.spec.status === "draft" ? 1 : 2;
-  if (a.plan) idx = a.plan.status === "draft" ? 2 : 3;
-  // 自测记录写完(不再是 draft)就到了交付;还在 draft 时,只有停在交付把关点才算交付
-  if (a.verify) idx = a.verify.status !== "draft" || (g && /交付|验收|handoff/i.test((g.label || "") + (g.key || ""))) ? 5 : 4;
-  return { idx, waiting: !!pendingGate(t) };
-}
 function statusOf(t) {
   const g = pendingGate(t);
   if (g) return { cls: "wait", text: "等你 · " + (g.label || g.key) };
@@ -611,12 +532,12 @@ function statusOf(t) {
   const flagged = t.artifacts.filter(a => a.review === "flagged").length;
   if (flagged) return { cls: "bad", text: flagged + " 份事后审阅有问题" };
   if (t.accepted) return { cls: "", text: "已验收" + (deferred ? " · " + deferred + " 份待事后审阅" : "") };
-  if (t.board && t.board.gate && t.board.gate.verdict === "reject") return { cls: "bad", text: "已退回 · AI 修改中" };
+  if (t.board && t.board.gate && t.board.gate.verdict === "reject") return { cls: "run", text: "你提了意见 · AI 改完会给你看" };
   const e = t.board && t.board.lastEvent;
   if (e && e.kind === "blocked") return { cls: "bad", text: "受阻 · " + (e.text || "") };
   if (e) return { cls: "run", text: (e.step ? e.step + " · " : "") + (e.text || "进行中") };
   const last = t.board && t.board.history.slice(-1)[0];
-  if (t.kind === "workbench") return { cls: "", text: last ? "已" + (VERDICT_LABEL[last.value] || last.value) : "进行中" };
+  if (t.kind === "workbench") return { cls: "", text: last ? "把关:" + (VERDICT_LABEL[last.value] || last.value) : "进行中" };
   return { cls: "", text: "进行中" };
 }
 const fmtTime = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false }); };
@@ -644,17 +565,6 @@ function notifyGates() {
     n.onclick = () => { window.focus(); location.href = taskHref(t); };
   }
   store.set("xb.notified", JSON.stringify(sent.slice(-200)));
-}
-// 任务栏状态有变化的任务短暂标出;只在拿到新数据时计算,本地重绘不影响
-function markChanges() {
-  const next = {};
-  for (const t of tasksOf()) next[t.kind + "/" + t.slug] = statusOf(t).text;
-  const changed = Object.keys(next).filter(k => S.status[k] !== undefined && S.status[k] !== next[k]);
-  S.status = next;
-  if (!changed.length) return;
-  S.flash = new Set(changed);
-  clearTimeout(S.flashTimer);
-  S.flashTimer = setTimeout(() => { S.flash = null; }, 1700);
 }
 function setTitle(name) {
   const n = S.console ? tasksOf().filter(pendingGate).length : 0;
@@ -689,43 +599,22 @@ function notifyToggle() {
     h("input", { type: "checkbox", checked: on, disabled: !supported, onchange: change }), "桌面通知");
 }
 
-// ---------- 任务栏 ----------
-function rail(curKey) {
-  const tasks = tasksOf();
-  const waiting = tasks.filter(pendingGate).length;
-  const items = tasks.map(t => {
-    const key = t.kind + "/" + t.slug, st = statusOf(t), sg = stageOf(t);
-    const changed = !!(S.flash && S.flash.has(key));
-    const meter = sg ? h("div", { class: "meter" + (sg.idx === 6 ? " closed" : ""), "aria-hidden": "true" },
-      STAGES.map((_, i) => h("i", { class: sg.idx === 6 ? "" : i < sg.idx ? "done" : i === sg.idx ? (sg.waiting ? "wait" : "cur") : "" }))) : null;
-    const meta = [t.level ? t.level + "档" : t.kind === "workbench" ? "工作台" : "", sg ? (sg.idx === 6 ? "已验收" : STAGES[sg.idx]) : ""].filter(Boolean).join(" · ");
-    return h("li", null, h("a", { class: "task" + (key === curKey ? " cur" : ""), href: taskHref(t), "aria-current": key === curKey ? "page" : null, title: t.title || t.slug },
-      h("div", { class: "t" }, t.title || t.slug),
-      meta ? h("div", { class: "m" }, meta) : null, meter,
-      h("div", { class: "st " + st.cls + (changed ? " chg" : "") }, st.text)));
-  });
-  return h("aside", { class: "rail" + (S.railOpen ? " open" : ""), "aria-label": "任务" },
-    h("div", { class: "rhead" }, h("span", { class: "brand" }, S.console ? S.console.root : "xiaobai"),
-      h("span", { class: "conn" + (S.online ? "" : " off") }, h("i"), S.online ? "已连接" : "已断开")),
-    h("a", { class: "nav" + (S.mode === "home" ? " cur" : ""), href: "/" }, icon("grid"), "总览",
-      h("span", { class: "count" + (waiting ? " wait" : "") }, waiting ? waiting + " 个等你" : "0")),
-    h("div", { class: "rlabel" }, h("span", { class: "label" }, "任务"), h("span", { class: "label mono" }, String(tasks.length))),
-    tasks.length ? h("ul", { class: "tasks" }, items) : h("p", { class: "empty", style: { padding: "0 16px" } }, "还没有任务。AI 开始一个开发循环后会出现在这里。"),
-    h("div", { class: "rfoot" },
-      h("div", { class: "rrow" }, h("span", null, "主题"), themeSwitch()),
-      h("div", { class: "rrow" }, h("span", null, "提醒"), notifyToggle())));
+// ---------- 页面顶栏与页脚 ----------
+function topbar() {
+  const cur = S.mode === "board" ? currentTask() : null;
+  const others = S.console ? tasksOf().filter(t => pendingGate(t) && t !== cur).length : 0;
+  const left = S.mode === "home" ? h("span", { class: "brand" }, S.console ? S.console.root : "xiaobai")
+    : S.project && S.console ? h("a", { class: "back", href: "/" }, "← 全部任务", others ? h("span", { class: "count" }, others + " 个等你") : null)
+    : h("span", { class: "brand" }, "xiaobai");
+  return h("div", { class: "topbar" }, left, h("span", { class: "conn" + (S.online ? "" : " off") }, h("i"), S.online ? "已连接" : "已断开"));
 }
-function mbar(name) {
-  return h("div", { class: "mbar" },
-    h("button", { class: "btn sm", "aria-label": "任务列表", "aria-expanded": String(S.railOpen), onclick: () => { S.railOpen = !S.railOpen; render(); } }, icon("menu")),
-    h("span", { class: "mtitle" }, name),
-    h("span", { class: "conn" + (S.online ? "" : " off") }, h("i")));
+function foot(extra) {
+  return h("footer", { class: "foot" }, extra, themeSwitch(), S.project ? notifyToggle() : null);
 }
 
 // ---------- 决策与批注的查询 ----------
 const decision = id => S.decisions.find(d => d.id === id);
 const valueOf = key => (S.decisions.find(d => d.key === key && (d.kind === "choice" || d.kind === "confirm")) || {}).value;
-const panelDone = p => askItems(p).every(it => valueOf(it.key));
 const noteNo = n => S.notes.indexOf(n) + 1;
 const notesWhere = fn => S.notes.filter(n => n.anchor && fn(n.anchor));
 
@@ -737,7 +626,7 @@ function noteList(list) {
       h("div", null, n.text),
       n.status === "resolved" ? h("div", { class: "tag" }, "已处理") : null,
       n.reply ? h("div", { class: "reply" }, h("b", null, "AI 回复 "), n.reply) : null),
-    n.source !== "ai" ? h("button", { class: "link", title: "删除这条批注", onclick: () => upsert("notes", { id: n.id, deleted: true }) }, "删除") : null)));
+    n.source !== "ai" ? h("button", { class: "link", title: "删除这条批注", onclick: () => { S.noteDeletedAt = Date.now(); upsert("notes", { id: n.id, deleted: true }); } }, "删除") : null)));
 }
 
 function editor(key, anchor, placeholder) {
@@ -874,7 +763,7 @@ function panelDoc(p) {
 }
 
 function panelDecisions(p) {
-  return (p.items || []).map((it, idx) => {
+  return (Array.isArray(p.items) ? p.items : []).filter(isObj).map((it, idx) => {
     const id = "choice:" + it.key, cur = decision(id) || {};
     const waiting = (it.depends_on || []).filter(k => !valueOf(k));
     const locked = waiting.length > 0;
@@ -883,15 +772,18 @@ function panelDecisions(p) {
       h("div", { class: "q" }, h("h3", null, (idx + 1) + ". " + it.question),
         h("span", { class: "state" + (cur.value ? " ok" : "") }, locked ? "先回答 " + waiting.map(labelOf).join("、") : cur.value ? "已选:" + (cur.value.length > 14 ? cur.value.slice(0, 14) + "…" : cur.value) : "待你选")),
       it.detail ? h("p", { class: "detail", html: inline(it.detail) }) : null,
-      h("div", { class: "opts", role: "radiogroup" }, (it.options || []).map(o => h("button", {
+      h("div", { class: "opts", role: "radiogroup" }, (Array.isArray(it.options) ? it.options : []).filter(isObj).map(o => h("button", {
         class: "opt" + (cur.value === o.value ? " sel" : ""), disabled: locked, role: "radio", "aria-checked": String(cur.value === o.value),
         onclick: () => upsert("decisions", { id, kind: "choice", key: it.key, value: o.value, source: "user" }),
       }, h("span", { class: "rd" }), h("span", null, h("b", null, o.value), o.desc ? h("span", { class: "d" }, o.desc) : null),
         o.recommend ? h("span", { class: "recm" }, "推荐") : h("span")))),
-      h("textarea", { "data-draft": dk, placeholder: "补充说明,或给一个不在选项里的答案(可选)", disabled: locked,
-        oninput: e => (S.drafts[dk] = e.target.value),
-        onchange: e => { delete S.drafts[dk]; upsert("decisions", { id, kind: "choice", key: it.key, value: cur.value || "", note: e.target.value.trim(), source: "user" }); },
-      }, S.drafts[dk] ?? cur.note ?? ""));
+      // 补充框默认收起,有内容或点开时才出现
+      cur.note || S.drafts[dk] != null
+        ? h("textarea", { "data-draft": dk, placeholder: "补充说明,或给一个不在选项里的答案", disabled: locked,
+            oninput: e => (S.drafts[dk] = e.target.value),
+            onchange: e => { delete S.drafts[dk]; upsert("decisions", { id, kind: "choice", key: it.key, value: cur.value || "", note: e.target.value.trim(), source: "user" }); },
+          }, S.drafts[dk] ?? cur.note ?? "")
+        : locked ? null : h("button", { class: "link", onclick: () => { S.drafts[dk] = ""; render(); const t = $(`[data-draft="${CSS.escape(dk)}"]`); if (t) t.focus(); } }, icon("plus"), "补充,或给选项外的答案"));
   });
 }
 function labelOf(key) {
@@ -1128,7 +1020,7 @@ function panelDiff(p) {
     h("span", { class: "mono" }, files.length + " 个文件 · ", h("span", { style: { color: "var(--green)" } }, "+" + adds), " ", h("span", { style: { color: "var(--red)" } }, "−" + dels))), out];
 }
 
-// ---------- 计划与动态(右栏) ----------
+// ---------- 计划与动态 ----------
 // 步骤状态取最后一条非「说明」的事件:完成之后补一句说明,不该把步骤拉回进行中
 const lastOfStep = key => {
   let e = null, note = null;
@@ -1158,21 +1050,24 @@ function sidePlan(p) {
     S.editors[key] ? editor(key, anchor, "对计划的意见") : h("button", { class: "link", style: { marginTop: "10px" }, onclick: () => openEditor(key, anchor) }, icon("note"), "批注计划"));
 }
 const KIND = { step: "进行", done: "完成", blocked: "受阻", wait: "等你", note: "说明" };
-function evItem(e, t) {
+function evItem(e) {
   return h("li", { class: "ev e-" + (e.kind || "none") },
     h("div", { class: "top" }, e.t ? h("time", null, fmtDate(e.t)) : null, KIND[e.kind] ? h("span", { class: "k" }, KIND[e.kind]) : null, e.stage ? h("span", null, e.stage) : null, e.step ? h("span", { class: "mono" }, e.step) : null),
-    h("div", { class: "x", html: inline(e.text || "") }),
-    t ? h("a", { class: "tk", href: taskHref(t) }, t.title || t.slug) : null);
+    h("div", { class: "x", html: inline(e.text || "") }));
 }
 function sideEvents(title) {
   const list = S.events.slice().reverse();
+  const head = list.slice(0, 5), rest = list.slice(5, 200);
   return h("section", { class: "sblock" },
-    h("div", { class: "shead" }, h("span", { class: "label" }, title || "动态"), h("span", { class: "label" }, "实时")),
-    list.length ? h("ol", { class: "evs" }, list.slice(0, 200).map(e => evItem(e))) : h("p", { class: "empty" }, "还没有进展记录。"));
+    h("div", { class: "shead" }, h("span", { class: "label" }, title || "动态")),
+    list.length ? h("ol", { class: "evs" }, head.map(e => evItem(e))) : h("p", { class: "empty" }, "还没有进展记录。"),
+    rest.length ? h("details", { class: "fold", open: !!S.open.evmore, ontoggle: e => (S.open.evmore = e.currentTarget.open), style: { marginTop: "8px" } },
+      h("summary", null, icon("chev"), "更早的 " + rest.length + " 条"), h("ol", { class: "evs" }, rest.map(e => evItem(e)))) : null);
 }
 
 // ---------- 时间线:把已有文件里的记录按时间排起来 ----------
-const VERDICT_LABEL = { approve: "通过", "approve-with-notes": "带备注通过", reject: "退回" };
+// 把关结论:存的值沿用 approve / approve-with-notes / reject,页面上说它对 AI 意味着什么
+const VERDICT_LABEL = { approve: "确认继续", "approve-with-notes": "提了意见,改完直接继续", reject: "提了意见,改完先给我看" };
 function timeline(t) {
   const items = [];
   const NAME = { intent: "意图", spec: "规格", plan: "方案", verify: "自测记录" };
@@ -1189,110 +1084,147 @@ function timeline(t) {
         what: "事后审阅 " + String(d.key).split("/").pop() + ":" + (d.value === "flagged" ? "有问题" : "没问题"), sub: d.note || (d.synced ? "AI 已同步" : "") });
   }
   for (const d of S.decisions) if (d.kind === "gate")
-    items.push({ at: d.updatedAt, cls: d.value === "reject" ? "bad" : "ok", ic: d.value === "reject" ? "back" : "done",
+    items.push({ at: d.updatedAt, cls: d.value === "approve" ? "ok" : "wait", ic: d.value === "approve" ? "done" : "note",
       what: "把关 " + d.key + ":" + (VERDICT_LABEL[d.value] || d.value), sub: d.note || "" });
   for (const e of S.events) if (e.kind === "blocked" || e.kind === "wait")
     items.push({ at: e.t || "", cls: e.kind === "blocked" ? "bad" : "wait", ic: e.kind === "blocked" ? "alert" : "wait", what: (KIND[e.kind] || "") + (e.stage ? " · " + e.stage : ""), sub: e.text || "" });
   const ts = x => { const v = Date.parse(x.at); return isNaN(v) ? Infinity : v + (x.after ? 1 : 0); };
   items.sort((a, b) => ts(a) - ts(b));
-  if (!items.length) return h("p", { class: "empty" }, "还没有可回看的记录。把关、退回、事后审阅、偏离都会出现在这里。");
+  if (!items.length) return h("p", { class: "empty" }, "还没有可回看的记录。把关结论、事后审阅、受阻、偏离都会出现在这里。");
   return h("ol", { class: "tline" }, items.map(x => h("li", { class: x.cls },
     h("time", null, x.at ? fmtDate(x.at) : "—"), icon(x.ic),
     h("div", null, h("div", { class: "what" }, x.what), x.sub ? h("div", { class: "sub", html: inline(x.sub) }) : null,
       x.list ? h("ul", null, x.list.map(s => h("li", { html: inline(s) }))) : null))));
 }
 
-// ---------- 任务页:头部、标签、把关栏 ----------
+// ---------- 任务页:单栏,从上往下是 要你定的 / 帮你判断 / 原文 ----------
 function safe(fn, p) { try { return fn(p); } catch (e) { return bad(p, "渲染时出错(" + (e && e.message || e) + ")"); } }
 const RENDER = { doc: panelDoc, decisions: panelDecisions, confirm: panelConfirm, images: panelImages, html: panelHtml, text: panelText, diff: panelDiff,
   map: panelMap, compare: panelCompare, flow: panelFlow, scenarios: panelScenarios };
 // 要开发者逐条作答的面板:决策、确认、打开了 confirm 的场景表
 const asksOf = p => p.type === "decisions" || p.type === "confirm" || (p.type === "scenarios" && !!p.confirm);
 // 判断「这一面板答完了吗」时,只看真正要作答、数据完好的条目;只读面板永远算答完,不会把把关锁死
-const askItems = p => (asksOf(p) && Array.isArray(p.items) ? p.items.filter(it => isObj(it) && it.key) : []);
+// 决策项要有可选的选项才算能答;画不出来的条目不计,免得把提交锁死
+const askItems = p => (asksOf(p) && Array.isArray(p.items) ? p.items.filter(it => isObj(it) && it.key
+  && (p.type !== "decisions" || (Array.isArray(it.options) && it.options.some(isObj)))) : []);
 const SIDE_TYPES = new Set(["plan", "progress"]);
-function tabBadge(p) {
-  if (asksOf(p)) {
-    const left = askItems(p).filter(it => !valueOf(it.key)).length;
-    return left ? h("span", { class: "n wait" }, String(left)) : h("span", { class: "n ok" }, icon("check"));
-  }
-  if (p.type === "diff") { const { files, levelOf } = diffInfo(p); const m = files.filter(f => levelOf(f.path) === "must").length; return m ? h("span", { class: "n bad" }, "必看 " + m) : null; }
-  const n = notesWhere(a => a.panel === p.id).length;
-  return n ? h("span", { class: "n" }, String(n)) : null;
-}
-function tabsOf(b, t) {
-  const tabs = (b.panels || []).filter(p => !SIDE_TYPES.has(p.type)).map(p => ({ id: p.id, title: p.title || p.id, p }));
-  if (S.project && t && t.kind === "feature-loop") tabs.push({ id: "__timeline", title: "时间线", timeline: true });
-  return tabs;
-}
-function pickTab(tabs) {
-  if (S.tab && tabs.some(x => x.id === S.tab)) return S.tab;
-  let fromHash = "";
-  try { fromHash = decodeURIComponent((location.hash.match(/^#t=(.+)$/) || [])[1] || ""); } catch {}
-  if (tabs.some(x => x.id === fromHash)) return (S.tab = fromHash);
-  const pending = tabs.find(x => x.p && asksOf(x.p) && !panelDone(x.p));
-  // 有要作答的先去作答;否则从第一个标签开始,理解视图按规则排在最前面
-  return (S.tab = (pending || tabs[0] || {}).id || null);
-}
-function goTab(id) { S.tab = id; try { history.replaceState(null, "", "#t=" + encodeURIComponent(id)); } catch {} render(); window.scrollTo({ top: 0 }); }
 
-function track(t) {
-  const sg = stageOf(t);
-  if (!sg) return null;
-  const a = Object.fromEntries(t.artifacts.map(x => [x.name, x]));
-  const implAt = (S.events.filter(e => e.stage === "实现" && e.t).slice(-1)[0] || {}).t;
-  const g = t.board && t.board.gate;
-  const times = [a.intent && a.intent.mtime, a.spec && a.spec.mtime, a.plan && a.plan.mtime, implAt, a.verify && a.verify.mtime,
-    g && g.verdict ? ((t.board.history.find(x => x.key === g.key) || {}).at) : null];
-  return h("div", { class: "track", role: "list", "aria-label": "环节" }, STAGES.map((name, i) => {
-    const st = sg.idx === 6 || i < sg.idx ? "done" : i === sg.idx ? (sg.waiting ? "wait" : "cur") : "";
-    const tm = st === "wait" ? "等你" : st === "cur" ? "进行中" : st === "done" && times[i] ? fmtDate(times[i]) : "";
-    return h("div", { class: "stage " + st, role: "listitem" }, icon(st === "done" ? "done" : st === "wait" ? "wait" : st === "cur" ? "run" : "todo"),
-      h("span", { class: "nm" }, name), tm ? h("span", { class: "tm" }, tm) : null);
-  }));
+// 折叠行右侧的一句摘要,让开发者不展开也知道里面是什么
+function panelBrief(p) {
+  try {
+    if (p.type === "map") { const n = (p.areas || []).reduce((s, a) => s + ((isObj(a) && Array.isArray(a.items)) ? a.items.length : 0), 0); return n ? n + " 处" : ""; }
+    if (p.type === "compare") return Array.isArray(p.rows) ? p.rows.length + " 项" : "";
+    if (p.type === "flow") return Array.isArray(p.steps) ? p.steps.length + " 步" : "";
+    if (p.type === "scenarios") {
+      const it = (p.items || []).filter(isObj), ok = it.filter(x => x.status === "pass").length, fail = it.filter(x => x.status === "fail").length;
+      return [ok + "/" + it.length + " 通过", fail ? fail + " 失败" : null].filter(Boolean).join(" · ");
+    }
+    if (p.type === "diff") { const { src, files, levelOf } = diffInfo(p); if (src == null) return ""; const m = files.filter(f => levelOf(f.path) === "must").length; return (m ? m + " 处值得看 · " : "") + files.length + " 个文件"; }
+    if (p.type === "images") return (p.items || []).length + " 张";
+    if (p.type === "doc") return String(p.path || "").split("/").pop();
+  } catch {}
+  return "";
+}
+function panelBody(p) {
+  const key = "p:" + p.id, anchor = { panel: p.id, kind: "panel" };
+  const fn = RENDER[p.type];
+  // doc 面板外面已经有一层折叠,里面不再折一次
+  const data = p.type === "doc" ? { ...p, collapsed: false } : p;
+  return [p.note ? h("p", { class: "pnote", html: inline(p.note) }) : null,
+    fn ? safe(fn, data) : h("div", { class: "err" }, "不认识的面板类型:" + p.type),
+    noteList(notesWhere(a => a.kind === "panel" && a.panel === p.id)),
+    S.editors[key] ? editor(key, anchor, "对「" + (p.title || p.id) + "」的意见")
+      : h("div", { class: "pact" }, h("button", { class: "link", onclick: () => openEditor(key, anchor) }, icon("note"), "有意见"))];
+}
+function panelFold(p, openByDefault) {
+  const key = "f:" + p.id;
+  const notes = notesWhere(a => a.panel === p.id).length;
+  const open = S.open[key] ?? (openByDefault || notes > 0);
+  const brief = [panelBrief(p), notes ? notes + " 条意见" : null].filter(Boolean).join(" · ");
+  return h("details", { class: "pf", id: "p-" + p.id, open, ontoggle: e => (S.open[key] = e.currentTarget.open) },
+    h("summary", null, icon("chev"), h("b", null, p.title || p.id), brief ? h("span", { class: "rt" }, brief) : null),
+    h("div", { class: "pbody" }, panelBody(p)));
+}
+function quietFold(key, label, body) {
+  return h("details", { class: "pf quiet", open: !!S.open[key], ontoggle: e => (S.open[key] = e.currentTarget.open) },
+    h("summary", null, icon("chev"), h("span", null, label)), h("div", { class: "pbody" }, body));
+}
+function section(title, right, body) {
+  return h("section", { class: "sec" }, h("div", { class: "sh" }, h("h2", null, title), right ? h("span", { class: "rt" }, right) : null), body);
+}
+function scrollToPanel(id) {
+  const el = document.getElementById("p-" + id);
+  if (!el) return;
+  if (el.tagName === "DETAILS" && !el.open) { S.open["f:" + id] = true; render(); }
+  const t = document.getElementById("p-" + id); if (t) t.scrollIntoView({ block: "start", behavior: "smooth" });
+}
+// 地址里带 #t=<面板 id> 时,第一次渲染后滚到那个面板
+function jumpToHash() {
+  if (S.jumped || !S.board) return;
+  S.jumped = true;
+  let id = "";
+  try { id = decodeURIComponent((location.hash.match(/^#t=(.+)$/) || [])[1] || ""); } catch {}
+  if (id) scrollToPanel(id);
 }
 
-const VERDICTS = [
-  { value: "approve", label: "通过", desc: "按现在的样子往下走" },
-  { value: "approve-with-notes", label: "带备注通过", desc: "往下走,顺手处理我的批注,不用重做" },
-  { value: "reject", label: "退回", desc: "按批注改完再给我看" },
-];
-function gatebar() {
+// 提交栏:一个按钮。有意见时只多问一件事:AI 改完要不要先给你看
+function gatebar(asks) {
   const g = S.board.gate;
   if (!g) return null;
   const id = "gate:" + g.key, cur = decision(id) || {};
-  const reqs = (g.requires || []).map(pid => (S.board.panels || []).find(p => p.id === pid)).filter(Boolean);
-  const missing = reqs.filter(p => !panelDone(p));
-  const userNotes = S.notes.filter(n => n.source !== "ai" && n.status !== "resolved").length;
+  // requires 里有找不到的面板时不信它,按全部要作答的面板算,免得写错一个 id 就放行
+  const listed = Array.isArray(g.requires) && g.requires.length ? g.requires.map(pid => (S.board.panels || []).find(p => isObj(p) && p.id === pid)) : null;
+  const reqs = listed && listed.every(Boolean) ? listed : asks;
+  const left = reqs.flatMap(p => askItems(p).filter(it => !valueOf(it.key)).map(it => ({ p, it })));
+  const total = reqs.reduce((n, p) => n + askItems(p).length, 0);
+  const askKeys = new Set(asks.flatMap(p => askItems(p).map(it => it.key)));
+  const panelIds = new Set((S.board.panels || []).filter(isObj).map(p => p.id));
+  // 上一轮把关提交之前的「不对」,AI 已经按它改过,不再算这一轮的意见
+  const prevAt = Math.max(0, ...S.decisions.filter(d => d.kind === "gate" && d.key !== g.key).map(d => Date.parse(d.updatedAt) || 0));
+  // 意见 = 这一轮的「不对」、这一页上还没处理的批注、总体意见;选非推荐项是你的决定,不算意见
+  const bad = S.decisions.filter(d => d.kind === "confirm" && d.value === "no" && askKeys.has(d.key) && (Date.parse(d.updatedAt) || 0) > prevAt).length;
+  const notes = S.notes.filter(n => n.source !== "ai" && n.status !== "resolved" && n.anchor && panelIds.has(n.anchor.panel)).length;
   const dk = "gate-note:" + g.key;
-  const submit = value => {
-    const note = (S.drafts[dk] ?? cur.note ?? "").trim();
-    if (value !== "approve" && !note && !userNotes) { S.errors.gate = "带备注通过或退回时,写一句备注或至少留一条批注。"; render(); return; }
-    delete S.errors.gate; delete S.drafts[dk];
-    upsert("decisions", { id, kind: "gate", key: g.key, value, note, source: "user" });
-  };
-  const btn = v => h("button", {
-    class: "btn" + (v.value === "approve" ? " primary" : v.value === "reject" ? " danger" : ""), "aria-pressed": String(cur.value === v.value),
-    disabled: v.value === "approve" && missing.length > 0, title: v.value === "approve" && missing.length ? "先完成:" + missing.map(p => p.title || p.id).join("、") : v.desc,
-    onclick: () => submit(v.value) }, cur.value === v.value ? icon("check") : null, v.label);
-  const chosen = VERDICTS.find(v => v.value === cur.value);
-  return h("footer", { class: "gatebar", "aria-label": "把关" },
-    h("div", { class: "gl" }, h("b", null, g.label || "把关"),
-      h("div", { class: "req" },
-        reqs.map(p => panelDone(p) ? h("span", { class: "ok" }, (p.title || p.id) + " 已完成")
-          : h("button", { onclick: () => goTab(p.id) }, (p.title || p.id) + " 还差 " + askItems(p).filter(it => !valueOf(it.key)).length + " 项")),
-        h("span", null, userNotes ? userNotes + " 条批注会一起交给 AI" : "还没有批注"))),
-    h("input", { "data-draft": dk, placeholder: "给 AI 的总体备注(可选)", value: S.drafts[dk] ?? cur.note ?? "", oninput: e => (S.drafts[dk] = e.target.value) }),
-    h("div", { class: "acts" }, btn(VERDICTS[2]), h("span", { class: "gap" }), btn(VERDICTS[1]), btn(VERDICTS[0])),
-    S.errors.gate ? h("div", { class: "formerr" }, S.errors.gate) : null,
-    chosen ? h("div", { class: "done" + (cur.value === "reject" ? " bad" : "") },
-      "已提交:" + chosen.label + "。" + (S.online ? "回到聊天说一声「好了」,AI 会读取。" : "现在没连上服务器,点上方「复制结果」贴回聊天。")) : null);
+  const general = (S.drafts[dk] ?? cur.note ?? "").trim();
+  const issues = bad + notes + (general ? 1 : 0);
+  // 默认值:上次带意见提交过就沿用那次的选择;否则有「不对」时勾上
+  const show = S.gateShow[g.key] ?? (cur.value && cur.value !== "approve" ? cur.value === "reject" : bad > 0);
+  // 提交之后又改了答案、写了或删了批注:提醒再提交一次,免得 AI 读到旧结论
+  const lastEdit = Math.max(0, ...S.decisions.filter(d => d.kind === "choice" || d.kind === "confirm").map(d => Date.parse(d.updatedAt) || 0),
+    ...S.notes.filter(n => n.source !== "ai").map(n => Date.parse(n.updatedAt || n.createdAt) || 0), S.noteDeletedAt || 0);
+  const stale = cur.value && lastEdit > (Date.parse(cur.updatedAt) || 0);
+  const submit = value => { delete S.drafts[dk]; upsert("decisions", { id, kind: "gate", key: g.key, value, note: general, source: "user" }); };
+  const noteOpen = S.open["gnote:" + g.key] || !!general;
+  const noteBox = noteOpen ? h("textarea", { class: "gnote", "data-draft": dk, rows: 2, placeholder: "总体意见:哪里要改、往哪个方向改",
+    oninput: e => { const was = !!(S.drafts[dk] ?? cur.note ?? "").trim(); S.drafts[dk] = e.target.value; if (was !== !!e.target.value.trim()) render(); } }, S.drafts[dk] ?? cur.note ?? "") : null;
+  const noteLink = noteOpen ? null : h("button", { class: "link", onclick: () => { S.open["gnote:" + g.key] = true; render(); const t = $(`[data-draft="${CSS.escape(dk)}"]`); if (t) t.focus(); } }, icon("note"), "总体意见");
+  let status, action;
+  if (issues) {
+    const parts = [bad ? h("span", { class: "bad" }, bad + " 条「不对」") : null, notes ? h("span", null, notes + " 条批注") : null, general ? h("span", null, "1 条总体意见") : null];
+    status = parts.filter(Boolean);
+    action = [h("label", { class: "chk", title: "勾上:AI 改完先停下给你看。不勾:AI 改完直接往下,交付时一起看。" },
+      h("input", { type: "checkbox", checked: show, onchange: e => { S.gateShow[g.key] = e.target.checked; render(); } }), "改完先给我看"),
+      h("button", { class: "btn primary", onclick: () => submit(show ? "reject" : "approve-with-notes") }, "提交意见")];
+  } else if (left.length) {
+    status = h("button", { class: "todo", onclick: () => scrollToPanel(left[0].p.id) }, "还差 " + left.length + " 项没答");
+    action = h("button", { class: "btn primary", disabled: true, title: "答完,或者写下意见,就能提交" }, "确认,继续");
+  } else {
+    status = h("span", null, total ? total + " 项都答了 · 没有意见" : "没有意见");
+    action = h("button", { class: "btn primary", onclick: () => submit("approve") }, cur.value === "approve" ? icon("check") : null, "确认,继续");
+  }
+  return h("footer", { class: "gatebar", "aria-label": g.label || "把关" },
+    h("div", { class: "gl" }, status, noteLink),
+    h("div", { class: "acts" }, action),
+    noteBox,
+    stale ? h("div", { class: "done stale" }, "提交之后你又改了,再提交一次 AI 才会读到新的。")
+      : cur.value ? h("div", { class: "done" },
+        "已提交:" + (VERDICT_LABEL[cur.value] || cur.value) + "。" + (S.online ? "回到聊天说一声「好了」,AI 会读取。" : "现在没连上服务器,点下方「复制结果」贴回聊天。")) : null);
 }
 
 // ---------- 复制结果(断线兜底,也方便转给别的 Agent) ----------
 function digest() {
   const b = S.board, out = ["# " + (b.title || "工作台") + " · 反馈"];
-  if (b.gate) { const g = decision("gate:" + b.gate.key); out.push("", "## 把关:" + (b.gate.label || b.gate.key), "- 结论:" + (g ? (VERDICTS.find(v => v.value === g.value) || {}).label : "(未提交)") + (g && g.note ? "。备注:" + g.note : "")); }
+  if (b.gate) { const g = decision("gate:" + b.gate.key); out.push("", "## 把关:" + (b.gate.label || b.gate.key), "- 结论:" + (g ? VERDICT_LABEL[g.value] || g.value : "(未提交)") + (g && g.note ? "。备注:" + g.note : "")); }
   for (const p of b.panels || []) {
     if (!asksOf(p)) continue;
     out.push("", "## " + (p.title || p.id));
@@ -1329,60 +1261,56 @@ function offlineBanner(text) {
 function renderBoard() {
   const b = S.board, t = S.project ? currentTask() : null;
   setTitle(b.title || "工作台");
-  const tabs = tabsOf(b, t), cur = pickTab(tabs), tab = tabs.find(x => x.id === cur);
-  const planPanel = (b.panels || []).find(p => p.type === "plan");
-  const progress = (b.panels || []).find(p => p.type === "progress");
-  let pane = null;
-  if (tab && tab.timeline) pane = [h("div", { class: "phead" }, h("p", { class: "pnote" }, "按时间排列:产物写入、每次把关、事后审阅、受阻与等你、方案的偏离附记。")), timeline(t)];
-  else if (tab) {
-    const p = tab.p, key = "p:" + p.id, anchor = { panel: p.id, kind: "panel" };
-    const fn = RENDER[p.type];
-    pane = [p.note ? h("div", { class: "phead" }, h("p", { class: "pnote", html: inline(p.note) })) : null,
-      noteList(notesWhere(a => a.kind === "panel" && a.panel === p.id)),
-      S.editors[key] ? editor(key, anchor, "对这一页的意见") : null,
-      fn ? safe(fn, p) : h("div", { class: "err" }, "不认识的面板类型:" + p.type)];
-  } else pane = h("p", { class: "empty" }, "这个工作台还没有面板。");
-  const meta = [
-    t && t.level ? h("span", null, h("b", null, t.level + "档")) : null,
-    b.stage ? h("span", null, b.stage) : null,
-    S.notes.length ? h("span", null, S.notes.length + " 条批注") : null,
-  ];
-  const work = h("main", { class: "work" },
-    offlineBanner("没连上服务器:操作只留在这个页面里。重启服务器后会自动恢复;也可以点「复制结果」贴回聊天。"),
-    h("header", { class: "whead" },
-      h("div", { class: "row" }, h("h1", null, b.title || "工作台"),
-        h("button", { class: "btn sm", onclick: e => copyDigest(e.currentTarget), title: "把选择和批注整理成文字,方便贴回聊天" }, icon("copy"), h("span", null, "复制结果"))),
-      h("div", { class: "wmeta" }, meta),
+  const panels = (b.panels || []).filter(isObj);
+  const planPanel = panels.find(p => p.type === "plan"), progress = panels.find(p => p.type === "progress");
+  const asks = panels.filter(asksOf);
+  const docs = panels.filter(p => p.type === "doc");
+  const views = panels.filter(p => !asksOf(p) && !SIDE_TYPES.has(p.type) && p.type !== "doc");
+  const g = b.gate, pending = !!(g && !decision("gate:" + g.key));
+  const hasProgress = !!(planPanel || progress || S.events.length);
+  const progressBody = hasProgress ? [planPanel ? sidePlan(planPanel) : null, sideEvents("最近动态")] : null;
+  const asked = asks.flatMap(askItems), left = asked.filter(it => !valueOf(it.key)).length;
+  const meta = [g ? g.label || "把关" : b.stage, t && t.level ? t.level + "档" : null].filter(Boolean).join(" · ");
+  const timelineOn = S.project && t && t.kind === "feature-loop";
+  return h("div", { class: "page" },
+    topbar(),
+    offlineBanner("没连上服务器:操作只留在这个页面里。重启服务器后会自动恢复;也可以点下方「复制结果」贴回聊天。"),
+    h("header", { class: "whead" }, h("h1", null, b.title || "工作台"), meta ? h("div", { class: "wmeta" }, meta) : null,
       b.summary ? h("p", { class: "summary", html: inline(b.summary) }) : null,
-      t ? track(t) : null),
-    b.focus ? h("div", { class: "focus" }, h("span", { class: "k" }, "这一轮要你做的"), h("span", { html: inline(b.focus) })) : null,
-    tabs.length ? h("nav", { class: "tabs" }, h("div", { class: "tablist", role: "tablist" }, tabs.map(x => h("button", { class: "tab", role: "tab", "aria-selected": String(x.id === cur), onclick: () => goTab(x.id) },
-      x.title, x.p ? tabBadge(x.p) : null))),
-      tab && tab.p ? h("button", { class: "link tend", "aria-label": "批注这一页", onclick: () => openEditor("p:" + tab.p.id, { panel: tab.p.id, kind: "panel" }) }, icon("note"), h("span", null, "批注这一页")) : null) : null,
-    h("div", { class: "pane", role: "tabpanel" }, pane),
-    gatebar());
-  const side = h("aside", { class: "side", "aria-label": "计划与动态" }, planPanel ? sidePlan(planPanel) : null, sideEvents(progress ? progress.title : "动态"));
-  const curKey = t ? t.kind + "/" + t.slug : null;
-  return [S.project && S.console ? mbar(b.title || "") : null, S.railOpen ? h("div", { class: "scrim", onclick: () => { S.railOpen = false; render(); } }) : null,
-    h("div", { class: "shell" + (S.project && S.console ? "" : " norail") }, S.project && S.console ? rail(curKey) : null, work, side)];
+      // 有要作答的面板时,「要你定的」这一段就说明了这一轮要做什么
+      b.focus && !asks.length ? h("p", { class: "focus", html: inline(b.focus) }) : null),
+    // 停在把关点时进展让位给要你做的事,折到最后;平时放在最前面
+    hasProgress && !pending ? section("进展", null, progressBody) : null,
+    asks.length ? section("要你定的 · " + asked.length, left ? "还差 " + left + " 项" : "都答了", asks.map(p => h("div", { class: "ask", id: "p-" + p.id },
+      asks.length > 1 ? h("h3", null, p.title || p.id) : null, panelBody(p)))) : null,
+    views.length ? section("帮你判断", null, h("div", null, views.map((p, i) => panelFold(p, i === 0)))) : null,
+    docs.length ? section("原文", null, h("div", null, docs.map(p => panelFold(p, false)))) : null,
+    hasProgress && pending ? section("进展", null, quietFold("prog", "计划与动态", progressBody)) : null,
+    timelineOn && S.open.tl ? section("时间线", "产物写入、把关结论、事后审阅、受阻与偏离", timeline(t)) : null,
+    !panels.length ? h("p", { class: "empty", style: { marginTop: "24px" } }, "这个工作台还没有面板。") : null,
+    gatebar(asks),
+    foot([
+      timelineOn ? h("button", { class: "link", onclick: () => { S.open.tl = !S.open.tl; render(); } }, icon("wait"), S.open.tl ? "收起时间线" : "时间线") : null,
+      h("button", { class: "link", onclick: e => copyDigest(e.currentTarget), title: "把选择和批注整理成文字,方便贴回聊天" }, icon("copy"), h("span", null, "复制结果"))]));
 }
 
-// ---------- 控制台首页 ----------
+// ---------- 控制台首页:只回答「有没有等我的事」 ----------
 function renderHome() {
   const c = S.console, tasks = c.tasks || [];
   setTitle("总览");
   const seen = (decision("seen") || {}).value || "";
   const gates = tasks.filter(pendingGate);
+  // 工作台类任务没有「验收」,把关过一次且没有新的把关点就算告一段落
+  const running = tasks.filter(t => !t.accepted && !pendingGate(t) && !(t.kind === "workbench" && t.board && t.board.history.length));
+  const others = tasks.filter(t => !gates.includes(t) && !running.includes(t));
   const reviewTasks = tasks.map(t => ({ t, arts: t.artifacts.filter(a => a.review === "deferred") })).filter(x => x.arts.length);
   const reviews = reviewTasks.flatMap(x => x.arts);
-  const titleLink = t => t.board ? h("a", { href: taskHref(t) }, t.title || t.slug) : h("span", null, t.title || t.slug);
+  const titleLink = t => t.board ? h("a", { href: taskHref(t) }, t.title || t.slug) : h("b", null, t.title || t.slug);
+  const row = (t, cls, sub, subCls, act) => h("div", { class: "hrow " + cls }, h("div", { class: "grow" }, titleLink(t), sub ? h("div", { class: "m " + (subCls || "") }, sub) : null), act);
 
-  const gateRows = gates.length ? h("div", { class: "rows" }, gates.map(t => h("div", { class: "hrow" }, h("div", { class: "top" },
-      h("span", { class: "grow" }, titleLink(t)),
-      h("span", { class: "tag wait" }, pendingGate(t).label || pendingGate(t).key),
-      t.level ? h("span", { class: "tag" }, t.level + "档") : null,
-      t.board && t.board.lastEvent && t.board.lastEvent.t ? h("span", { class: "tag mono" }, fmtDate(t.board.lastEvent.t)) : null))))
-    : h("p", { class: "empty" }, "没有停在把关点的任务。");
+  const gateRows = gates.map(t => row(t, "wait", [pendingGate(t).label || pendingGate(t).key, t.level ? t.level + "档" : null].filter(Boolean).join(" · "), "",
+    t.board ? h("a", { class: "btn primary sm", href: taskHref(t) }, "去处理") : null));
+  const runRows = running.map(t => { const st = statusOf(t); return row(t, "", [t.level ? t.level + "档" : null, st.text].filter(Boolean).join(" · "), st.cls); });
 
   const reviewRow = ({ t, arts }) => {
     const rid = a => "review:" + a.path;
@@ -1413,97 +1341,67 @@ function renderHome() {
                 oninput: e => (S.drafts[dk] = e.target.value),
                 onchange: e => { delete S.drafts[dk]; set([a], cur.value || "flagged", e.target.value.trim()); } }, S.drafts[dk] ?? cur.note ?? "") : null));
     };
-    return h("div", { class: "hrow" },
+    return h("div", { class: "brow" },
       h("div", { class: "top" },
         h("span", { class: "grow" }, titleLink(t)),
-        t.level ? h("span", { class: "tag" }, t.level + "档") : null,
         h("span", { class: "tag " + (flaggedN ? "bad" : marked.length === arts.length ? "ok" : "") },
-          flaggedN ? flaggedN + " 份有问题,待 AI 处理" : marked.length === arts.length ? "已标记,待 AI 同步" : arts.length + " 份待审:" + arts.map(a => a.name).join("、"))),
+          flaggedN ? flaggedN + " 份有问题,待 AI 处理" : marked.length === arts.length ? "已标记,待 AI 同步" : arts.map(a => a.name).join("、"))),
       h("div", { class: "acts" },
         h("button", { class: "btn sm" + (marked.length === arts.length && !flaggedN ? " on ok" : ""), onclick: () => set(arts.filter(a => live(a).value !== "flagged"), "reviewed") }, icon("check"), "都看过了,没问题")),
       h("details", { class: "fold", open: !!S.open["g:" + t.slug], ontoggle: e => (S.open["g:" + t.slug] = e.currentTarget.open), style: { marginTop: "6px" } },
         h("summary", null, icon("chev"), "逐份展开回看"), arts.map(artRow)));
   };
-  const reviewRows = reviewTasks.length ? h("div", { class: "rows" }, reviewTasks.map(reviewRow)) : h("p", { class: "empty" }, "没有待事后审阅的产物。");
 
   // 系统变化:上次标记"看过"之后验收的任务,以及经你拍板的新模式与单向门
   const changed = tasks.filter(t => t.accepted && (!seen || (t.acceptedAt || t.updatedAt) > seen));
-  const changes = changed.length
-    ? h("div", { class: "rows" }, changed.map(t => h("div", { class: "hrow" },
-        h("div", { class: "top" }, h("span", { class: "grow" }, titleLink(t)),
-          t.level ? h("span", { class: "tag" }, t.level + "档") : null, h("span", { class: "tag mono" }, fmtDate(t.acceptedAt || t.updatedAt))),
-        t.patterns.length ? h("ul", null, t.patterns.map(x => h("li", { html: inline(x) }))) : h("p", { class: "small muted", style: { margin: "4px 0 0" } }, "没有新模式或单向门。"))))
-    : h("p", { class: "empty" }, seen ? "你上次看过之后没有新验收的任务。" : "还没有验收的任务。");
-  const markSeen = changed.length ? h("button", { class: "btn sm", onclick: () => upsert("decisions", { id: "seen", kind: "seen", key: "seen", value: now(), source: "user" }) }, icon("check"), "这些我都看过了") : null;
+  const changes = h("div", { class: "rows" }, changed.map(t => h("div", { class: "brow" },
+    h("div", { class: "top" }, h("span", { class: "grow" }, titleLink(t)), h("span", { class: "tag mono" }, fmtDate(t.acceptedAt || t.updatedAt))),
+    t.patterns.length ? h("ul", null, t.patterns.map(x => h("li", { html: inline(x) }))) : h("p", { class: "small muted", style: { margin: "4px 0 0" } }, "没有新模式或单向门。"))));
+  const markSeen = h("button", { class: "btn sm", style: { marginTop: "10px" }, onclick: () => upsert("decisions", { id: "seen", kind: "seen", key: "seen", value: now(), source: "user" }) }, icon("check"), "这些我都看过了");
 
-  // 档位与记录
-  const loop = tasks.filter(t => t.kind === "feature-loop");
-  const count = (arr, fn) => arr.filter(fn).length;
-  const levels = ["逐段", "里程碑", "交付"].map(l => l + " " + count(loop, t => t.level === l)).join(" · ");
-  const rejects = count(loop, t => t.board && t.board.history.some(g => g.value === "reject"));
-  const flagged = count(loop, t => t.artifacts.some(a => a.review === "flagged"));
-  const reviewOf = t => {
-    const r = t.artifacts.map(a => a.review);
-    const d = r.filter(x => x === "deferred").length, f = r.filter(x => x === "flagged").length;
-    return f ? h("span", { class: "tag bad" }, f + " 份有问题") : d ? h("span", { class: "tag" }, d + " 份待审") : h("span", { class: "tag ok" }, "无待审");
-  };
-  const lastVerdict = t => { const hs = t.board ? t.board.history : []; const g = hs[hs.length - 1]; return g ? VERDICT_LABEL[g.value] || g.value : "—"; };
-  const record = h("table", { class: "rec" }, h("thead", null, h("tr", null, ["任务", "档位", "最近一次把关", "事后审阅", "状态", "更新"].map(x => h("th", null, x)))),
-    h("tbody", null, tasks.map(t => h("tr", null,
-      h("td", { class: "t" }, titleLink(t)),
-      h("td", null, t.level || "—"), h("td", null, lastVerdict(t)), h("td", null, t.kind === "feature-loop" ? reviewOf(t) : "—"),
-      h("td", { class: t.accepted ? "ok" : t.kind === "workbench" ? "" : "run" }, t.accepted ? "已验收" : t.kind === "workbench" ? "工作台" : "进行中"), h("td", { class: "mono" }, fmtDate(t.updatedAt))))));
+  const quiet = [
+    changed.length ? quietFold("q:chg", (seen ? "你上次看过之后,验收了 " : "已验收 ") + changed.length + " 个任务:看看系统变了什么", [changes, markSeen]) : null,
+    reviews.length ? quietFold("q:rv", reviews.length + " 份跳过把关的产物可以回看,不急", h("div", { class: "rows" }, reviewTasks.map(reviewRow))) : null,
+    others.length ? quietFold("q:all", "其他任务 " + others.length + " 个", h("div", { class: "hrows" }, others.map(t => {
+      const st = statusOf(t);
+      return row(t, "", [t.level ? t.level + "档" : null, st.text].filter(Boolean).join(" · "), st.cls === "bad" ? "bad" : "");
+    }))) : null].filter(Boolean);
 
-  const section = (title, aside, body) => h("section", { class: "hsec" }, h("div", { class: "shead" }, h("h2", null, title), aside), body);
-  const work = h("main", { class: "work" },
+  return h("div", { class: "page" },
+    topbar(),
     offlineBanner("没连上服务器:页面上的操作只留在这里。重启服务器后会自动恢复。"),
-    h("header", { class: "whead" }, h("h1", null, c.root || "项目"),
-      h("p", { class: "summary" }, tasks.length
-        ? `${gates.length} 个任务等你把关,${reviews.length} 份产物待事后审阅,${changed.length} 个任务在你上次看过之后验收。`
-        : "还没有任务。AI 开始一个开发循环、或者开一个工作台后,会出现在这里。")),
-    section("等你把关", h("span", { class: "label mono" }, String(gates.length)), gateRows),
-    section("待事后审阅", h("span", { class: "label mono" }, String(reviews.length)), reviewRows),
-    section("系统变化", h("span", { class: "small muted" }, seen ? "自 " + fmtDate(seen) + " 你标记看过之后" : "全部已验收的任务"), [changes, markSeen ? h("div", { style: { marginTop: "10px" } }, markSeen) : null]),
-    section("档位与记录", h("span", { class: "small muted" }, levels + " · 退回过 " + rejects + " · 审阅有问题 " + flagged), record),
-    h("div", { style: { height: "40px" } }));
-
-  // 右栏:各任务最近一条动态
-  const latest = tasks.filter(t => t.board && t.board.lastEvent).map(t => ({ t, e: t.board.lastEvent }))
-    .sort((a, b) => (Date.parse(b.e.t) || 0) - (Date.parse(a.e.t) || 0));
-  const side = h("aside", { class: "side", "aria-label": "最近动态" }, h("section", { class: "sblock" },
-    h("div", { class: "shead" }, h("span", { class: "label" }, "最近动态"), h("span", { class: "label" }, "每个任务一条")),
-    latest.length ? h("ol", { class: "evs" }, latest.map(({ t, e }) => evItem(e, t))) : h("p", { class: "empty" }, "还没有动态。")));
-  return [mbar(c.root || "xiaobai"), S.railOpen ? h("div", { class: "scrim", onclick: () => { S.railOpen = false; render(); } }) : null, h("div", { class: "shell" }, rail(null), work, side)];
+    h("header", { class: "whead" },
+      h("h1", null, gates.length ? gates.length + " 件事等你" : "没有等你的事"),
+      h("div", { class: "wmeta" }, !tasks.length ? "还没有任务。AI 开始一个开发循环或开一个工作台后,会出现在这里。"
+        : running.length ? running.length + " 个任务在做" : "没有正在做的任务")),
+    gates.length ? section("等你", null, h("div", { class: "hrows" }, gateRows)) : null,
+    running.length ? section("正在做", null, h("div", { class: "hrows" }, runRows)) : null,
+    quiet.length ? h("section", { class: "sec" }, quiet) : null,
+    foot());
 }
 
 // ---------- 整页渲染 ----------
 function render() {
   const app = $("#app");
-  // 重绘前记下焦点、光标和各栏滚动位置,重绘后还原,轮询刷新不打断输入。
+  // 重绘前记下焦点和光标,重绘后还原,轮询刷新不打断输入。
   const act = document.activeElement, dk = act && act.dataset ? act.dataset.draft : null;
   const sel = dk ? [act.selectionStart, act.selectionEnd] : null;
-  const scrolls = [".rail", ".side"].map(s => { const el = $(s); return el ? el.scrollTop : 0; });
   let out;
   if (S.mode === "home" && S.console) out = renderHome();
   else if (S.board) out = renderBoard();
   else out = [h("div", { class: "blank" }, h("h2", null, "没连上控制台服务器"),
     h("p", null, "在项目根目录运行 ", h("code", null, "node <skill>/references/workbench/serve.mjs --project"), ",再打开它打印的地址。"))];
   app.replaceChildren(...[out].flat(Infinity).filter(x => x != null));
-  [".rail", ".side"].forEach((s, i) => { const el = $(s); if (el) el.scrollTop = scrolls[i]; });
-  const rl = $(".rail"); if (rl) rl.inert = narrow.matches && !S.railOpen; // 收起的抽屉不能被 Tab 到
   if (dk) {
     const t = $(`[data-draft="${CSS.escape(dk)}"]`);
     if (t) { t.focus(); if (sel) try { t.setSelectionRange(sel[0], sel[1]); } catch {} }
   }
 }
 
-const narrow = window.matchMedia("(max-width: 899px)");
-narrow.addEventListener?.("change", () => { S.railOpen = false; render(); });
 refresh().then(() => { if (!S.board && !S.console) render(); });
 setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 window.matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => { applyTheme(); render(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && S.railOpen) { S.railOpen = false; render(); } });
 </script>
 </body>
 </html>
