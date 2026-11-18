@@ -641,7 +641,7 @@ function editor(key, anchor, placeholder) {
   const cancel = () => { delete S.drafts[dk]; delete S.editors[key]; delete S.regions[key]; render(); };
   return h("div", { class: "editor" },
     h("textarea", { "data-draft": dk, placeholder: placeholder || "写下你的意见", oninput: e => (S.drafts[dk] = e.target.value),
-      onkeydown: e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } if (e.key === "Escape") cancel(); } }, S.drafts[dk] || ""),
+      onkeydown: e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } if (e.key === "Escape") cancel(); } }, S.drafts[dk] || ""),
     h("div", { class: "row" }, h("span", { class: "hint" }, "⌘/Ctrl + 回车保存,Esc 取消"),
       h("button", { class: "btn sm", onclick: cancel }, "取消"), h("button", { class: "btn sm primary", onclick: save }, "保存")));
 }
@@ -762,28 +762,40 @@ function panelDoc(p) {
     h("summary", null, icon("chev"), "展开全文 · " + p.path), body);
 }
 
+// 每道选择题末尾自带的「都不选,按我写的」;选它就展开补充框,AI 以 note 为准
+const OWN = "按我的意见";
 function panelDecisions(p) {
   return (Array.isArray(p.items) ? p.items : []).filter(isObj).map((it, idx) => {
     const id = "choice:" + it.key, cur = decision(id) || {};
     const waiting = (it.depends_on || []).filter(k => !valueOf(k));
     const locked = waiting.length > 0;
     const dk = "dn:" + id;
+    const own = cur.value === OWN;
+    const opts = (Array.isArray(it.options) ? it.options : []).filter(isObj).filter(o => o.value !== OWN);
+    const pick = value => upsert("decisions", { id, kind: "choice", key: it.key, value, source: "user" });
+    const pickOwn = () => {
+      if (S.drafts[dk] == null) S.drafts[dk] = cur.note || "";
+      pick(OWN);
+      const t = $(`[data-draft="${CSS.escape(dk)}"]`); if (t) t.focus();
+    };
+    const opt = (value, desc, recommend, onclick) => h("button", {
+      class: "opt" + (cur.value === value ? " sel" : ""), disabled: locked, role: "radio", "aria-checked": String(cur.value === value), onclick,
+    }, h("span", { class: "rd" }), h("span", null, h("b", null, value), desc ? h("span", { class: "d" }, desc) : null),
+      recommend ? h("span", { class: "recm" }, "推荐") : h("span"));
     return h("div", { class: "dec" + (locked ? " locked" : "") },
       h("div", { class: "q" }, h("h3", null, (idx + 1) + ". " + it.question),
         h("span", { class: "state" + (cur.value ? " ok" : "") }, locked ? "先回答 " + waiting.map(labelOf).join("、") : cur.value ? "已选:" + (cur.value.length > 14 ? cur.value.slice(0, 14) + "…" : cur.value) : "待你选")),
       it.detail ? h("p", { class: "detail", html: inline(it.detail) }) : null,
-      h("div", { class: "opts", role: "radiogroup" }, (Array.isArray(it.options) ? it.options : []).filter(isObj).map(o => h("button", {
-        class: "opt" + (cur.value === o.value ? " sel" : ""), disabled: locked, role: "radio", "aria-checked": String(cur.value === o.value),
-        onclick: () => upsert("decisions", { id, kind: "choice", key: it.key, value: o.value, source: "user" }),
-      }, h("span", { class: "rd" }), h("span", null, h("b", null, o.value), o.desc ? h("span", { class: "d" }, o.desc) : null),
-        o.recommend ? h("span", { class: "recm" }, "推荐") : h("span")))),
-      // 补充框默认收起,有内容或点开时才出现
-      cur.note || S.drafts[dk] != null
-        ? h("textarea", { "data-draft": dk, placeholder: "补充说明,或给一个不在选项里的答案", disabled: locked,
+      h("div", { class: "opts", role: "radiogroup" },
+        opts.map(o => opt(o.value, o.desc, o.recommend, () => pick(o.value))),
+        opt(OWN, "上面都不选,在下面写你要的做法", false, pickOwn)),
+      // 补充框默认收起;有内容、点开、或选了「按我的意见」时出现
+      own || cur.note || S.drafts[dk] != null
+        ? h("textarea", { "data-draft": dk, placeholder: own ? "写下你要的做法,AI 按这个来" : "补充说明(可选)", disabled: locked,
             oninput: e => (S.drafts[dk] = e.target.value),
             onchange: e => { delete S.drafts[dk]; upsert("decisions", { id, kind: "choice", key: it.key, value: cur.value || "", note: e.target.value.trim(), source: "user" }); },
           }, S.drafts[dk] ?? cur.note ?? "")
-        : locked ? null : h("button", { class: "link", onclick: () => { S.drafts[dk] = ""; render(); const t = $(`[data-draft="${CSS.escape(dk)}"]`); if (t) t.focus(); } }, icon("plus"), "补充,或给选项外的答案"));
+        : locked ? null : h("button", { class: "link", onclick: () => { S.drafts[dk] = ""; render(); const t = $(`[data-draft="${CSS.escape(dk)}"]`); if (t) t.focus(); } }, icon("plus"), "补充说明"));
   });
 }
 function labelOf(key) {
@@ -1381,7 +1393,19 @@ function renderHome() {
 }
 
 // ---------- 整页渲染 ----------
+// 输入法拼字时整页重绘会换掉输入框,拼音的第一个字母会被当成英文直接上屏。
+// 拼字期间的重绘(打字触发的、轮询触发的)都先攒着,拼完再画。
+document.addEventListener("compositionstart", () => { S.composing = true; });
+document.addEventListener("compositionend", e => {
+  S.composing = false;
+  // compositionend 之后浏览器才补最后一个 input 事件,先把上屏的字记进草稿,再在下一拍重绘
+  const dk = e.target && e.target.dataset ? e.target.dataset.draft : null;
+  if (dk) S.drafts[dk] = e.target.value;
+  if (S.renderPending) setTimeout(() => { if (!S.composing && S.renderPending) render(); });
+});
 function render() {
+  if (S.composing) { S.renderPending = true; return; }
+  S.renderPending = false;
   const app = $("#app");
   // 重绘前记下焦点和光标,重绘后还原,轮询刷新不打断输入。
   const act = document.activeElement, dk = act && act.dataset ? act.dataset.draft : null;
