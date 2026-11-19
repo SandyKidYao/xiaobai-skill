@@ -410,8 +410,10 @@ async function scanProject(P) {
     }
     t.board = await gateState(join(dir, "board"));
     if (t.board) {
-      // 进展的时间也算:实现时产物不动,events.jsonl 在动
-      try { t.updatedAt = Math.max(t.updatedAt, (await stat(join(dir, "board", "events.jsonl"))).mtimeMs); } catch {}
+      // 进展和工作台的时间也算:实现时产物不动,events.jsonl 和 board.json 在动
+      for (const f of ["events.jsonl", "board.json"]) {
+        try { t.updatedAt = Math.max(t.updatedAt, (await stat(join(dir, "board", f))).mtimeMs); } catch {}
+      }
     }
     if (!t.title && t.board) t.title = t.board.title;
     t.accepted = t.artifacts.length > 0 && t.artifacts.every((a) => a.status === "accepted");

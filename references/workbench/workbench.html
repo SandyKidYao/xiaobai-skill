@@ -369,7 +369,7 @@ details.dfile:not([open]) .dhead{border-bottom:0}
 .chips button{height:26px;padding:0 11px;border:1px solid var(--seam-2);border-radius:13px;font-size:12px;color:var(--text-2)}
 .chips button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-bg);color:var(--text)}
 .stbl{margin-top:12px;border:1px solid var(--seam);border-radius:8px;overflow:hidden;background:var(--panel)}
-.str{display:grid;grid-template-columns:10px minmax(0,140px) minmax(0,1fr) 150px 72px;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid var(--seam);font-size:13px}
+.str{display:grid;grid-template-columns:10px minmax(0,140px) minmax(0,1fr) 150px 96px;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid var(--seam);font-size:13px}
 .str:first-child{border-top:0}
 .str.th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;background:var(--raised);padding-top:7px;padding-bottom:7px}
 .str .dot{width:8px;height:8px;border-radius:50%;background:var(--seam-2)}
@@ -380,6 +380,9 @@ details.dfile:not([open]) .dhead{border-bottom:0}
 .str .tk .m.wait{color:var(--amber)} .str .tk .m.bad{color:var(--red)} .str .tk .m.run{color:var(--blue)}
 .str .tm{font:12px var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
 .str.none{display:block;color:var(--muted);font-size:13px}
+.str.stale .tk a,.hrow.stale .grow>a{color:var(--muted)} .str.stale .dot{opacity:.45}
+.str.stale .tk .m,.hrow.stale .m{color:var(--muted)}
+.hrow.stale.wait{border-left-color:var(--seam-2)}
 .str .pjm{display:none;font:11.5px var(--mono);color:var(--muted)}
 @media (max-width:699px){
   .str{grid-template-columns:10px minmax(0,1fr) 60px} .str .pj,.str>.ag{display:none} .str .pjm{display:inline}
@@ -569,7 +572,17 @@ async function upsert(store_, item) {
 const tasksOf = () => (S.console && S.console.tasks) || [];
 const allTasks = () => S.projects ? (S.projects.projects || []).flatMap(p => (p.tasks || []).map(t => ({ ...t, _p: { id: p.id, name: p.name } }))) : tasksOf();
 const projectsOf = () => (S.projects && S.projects.projects) || [];
-const pendingGate = t => (t.board && t.board.gate && !t.board.gate.verdict ? t.board.gate : null);
+// 产物都验收了的任务不算等你:开发者可能在聊天里验收,工作台上的把关点没提交
+const pendingGate = t => (!t.accepted && t.board && t.board.gate && !t.board.gate.verdict ? t.board.gate : null);
+// 3 天没有新动静(产物、工作台、事件)的进行中任务:Agent 多半已经走了。变灰,不计入等你的数量
+const STALE_DAYS = 3;
+const staleDays = t => {
+  if (t.accepted || !(pendingGate(t) || isRunning(t))) return 0;
+  const last = Math.max(Date.parse(t.updatedAt) || 0, Date.parse(t.board && t.board.lastEvent && t.board.lastEvent.t) || 0);
+  const d = last ? Math.floor((Date.now() - last) / 86400000) : 0;
+  return d >= STALE_DAYS ? d : 0;
+};
+const waitingNow = t => !!pendingGate(t) && !staleDays(t);
 const taskHref = t => (t._p ? "/p/" + encodeURIComponent(t._p.id) + "/" : BASE) + `t/${t.kind}/${encodeURIComponent(t.slug)}/`;
 // 有 Agent 在等这个任务当前的把关点(waiter.json 是 waiting 且进程活着)
 const agentWaiting = t => { const g = pendingGate(t), w = t.board && t.board.waiter; return !!(g && w && w.status === "waiting" && w.gate === g.key); };
@@ -604,7 +617,7 @@ const fmtDate = t => {
 };
 
 // ---------- 提醒:标签页标题计数 + 可选桌面通知 ----------
-function gateIds() { return allTasks().filter(pendingGate).map(t => ({ id: `${t._p ? t._p.id + "/" : ""}${t.kind}/${t.slug}/${pendingGate(t).key}`, t })); }
+function gateIds() { return allTasks().filter(waitingNow).map(t => ({ id: `${t._p ? t._p.id + "/" : ""}${t.kind}/${t.slug}/${pendingGate(t).key}`, t })); }
 function notifyGates() {
   if (!S.console && !S.projects) return;
   const list = gateIds();
@@ -623,7 +636,7 @@ function notifyGates() {
   store.set("xb.notified", JSON.stringify(sent.slice(-200)));
 }
 function setTitle(name) {
-  const n = S.console || S.projects ? allTasks().filter(pendingGate).length : 0;
+  const n = S.console || S.projects ? allTasks().filter(waitingNow).length : 0;
   const root = S.mode === "global" ? "" : S.console ? S.console.root : "";
   document.title = (n ? `(${n}) ` : "") + [name, "xiaobai" + (root ? " · " + root : "")].filter(Boolean).join(" · ");
 }
@@ -658,11 +671,11 @@ function notifyToggle() {
 // ---------- 页面顶栏与页脚 ----------
 function topbar() {
   const cur = S.mode === "board" ? currentTask() : null;
-  const others = S.console ? tasksOf().filter(t => pendingGate(t) && t !== cur).length : 0;
+  const others = S.console ? tasksOf().filter(t => waitingNow(t) && t !== cur).length : 0;
   const count = n => n ? h("span", { class: "count" }, n + " 个等你") : null;
   // 全局控制台里多一个「所有项目」,带别的项目里等你的数量
   const here = S.console ? S.console.id : null;
-  const elsewhere = S.projects ? allTasks().filter(t => pendingGate(t) && t._p.id !== here).length : 0;
+  const elsewhere = S.projects ? allTasks().filter(t => waitingNow(t) && t._p.id !== here).length : 0;
   const allLink = S.global && S.mode !== "global" ? h("a", { class: "back", href: "/" }, S.mode === "home" ? "← 所有项目" : "所有项目", count(elsewhere)) : null;
   const left = S.mode === "global" ? h("span", { class: "brand" }, "xiaobai · " + projectsOf().length + " 个项目")
     : S.mode === "home" ? [allLink, h("span", { class: "brand" }, S.console ? S.console.root : "xiaobai")]
@@ -1388,11 +1401,14 @@ function renderHome() {
   const reviewTasks = tasks.map(t => ({ t, arts: t.artifacts.filter(a => a.review === "deferred") })).filter(x => x.arts.length);
   const reviews = reviewTasks.flatMap(x => x.arts);
   const titleLink = t => t.board ? h("a", { href: taskHref(t) }, t.title || t.slug) : h("b", null, t.title || t.slug);
-  const row = (t, cls, sub, subCls, act) => h("div", { class: "hrow " + cls }, h("div", { class: "grow" }, titleLink(t), sub ? h("div", { class: "m " + (subCls || "") }, sub) : null), act);
+  const row = (t, cls, sub, subCls, act) => h("div", { class: "hrow " + cls + (staleDays(t) ? " stale" : "") }, h("div", { class: "grow" }, titleLink(t), sub ? h("div", { class: "m " + (subCls || "") }, sub) : null), act);
 
-  const gateRows = gates.map(t => row(t, "wait", [pendingGate(t).label || pendingGate(t).key, t.level ? t.level + "档" : null].filter(Boolean).join(" · "), "",
+  const quietN = t => staleDays(t) ? staleDays(t) + " 天没动静" : null;
+  const byFresh = (a, b) => (staleDays(a) ? 1 : 0) - (staleDays(b) ? 1 : 0);
+  gates.sort(byFresh); running.sort(byFresh);
+  const gateRows = gates.map(t => row(t, "wait", [pendingGate(t).label || pendingGate(t).key, t.level ? t.level + "档" : null, quietN(t)].filter(Boolean).join(" · "), "",
     [agentTag(t), t.board ? h("a", { class: "btn primary sm", href: taskHref(t) }, "去处理") : null]));
-  const runRows = running.map(t => { const st = statusOf(t); return row(t, "", [t.level ? t.level + "档" : null, st.text].filter(Boolean).join(" · "), st.cls); });
+  const runRows = running.map(t => { const st = statusOf(t); return row(t, "", [t.level ? t.level + "档" : null, st.text, quietN(t)].filter(Boolean).join(" · "), staleDays(t) ? "" : st.cls); });
 
   const reviewRow = ({ t, arts }) => {
     const rid = a => "review:" + a.path;
@@ -1453,9 +1469,10 @@ function renderHome() {
     topbar(),
     offlineBanner("没连上服务器:页面上的操作只留在这里。重启服务器后会自动恢复。"),
     h("header", { class: "whead" },
-      h("h1", null, gates.length ? gates.length + " 件事等你" : "没有等你的事"),
+      h("h1", null, gates.filter(waitingNow).length ? gates.filter(waitingNow).length + " 件事等你" : "没有等你的事"),
       h("div", { class: "wmeta" }, !tasks.length ? "还没有任务。AI 开始一个开发循环或开一个工作台后,会出现在这里。"
-        : running.length ? running.length + " 个任务在做" : "没有正在做的任务")),
+        : [running.length ? running.length + " 个任务在做" : "没有正在做的任务",
+           tasks.filter(staleDays).length ? tasks.filter(staleDays).length + " 个 " + STALE_DAYS + " 天以上没动静(灰色)" : null].filter(Boolean).join(" · "))),
     gates.length ? section("等你", null, h("div", { class: "hrows" }, gateRows)) : null,
     running.length ? section("正在做", null, h("div", { class: "hrows" }, runRows)) : null,
     quiet.length ? h("section", { class: "sec" }, quiet) : null,
@@ -1473,16 +1490,16 @@ function renderGlobal() {
   const kind = t => pendingGate(t) ? "wait" : isRunning(t) ? (t.board && t.board.lastEvent && t.board.lastEvent.kind === "blocked" ? "bad" : "run") : "done";
   const order = { wait: 0, bad: 1, run: 2, done: 3 };
   const at = t => (t.board && t.board.lastEvent && t.board.lastEvent.t) || t.updatedAt;
-  const rows = all.map(t => ({ t, k: kind(t) })).sort((a, b) => order[a.k] - order[b.k] || String(at(b.t)).localeCompare(String(at(a.t))));
+  const rows = all.map(t => ({ t, k: kind(t), q: staleDays(t) })).sort((a, b) => order[a.k] - order[b.k] || (a.q ? 1 : 0) - (b.q ? 1 : 0) || String(at(b.t)).localeCompare(String(at(a.t))));
   const n = k => rows.filter(r => r.k === k).length;
   const filters = [["all", "全部", rows.length], ["live", "进行中", rows.length - n("done")], ["wait", "等你", n("wait")], ["bad", "受阻", n("bad")]];
   const pass = { all: () => true, live: k => k !== "done", wait: k => k === "wait", bad: k => k === "bad" }[S.filter] || (() => true);
   const shown = rows.filter(r => pass(r.k));
-  const line = ({ t, k }) => {
+  const line = ({ t, k, q }) => {
     const st = statusOf(t);
-    const sub = [t.level ? t.level + "档" : null, st.text].filter(Boolean).join(" · ");
+    const sub = [t.level ? t.level + "档" : null, st.text, q ? q + " 天没动静" : null].filter(Boolean).join(" · ");
     const ag = k === "wait" ? agentTag(t) : h("span", { class: "agent" }, k === "done" ? "—" : "在做");
-    return h("div", { class: "str" },
+    return h("div", { class: "str" + (q ? " stale" : ""), title: q ? q + " 天没有新动静,Agent 可能已经走了" : null },
       h("span", { class: "dot " + k }),
       h("span", { class: "pj", title: t._p.name }, t._p.name),
       h("div", { class: "tk" }, h("a", { href: taskHref(t) }, t.title || t.slug),
@@ -1490,7 +1507,7 @@ function renderGlobal() {
       h("div", { class: "ag" }, ag),
       h("span", { class: "tm" }, fmtDate(at(t))));
   };
-  const waitN = n("wait"), live = rows.length - n("done");
+  const waitN = rows.filter(r => r.k === "wait" && !r.q).length, live = rows.length - n("done"), quiet = rows.filter(r => r.q).length;
   const projectRows = ps.map(p => {
     const ts = all.filter(t => t._p.id === p.id), w = ts.filter(pendingGate).length, r = ts.filter(isRunning).length;
     const deferred = ts.reduce((c, t) => c + t.artifacts.filter(a => a.review === "deferred").length, 0);
@@ -1503,7 +1520,8 @@ function renderGlobal() {
     h("header", { class: "whead" },
       h("h1", null, waitN ? waitN + " 件事等你" : "没有等你的事"),
       h("div", { class: "wmeta" }, !ps.length ? "还没有登记的项目。Agent 在项目根目录运行 serve.mjs open 后,项目会出现在这里。"
-        : [ps.length + " 个项目", live ? live + " 个任务进行中" : "没有进行中的任务", n("bad") ? n("bad") + " 个受阻" : null].filter(Boolean).join(" · "))),
+        : [ps.length + " 个项目", live ? live + " 个任务进行中" : "没有进行中的任务", n("bad") ? n("bad") + " 个受阻" : null,
+           quiet ? quiet + " 个 " + STALE_DAYS + " 天以上没动静(灰色)" : null].filter(Boolean).join(" · "))),
     rows.length ? h("div", { class: "chips", role: "group", "aria-label": "筛选" }, filters.map(([v, label, c]) =>
       h("button", { "aria-pressed": String(S.filter === v), onclick: () => { S.filter = v; store.set("xb.filter", v); render(); } }, label + " " + c))) : null,
     rows.length ? h("div", { class: "stbl" },
