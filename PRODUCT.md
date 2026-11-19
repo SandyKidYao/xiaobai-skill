@@ -27,18 +27,19 @@ Not a chat UI, not a CI dashboard, not a hosted code-review service. The agent w
 
 ## Operating Context
 
-- A zero-dependency Node 18 server, `serve.mjs --project`, run once per project and left running. Home at `/`, task pages at `/t/<kind>/<slug>/`. Bound to 127.0.0.1.
+- A zero-dependency Node 18 server, one per machine (revised 2026-11-19: the developer runs several agents across projects and worktrees in parallel). Agents run `serve.mjs open` to register their project and make sure the server is up; the registry lives in `~/.xiaobai/`. Global home at `/` (every project's tasks, one row each), project home at `/p/<id>/`, task pages at `/p/<id>/t/<kind>/<slug>/`. Bound to 127.0.0.1.
 - Data the agent writes: `board.json` (panels and the current gate), `events.jsonl` (progress, with optional `step`), process artifacts `intent.md` / `spec.md` / `plan.md` / `verify.md` whose frontmatter carries `status`, `review`, `level`, and unified diff files.
 - Data the page writes: `decisions.json` (choices, confirmations, gate verdicts, home-page review marks) and `notes.json` (annotations anchored to doc blocks, image regions, diff lines, panels).
-- After acting on the page, the developer says "好了" in chat. The page cannot wake the agent; that is deliberately deferred.
+- After the developer submits a gate, a waiting agent resumes on its own (revised 2026-11-19): Claude Code runs `serve.mjs wait` as a background task that wakes it on exit; Codex uses a Stop hook triggered by an `xiaobai:wait <dir>` marker. Otherwise the developer says "好了" in chat. The page shows which case applies, from `waiter.json`.
 - UI copy is Chinese (the developer's language). Content mixes Chinese prose with code, file paths, and English identifiers.
 
 ## Capabilities and Constraints
 
 - Task-page panels: decisions, confirm, doc, images, plan, diff (must/skim triage, line and file annotations), progress, sandboxed html, text, and the understanding views (map, compare, flow, scenarios). The gate has one submit button; when the developer left feedback it adds one question, 改完先给我看 (stored as approve / approve-with-notes / reject).
-- Home: gates waiting on the developer, running tasks, then folded rows for system changes since the last visit, deferred reviews grouped by task, and other tasks.
+- Global home: a session table like `tmux ls` (picked from three options on 2026-11-19): one row per task across all projects, waiting first, then blocked, then running; filter chips; whether an agent is waiting. Project list folded below.
+- Project home: gates waiting on the developer, running tasks, then folded rows for system changes since the last visit, deferred reviews grouped by task, and other tasks.
 - Layout (revised 2026-11-16 after two days of trial use): one column per page, a gate page does one thing. No task sidebar, side column, tabs, or pipeline track; home answers only "is anything waiting on me". Kept: new-gate reminders (pending count in the tab title, optional desktop notification) and a per-task timeline in the footer.
-- Not in scope: keyboard command layer, page actions that wake the agent.
+- Not in scope: keyboard command layer; the page itself waking an agent (only an agent's own waiter can), registering projects from the page.
 - One self-contained HTML file with inline CSS and JS. No external fonts, CDN, images, or network requests; system font stacks only. The same template serves home and task pages, and the legacy single-board mode `serve.mjs <dir>` keeps working.
 - Content (diffs, markdown, agent output) renders as passive text; nothing in it executes.
 - The page polls every few seconds and must show a clear state when the server is gone.

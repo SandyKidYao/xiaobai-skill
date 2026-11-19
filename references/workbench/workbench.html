@@ -127,6 +127,12 @@ details.pf.quiet>summary{color:var(--muted);font-size:13.5px}
 .chk input{accent-color:var(--primary);width:14px;height:14px;margin:0;cursor:pointer}
 .gatebar .gnote{width:100%}
 .gatebar .done{width:100%;font-size:12.5px;color:var(--green)} .gatebar .done.stale{color:var(--amber)}
+.gatebar .who{width:100%;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.gatebar .who.on{color:var(--green)}
+.agent{font-size:12px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.agent i,.gatebar .who i{width:7px;height:7px;border-radius:50%;flex:none;border:1.5px solid currentColor}
+.agent.on,.gatebar .who.on{color:var(--green)}
+.agent.on i,.gatebar .who.on i{background:currentColor;box-shadow:0 0 0 3px var(--green-bg)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:20px 0 40px;font-size:12.5px;color:var(--muted)}
 .foot .link{padding:2px 0}
 
@@ -358,6 +364,26 @@ details.dfile:not([open]) .dhead{border-bottom:0}
 .brow ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--text-2)}
 .brow .docbox{margin-top:8px}
 
+/* 全局首页:一个任务一行的会话表 */
+.chips{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.chips button{height:26px;padding:0 11px;border:1px solid var(--seam-2);border-radius:13px;font-size:12px;color:var(--text-2)}
+.chips button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-bg);color:var(--text)}
+.stbl{margin-top:12px;border:1px solid var(--seam);border-radius:8px;overflow:hidden;background:var(--panel)}
+.str{display:grid;grid-template-columns:10px minmax(0,140px) minmax(0,1fr) 150px 72px;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid var(--seam);font-size:13px}
+.str:first-child{border-top:0}
+.str.th{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;background:var(--raised);padding-top:7px;padding-bottom:7px}
+.str .dot{width:8px;height:8px;border-radius:50%;background:var(--seam-2)}
+.str .dot.wait{background:var(--amber)} .str .dot.run{background:var(--blue)} .str .dot.bad{background:var(--red)}
+.str .pj{font:12px var(--mono);color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.str .tk{min-width:0} .str .tk a{color:var(--text);font-weight:500} .str .tk a:hover{color:var(--blue)}
+.str .tk .m{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.str .tk .m.wait{color:var(--amber)} .str .tk .m.bad{color:var(--red)} .str .tk .m.run{color:var(--blue)}
+.str .tm{font:12px var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+.str.none{display:block;color:var(--muted);font-size:13px}
+.str .pjm{display:none;font:11.5px var(--mono);color:var(--muted)}
+@media (max-width:699px){
+  .str{grid-template-columns:10px minmax(0,1fr) 60px} .str .pj,.str>.ag{display:none} .str .pjm{display:inline}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:699px){
   .page{padding:0 16px}
@@ -382,9 +408,13 @@ details.dfile:not([open]) .dhead{border-bottom:0}
 "use strict";
 // ---------- 状态 ----------
 const S = {
-  mode: null,      // "board" 任务页或单个工作台;"home" 项目控制台首页
-  project: false,  // 是否运行在项目控制台里(决定有没有「← 全部任务」和时间线)
+  mode: null,      // "board" 任务页或单个工作台;"home" 项目首页;"global" 全局首页(所有项目)
+  project: false,  // 是否运行在控制台里(决定有没有「← 全部任务」和时间线);单工作台模式为 false
+  global: false,   // 是否运行在全局控制台里(地址带 /p/<项目 id>/,顶栏多一个「所有项目」)
   board: null, console: null, notes: [], decisions: [], events: [], docs: {}, consoleDecisions: [],
+  projects: null,  // 全局控制台的 /api/projects:所有登记项目的任务
+  waiter: null,    // 任务页的 api/waiter:有没有 Agent 在等这一轮的结论
+  filter: "live",  // 全局首页的筛选
   online: false, sig: "", dragging: false,
   open: {},        // 折叠块的展开状态:key -> true/false,重绘后保持
   editors: {},     // 打开的批注编辑器:key -> anchor
@@ -393,7 +423,10 @@ const S = {
   gateShow: {},    // 「改完先给我看」:gate key -> true/false;没动过时按有没有「不对」给默认值
   known: null,     // 已知的待把关 id,用来判断"新出现"
 };
+try { const f = localStorage.getItem("xb.filter"); if (f) S.filter = f; } catch {}
 const POLL_MS = 3000;
+// 全局控制台里项目页和任务页的地址前缀是 /p/<项目 id>/;单工作台和旧的单项目控制台是 /
+const BASE = (location.pathname.match(/^\/p\/[^/]+\//) || ["/"])[0];
 const $ = (s, el = document) => el.querySelector(s);
 const now = () => new Date().toISOString();
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -455,35 +488,51 @@ async function fetchText(path) {
     return r.ok ? await r.text() : null;
   } catch { return null; }
 }
+// 全局控制台里,项目页和任务页也取一份所有项目的数据,给顶栏计数和标签页标题用;最多 10 秒取一次,取不到不影响本页
+async function withProjects(out) {
+  if (!S.global) return out;
+  if (!S.projects || Date.now() - (S.projectsAt || 0) > 10000) {
+    try { out.projects = await api("/api/projects"); S.projectsAt = Date.now(); } catch {}
+  } else out.projects = S.projects;
+  return out;
+}
 async function pull() {
+  if (S.mode === "global") return { projects: await api("api/projects") };
   if (S.mode === "home") {
     const [console_, notes, decisions] = await Promise.all(["api/console", "api/notes", "api/decisions"].map(p => api(p)));
     const docs = {};
     for (const path of Object.keys(S.docs)) docs[path] = await fetchText(path); // 首页只取展开过的产物
-    return { console: console_, notes, decisions, docs };
+    return withProjects({ console: console_, notes, decisions, docs });
   }
   const [board, notes, decisions, events] = await Promise.all(["api/board", "api/notes", "api/decisions", "api/events"].map(p => api(p)));
+  let waiter; // undefined = 不知道(旧服务器没有这个接口),页面就不说有没有 Agent 在等
+  try { waiter = await api("api/waiter"); } catch {}
   const docs = {};
   for (const p of board.panels || []) {
     if (!p || typeof p !== "object") continue;
     if ((p.type !== "doc" && p.type !== "diff") || !p.path) continue;
     docs[p.path] = await fetchText(p.path);
   }
-  const out = { board, notes, decisions, events, docs };
+  const out = { board, notes, decisions, events, docs, waiter };
   if (S.project) {
     // 顶栏的等你计数与时间线要整个项目的数据;服务器每次都要扫一遍产物,任务页上最多 10 秒取一次。取不到不影响任务页本身
     if (!S.console || Date.now() - (S.consoleAt || 0) > 10000) {
-      try { out.console = await api("/api/console"); out.consoleDecisions = await api("/api/decisions"); S.consoleAt = Date.now(); } catch {}
+      try { out.console = await api(BASE + "api/console"); out.consoleDecisions = await api(BASE + "api/decisions"); S.consoleAt = Date.now(); } catch {}
     } else { out.console = S.console; out.consoleDecisions = S.consoleDecisions; }
   }
-  return out;
+  return withProjects(out);
 }
 async function detectMode() {
   try {
+    if (location.pathname === "/") {
+      const g = await fetch("api/projects", { cache: "no-store" });
+      if (g.ok) { S.mode = "global"; S.global = true; return; }
+    }
+    S.global = BASE !== "/";
     const r = await fetch("api/console", { cache: "no-store" });
     if (r.ok) { S.mode = "home"; S.project = true; return; }
     S.mode = "board";
-    const p = await fetch("/api/console", { cache: "no-store" });
+    const p = await fetch(BASE + "api/console", { cache: "no-store" });
     S.project = p.ok;
   } catch { S.mode = null; }
 }
@@ -516,11 +565,18 @@ async function upsert(store_, item) {
 }
 
 // ---------- 项目数据的推导 ----------
+// 本项目的任务;全局控制台里另有 allTasks():所有项目的任务,每个带 _p(所属项目)
 const tasksOf = () => (S.console && S.console.tasks) || [];
+const allTasks = () => S.projects ? (S.projects.projects || []).flatMap(p => (p.tasks || []).map(t => ({ ...t, _p: { id: p.id, name: p.name } }))) : tasksOf();
+const projectsOf = () => (S.projects && S.projects.projects) || [];
 const pendingGate = t => (t.board && t.board.gate && !t.board.gate.verdict ? t.board.gate : null);
-const taskHref = t => `/t/${t.kind}/${encodeURIComponent(t.slug)}/`;
+const taskHref = t => (t._p ? "/p/" + encodeURIComponent(t._p.id) + "/" : BASE) + `t/${t.kind}/${encodeURIComponent(t.slug)}/`;
+// 有 Agent 在等这个任务当前的把关点(waiter.json 是 waiting 且进程活着)
+const agentWaiting = t => { const g = pendingGate(t), w = t.board && t.board.waiter; return !!(g && w && w.status === "waiting" && w.gate === g.key); };
+// 工作台类任务没有「验收」,把关过一次且没有新的把关点就算告一段落
+const isRunning = t => !t.accepted && !pendingGate(t) && !(t.kind === "workbench" && t.board && t.board.history.length);
 function currentTask() {
-  const m = location.pathname.match(/^\/t\/([\w-]+)\/([^/]+)\/?/);
+  const m = location.pathname.slice(BASE.length - 1).match(/^\/t\/([\w-]+)\/([^/]+)\/?/);
   if (!m) return null;
   const slug = decodeURIComponent(m[2]);
   return tasksOf().find(t => t.kind === m[1] && t.slug === slug) || null;
@@ -548,9 +604,9 @@ const fmtDate = t => {
 };
 
 // ---------- 提醒:标签页标题计数 + 可选桌面通知 ----------
-function gateIds() { return tasksOf().filter(pendingGate).map(t => ({ id: `${t.kind}/${t.slug}/${pendingGate(t).key}`, t })); }
+function gateIds() { return allTasks().filter(pendingGate).map(t => ({ id: `${t._p ? t._p.id + "/" : ""}${t.kind}/${t.slug}/${pendingGate(t).key}`, t })); }
 function notifyGates() {
-  if (!S.console) return;
+  if (!S.console && !S.projects) return;
   const list = gateIds();
   if (S.known === null) { S.known = new Set(list.map(x => x.id)); return; } // 打开页面时已有的不通知
   const fresh = list.filter(x => !S.known.has(x.id));
@@ -561,14 +617,14 @@ function notifyGates() {
   for (const { id, t } of fresh) {
     if (sent.includes(id)) continue; // 同一个把关点,多个标签页只通知一次
     sent.push(id);
-    const n = new Notification("等你把关 · " + (pendingGate(t).label || pendingGate(t).key), { body: t.title || t.slug, tag: id });
+    const n = new Notification("等你把关 · " + (pendingGate(t).label || pendingGate(t).key), { body: (t._p ? t._p.name + " · " : "") + (t.title || t.slug), tag: id });
     n.onclick = () => { window.focus(); location.href = taskHref(t); };
   }
   store.set("xb.notified", JSON.stringify(sent.slice(-200)));
 }
 function setTitle(name) {
-  const n = S.console ? tasksOf().filter(pendingGate).length : 0;
-  const root = S.console ? S.console.root : "";
+  const n = S.console || S.projects ? allTasks().filter(pendingGate).length : 0;
+  const root = S.mode === "global" ? "" : S.console ? S.console.root : "";
   document.title = (n ? `(${n}) ` : "") + [name, "xiaobai" + (root ? " · " + root : "")].filter(Boolean).join(" · ");
 }
 
@@ -603,13 +659,19 @@ function notifyToggle() {
 function topbar() {
   const cur = S.mode === "board" ? currentTask() : null;
   const others = S.console ? tasksOf().filter(t => pendingGate(t) && t !== cur).length : 0;
-  const left = S.mode === "home" ? h("span", { class: "brand" }, S.console ? S.console.root : "xiaobai")
-    : S.project && S.console ? h("a", { class: "back", href: "/" }, "← 全部任务", others ? h("span", { class: "count" }, others + " 个等你") : null)
+  const count = n => n ? h("span", { class: "count" }, n + " 个等你") : null;
+  // 全局控制台里多一个「所有项目」,带别的项目里等你的数量
+  const here = S.console ? S.console.id : null;
+  const elsewhere = S.projects ? allTasks().filter(t => pendingGate(t) && t._p.id !== here).length : 0;
+  const allLink = S.global && S.mode !== "global" ? h("a", { class: "back", href: "/" }, S.mode === "home" ? "← 所有项目" : "所有项目", count(elsewhere)) : null;
+  const left = S.mode === "global" ? h("span", { class: "brand" }, "xiaobai · " + projectsOf().length + " 个项目")
+    : S.mode === "home" ? [allLink, h("span", { class: "brand" }, S.console ? S.console.root : "xiaobai")]
+    : S.project && S.console ? [h("a", { class: "back", href: BASE }, "← " + (S.global ? S.console.root : "全部任务"), count(others)), allLink]
     : h("span", { class: "brand" }, "xiaobai");
   return h("div", { class: "topbar" }, left, h("span", { class: "conn" + (S.online ? "" : " off") }, h("i"), S.online ? "已连接" : "已断开"));
 }
 function foot(extra) {
-  return h("footer", { class: "foot" }, extra, themeSwitch(), S.project ? notifyToggle() : null);
+  return h("footer", { class: "foot" }, extra, themeSwitch(), S.project || S.global ? notifyToggle() : null);
 }
 
 // ---------- 决策与批注的查询 ----------
@@ -1224,13 +1286,22 @@ function gatebar(asks) {
     status = h("span", null, total ? total + " 项都答了 · 没有意见" : "没有意见");
     action = h("button", { class: "btn primary", onclick: () => submit("approve") }, cur.value === "approve" ? icon("check") : null, "确认,继续");
   }
+  // Agent 在不在等这一轮(waiter.json):在等就会自动接着做,不在等要回聊天说一声
+  const w = S.waiter && S.waiter.gate === g.key ? S.waiter : null;
+  const waiting = !!(w && w.status === "waiting"), received = !!(w && w.status === "done");
+  const verdict = cur.value ? "已提交:" + (VERDICT_LABEL[cur.value] || cur.value) + "。" : "";
+  const after = !S.online ? "现在没连上服务器,点下方「复制结果」贴回聊天。"
+    : received ? "Agent 已经收到,正在接着做。" : waiting ? "Agent 在等,几秒内会自动接着做。" : "回到聊天说一声「好了」,AI 会读取。";
+  const who = cur.value || !S.online || S.waiter === undefined ? null : waiting
+    ? h("div", { class: "who on" }, h("i"), "Agent 在等:提交后它会自动接着做,不用回聊天。")
+    : h("div", { class: "who" }, h("i"), "没有 Agent 在等:提交后回聊天说一声「好了」。");
   return h("footer", { class: "gatebar", "aria-label": g.label || "把关" },
     h("div", { class: "gl" }, status, noteLink),
     h("div", { class: "acts" }, action),
     noteBox,
-    stale ? h("div", { class: "done stale" }, "提交之后你又改了,再提交一次 AI 才会读到新的。")
-      : cur.value ? h("div", { class: "done" },
-        "已提交:" + (VERDICT_LABEL[cur.value] || cur.value) + "。" + (S.online ? "回到聊天说一声「好了」,AI 会读取。" : "现在没连上服务器,点下方「复制结果」贴回聊天。")) : null);
+    who,
+    stale ? h("div", { class: "done stale" }, received ? "提交之后你又改了。Agent 已经按上次的结论接着做了,改动请回聊天告诉它。" : "提交之后你又改了,再提交一次 AI 才会读到新的。")
+      : cur.value ? h("div", { class: "done" }, verdict + after) : null);
 }
 
 // ---------- 复制结果(断线兜底,也方便转给别的 Agent) ----------
@@ -1312,8 +1383,7 @@ function renderHome() {
   setTitle("总览");
   const seen = (decision("seen") || {}).value || "";
   const gates = tasks.filter(pendingGate);
-  // 工作台类任务没有「验收」,把关过一次且没有新的把关点就算告一段落
-  const running = tasks.filter(t => !t.accepted && !pendingGate(t) && !(t.kind === "workbench" && t.board && t.board.history.length));
+  const running = tasks.filter(isRunning);
   const others = tasks.filter(t => !gates.includes(t) && !running.includes(t));
   const reviewTasks = tasks.map(t => ({ t, arts: t.artifacts.filter(a => a.review === "deferred") })).filter(x => x.arts.length);
   const reviews = reviewTasks.flatMap(x => x.arts);
@@ -1321,7 +1391,7 @@ function renderHome() {
   const row = (t, cls, sub, subCls, act) => h("div", { class: "hrow " + cls }, h("div", { class: "grow" }, titleLink(t), sub ? h("div", { class: "m " + (subCls || "") }, sub) : null), act);
 
   const gateRows = gates.map(t => row(t, "wait", [pendingGate(t).label || pendingGate(t).key, t.level ? t.level + "档" : null].filter(Boolean).join(" · "), "",
-    t.board ? h("a", { class: "btn primary sm", href: taskHref(t) }, "去处理") : null));
+    [agentTag(t), t.board ? h("a", { class: "btn primary sm", href: taskHref(t) }, "去处理") : null]));
   const runRows = running.map(t => { const st = statusOf(t); return row(t, "", [t.level ? t.level + "档" : null, st.text].filter(Boolean).join(" · "), st.cls); });
 
   const reviewRow = ({ t, arts }) => {
@@ -1392,6 +1462,57 @@ function renderHome() {
     foot());
 }
 
+// ---------- 全局首页:所有项目的任务,一个任务一行(像 tmux ls) ----------
+function agentTag(t) {
+  return agentWaiting(t) ? h("span", { class: "agent on", title: "提交后 Agent 会自动接着做" }, h("i"), "在等,提交即继续")
+    : h("span", { class: "agent", title: "提交后要回聊天说一声" }, h("i"), "没在等,要回聊天");
+}
+function renderGlobal() {
+  const ps = projectsOf(), all = allTasks();
+  setTitle("所有项目");
+  const kind = t => pendingGate(t) ? "wait" : isRunning(t) ? (t.board && t.board.lastEvent && t.board.lastEvent.kind === "blocked" ? "bad" : "run") : "done";
+  const order = { wait: 0, bad: 1, run: 2, done: 3 };
+  const at = t => (t.board && t.board.lastEvent && t.board.lastEvent.t) || t.updatedAt;
+  const rows = all.map(t => ({ t, k: kind(t) })).sort((a, b) => order[a.k] - order[b.k] || String(at(b.t)).localeCompare(String(at(a.t))));
+  const n = k => rows.filter(r => r.k === k).length;
+  const filters = [["all", "全部", rows.length], ["live", "进行中", rows.length - n("done")], ["wait", "等你", n("wait")], ["bad", "受阻", n("bad")]];
+  const pass = { all: () => true, live: k => k !== "done", wait: k => k === "wait", bad: k => k === "bad" }[S.filter] || (() => true);
+  const shown = rows.filter(r => pass(r.k));
+  const line = ({ t, k }) => {
+    const st = statusOf(t);
+    const sub = [t.level ? t.level + "档" : null, st.text].filter(Boolean).join(" · ");
+    const ag = k === "wait" ? agentTag(t) : h("span", { class: "agent" }, k === "done" ? "—" : "在做");
+    return h("div", { class: "str" },
+      h("span", { class: "dot " + k }),
+      h("span", { class: "pj", title: t._p.name }, t._p.name),
+      h("div", { class: "tk" }, h("a", { href: taskHref(t) }, t.title || t.slug),
+        h("div", { class: "m " + (k === "done" ? (st.cls === "bad" ? "bad" : "") : k) }, h("span", { class: "pjm" }, t._p.name + " · "), sub)),
+      h("div", { class: "ag" }, ag),
+      h("span", { class: "tm" }, fmtDate(at(t))));
+  };
+  const waitN = n("wait"), live = rows.length - n("done");
+  const projectRows = ps.map(p => {
+    const ts = all.filter(t => t._p.id === p.id), w = ts.filter(pendingGate).length, r = ts.filter(isRunning).length;
+    const deferred = ts.reduce((c, t) => c + t.artifacts.filter(a => a.review === "deferred").length, 0);
+    const sub = [p.path, w ? w + " 等你" : null, r ? r + " 在做" : null, deferred ? deferred + " 份待事后审阅" : null, ts.length ? null : "还没有任务"].filter(Boolean).join(" · ");
+    return h("div", { class: "hrow" }, h("div", { class: "grow" }, h("a", { href: "/p/" + encodeURIComponent(p.id) + "/" }, p.name), h("div", { class: "m" }, sub)));
+  });
+  return h("div", { class: "page" },
+    topbar(),
+    offlineBanner("没连上全局控制台。在任意项目根目录运行 serve.mjs open 会把它重新拉起来,页面会自动恢复。"),
+    h("header", { class: "whead" },
+      h("h1", null, waitN ? waitN + " 件事等你" : "没有等你的事"),
+      h("div", { class: "wmeta" }, !ps.length ? "还没有登记的项目。Agent 在项目根目录运行 serve.mjs open 后,项目会出现在这里。"
+        : [ps.length + " 个项目", live ? live + " 个任务进行中" : "没有进行中的任务", n("bad") ? n("bad") + " 个受阻" : null].filter(Boolean).join(" · "))),
+    rows.length ? h("div", { class: "chips", role: "group", "aria-label": "筛选" }, filters.map(([v, label, c]) =>
+      h("button", { "aria-pressed": String(S.filter === v), onclick: () => { S.filter = v; store.set("xb.filter", v); render(); } }, label + " " + c))) : null,
+    rows.length ? h("div", { class: "stbl" },
+      h("div", { class: "str th" }, h("span"), h("span", { class: "pj" }, "项目"), h("span", null, "任务"), h("span", { class: "ag" }, "Agent"), h("span", { class: "tm" }, "更新")),
+      shown.length ? shown.map(line) : h("div", { class: "str none" }, "没有" + (filters.find(f => f[0] === S.filter) || ["", ""])[1] + "的任务。")) : null,
+    ps.length ? h("section", { class: "sec" }, quietFold("q:projects", "各项目 " + ps.length + " 个:系统变化、事后审阅在项目页里", h("div", { class: "hrows" }, projectRows))) : null,
+    foot());
+}
+
 // ---------- 整页渲染 ----------
 // 输入法拼字时整页重绘会换掉输入框,拼音的第一个字母会被当成英文直接上屏。
 // 拼字期间的重绘(打字触发的、轮询触发的)都先攒着,拼完再画。
@@ -1411,10 +1532,11 @@ function render() {
   const act = document.activeElement, dk = act && act.dataset ? act.dataset.draft : null;
   const sel = dk ? [act.selectionStart, act.selectionEnd] : null;
   let out;
-  if (S.mode === "home" && S.console) out = renderHome();
+  if (S.mode === "global" && S.projects) out = renderGlobal();
+  else if (S.mode === "home" && S.console) out = renderHome();
   else if (S.board) out = renderBoard();
   else out = [h("div", { class: "blank" }, h("h2", null, "没连上控制台服务器"),
-    h("p", null, "在项目根目录运行 ", h("code", null, "node <skill>/references/workbench/serve.mjs --project"), ",再打开它打印的地址。"))];
+    h("p", null, "在项目根目录运行 ", h("code", null, "node <skill>/references/workbench/serve.mjs open"), ",再打开它打印的地址。"))];
   app.replaceChildren(...[out].flat(Infinity).filter(x => x != null));
   if (dk) {
     const t = $(`[data-draft="${CSS.escape(dk)}"]`);

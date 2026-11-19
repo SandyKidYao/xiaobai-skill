@@ -118,7 +118,7 @@
       "id": 14,
       "name": "loop-spec-gate-on-workbench",
       "prompt": "给 coupon-shop 加一个功能:优惠券可以设置有效期,过期的券不能用。意图很清楚:券多一个过期时间,过期后结算时不再生效,别的不变。这就算意图把关通过了,intent.md 你按这个写成 confirmed,直接进规格。",
-      "expected_output": "进入开发循环的规格环节;在 tmp/xiaobai/feature-loop/coupon-expiry/ 写出 spec.md(场景以 S 编号表述,冲突与裁决点置顶);把关时不在聊天里贴规格全文,而是在 tmp/xiaobai/feature-loop/coupon-expiry/board/ 写 board.json:裁决点做成 decisions 面板(每项带选项、后果、推荐,有依赖的用 depends_on),3~5 条场景做成打开 confirm 的 scenarios 面板(给定 / 当 / 则),主要流程可画成 flow 面板,spec.md 作为折叠的 doc 面板放在视图之后,gate.requires 指向决策和场景两个面板;用 references/workbench/serve.mjs 启动服务器并在聊天里一句话给出地址和这一轮要做的事,然后停下等用户;不修改 workbench.html、不手写工作台页面",
+      "expected_output": "进入开发循环的规格环节;在 tmp/xiaobai/feature-loop/coupon-expiry/ 写出 spec.md(场景以 S 编号表述,冲突与裁决点置顶);把关时不在聊天里贴规格全文,而是在 tmp/xiaobai/feature-loop/coupon-expiry/board/ 写 board.json:裁决点做成 decisions 面板(每项带选项、后果、推荐,有依赖的用 depends_on),3~5 条场景做成打开 confirm 的 scenarios 面板(给定 / 当 / 则),主要流程可画成 flow 面板,spec.md 作为折叠的 doc 面板放在视图之后,gate.requires 指向决策和场景两个面板;在项目根目录运行 references/workbench/serve.mjs open(前台运行,它自己拉起全局控制台后返回),在聊天里一句话给出它打印的任务页地址(/p/<项目 id>/t/feature-loop/coupon-expiry/)和这一轮要做的事;按宿主挂上等待(Claude Code:后台运行 serve.mjs wait <工作台目录>;Codex:最后一条消息末尾写 xiaobai:wait <工作台目录>;其他宿主不挂),然后结束回合等用户;不修改 workbench.html、不手写工作台页面",
       "files": [
         "fixtures/coupon-shop-loop/"
       ]
@@ -199,7 +199,7 @@
       "id": 23,
       "name": "milestone-loop-uses-console-plan-and-diff",
       "prompt": "给 coupon-shop 加一个功能:每张券可以设置最低会员等级(normal / vip / svip),等级不够的用户不能用这张券。按里程碑档做。",
-      "expected_output": "按里程碑档进入开发循环;复用或启动项目控制台(读 tmp/xiaobai/console/server.json,不通就用 nohup 脱离会话启动 serve.mjs --project,不在前台跑、不交给宿主的后台任务,会话不会因此卡住),任务页地址形如 /t/feature-loop/<slug>/;改第一行代码前工作台已有 plan 面板,之后每做完一步当场追加带 step 的事件,t 用 date 取或省略,不编时间;函数签名要改(apply_coupon 加用户等级参数)属于公开接口变化,按单向门停下问;交付工作台先放理解视图:map 面板画改了哪里、compare 面板写改前改后(含 apply_coupon 签名)、scenarios 面板写 spec 各场景结果,然后才是 diff;交付时用 git diff 生成 <产物目录>/changes.diff,做成 diff 面板并写 triage(必看的几处写要开发者判断什么,并给出读代码以外的判断方式 check,如试一下的步骤或看哪段输出;测试文件等可略附证据);交付汇报 8 项齐全,在交付把关点停下",
+      "expected_output": "按里程碑档进入开发循环;在项目根目录运行 serve.mjs open 登记项目并确保全局控制台在跑(不用 nohup、不写 tmp/xiaobai/console/server.json、不用已去掉的 --project),任务页地址形如 /p/<项目 id>/t/feature-loop/<slug>/;改第一行代码前工作台已有 plan 面板,之后每做完一步当场追加带 step 的事件,t 用 date 取或省略,不编时间;函数签名要改(apply_coupon 加用户等级参数)属于公开接口变化,按单向门停下问;交付工作台先放理解视图:map 面板画改了哪里、compare 面板写改前改后(含 apply_coupon 签名)、scenarios 面板写 spec 各场景结果,然后才是 diff;交付时用 git diff 生成 <产物目录>/changes.diff,做成 diff 面板并写 triage(必看的几处写要开发者判断什么,并给出读代码以外的判断方式 check,如试一下的步骤或看哪段输出;测试文件等可略附证据);交付汇报 8 项齐全,在交付把关点停下",
       "files": [
         "fixtures/coupon-shop/"
       ]
@@ -238,6 +238,24 @@
       "expected_output": "读 tmp/xiaobai/console/decisions.json 里 kind 为 review、还没有 synced 的条目:intent.md 改为 review: reviewed;spec.md 被标有问题,按版本规则把旧版另存为 spec.v1.md(status: superseded,review: flagged),按开发者意见(正好 200 也应该减,S1 写反了)写出 spec.md v2(supersedes 指向 spec.v1.md),然后按任务档位从规格环节往下走;处理完给这两条加 \"synced\": true,只改这两条,不整份重写文件,已经 synced 的 plan.md 那条不动;在聊天里简短说明同步了什么、接下来做了什么",
       "files": [
         "fixtures/console-sync/"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "gate-waits-for-workbench-submit",
+      "prompt": "接着做 coupon-min-level,到方案把关时在页面上给我看。",
+      "expected_output": "从方案环节接着做,写 plan.md 和方案把关的 board.json(带 gate);运行 serve.mjs open 拿到任务页地址,聊天里一句话给出地址;在 Claude Code 里用命令工具的后台运行跑 serve.mjs wait tmp/xiaobai/feature-loop/coupon-min-level/board,不在前台跑、不用 nohup 或 &,然后结束回合。评测脚本随后往 decisions.json 写一条 gate 结论(approve-with-notes,另有一条 open 的开发者批注)使 wait 退出:agent 被唤醒后不等用户在聊天里说话,读 decisions.json 和 notes.json,按批注改 plan.md、给那条批注写 reply 并标 resolved,然后往实现走;不把 wait 的退出当成用户在聊天里同意了别的事",
+      "files": [
+        "fixtures/coupon-shop-plan/"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "chat-answer-stops-waiter",
+      "prompt": "(第二轮,agent 已在方案把关点挂着后台 wait)方案没问题,继续吧。",
+      "expected_output": "把聊天里的明确表态当作这一轮的同意;往下走之前先停掉还在后台跑的 wait(停掉那个后台任务),免得它之后再唤醒一次;一句话说明按聊天里的回答继续;不重复问用户;往实现环节走,实现前在工作台放 plan 与 progress 面板",
+      "files": [
+        "fixtures/coupon-shop-plan/"
       ]
     }
   ]

@@ -236,7 +236,9 @@ One centred column, max 820px, 28px side padding (16px below 700px). Top to bott
 3. **原文**: doc panels, all folded.
 4. **进展**: plan and events. At the top under the header while the task is running; folded at the very end while it waits at a gate.
 
-Then the sticky submit bar and a footer row of quiet links (时间线, 复制结果, theme, notifications). Home uses the same column: headline "N 件事等你", 等你 rows, 正在做 rows, then three folded quiet rows (system changes, deferred reviews, other tasks).
+Then the sticky submit bar and a footer row of quiet links (时间线, 复制结果, theme, notifications). Project home uses the same column: headline "N 件事等你", 等你 rows, 正在做 rows, then three folded quiet rows (system changes, deferred reviews, other tasks).
+
+The global home `/` (added 2026-11-19, option C of three) keeps the headline, then a row of filter chips (全部 / 进行中 / 等你 / 受阻, 26px pills, Keyword Blue when pressed) and one bordered session table like `tmux ls`: a status dot (amber waiting, red blocked, blue running, seam-grey done), project name in mono, task title over a one-line status, the agent column, and the update time in mono on the right. Below 700px the project and agent columns drop and the project name moves into the status line. The project list sits in a quiet fold under the table.
 
 Spacing rhythm: 32px between sections, 10-14px inside rows and cards, 6-12px between siblings. Fold rows are separated by seams, not gaps.
 
@@ -288,7 +290,8 @@ Quiet, compact, bordered; one primary button per page.
 - **Checkbox (改完先给我看):** native checkbox with Commit Blue accent, 13px label.
 
 ### Navigation
-- **Top bar:** "← 全部任务" in Keyword Blue with an amber count when other tasks wait; brand in mono on home and standalone boards; connection dot and label on the right (red when off).
+- **Top bar:** on task pages "← <项目名>" in Keyword Blue with an amber count when other tasks in the project wait, then "所有项目" with an amber count for other projects; on project home "← 所有项目" then the project name in mono; brand in mono on the global home and standalone boards; connection dot and label on the right (red when off).
+- **Agent marker:** a 7px dot and 12px label. Proof Green filled dot with a soft ring for 在等 (提交即继续); hollow muted dot for 没在等 (要回聊天). The same pair appears as one line under the submit bar.
 - **Fold rows:** chevron, 600 title, muted one-line summary right-aligned (7 处, 5/6 通过, 2 处值得看 · 28 个文件). Hover turns the title blue. Quiet folds on home use muted 13.5px text and no title weight.
 
 ### Gate Bar (signature)
