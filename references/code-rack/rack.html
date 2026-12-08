@@ -1,0 +1,411 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__ 机架图</title>
+<style>
+body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);font-family:var(--font-sans,system-ui,-apple-system,sans-serif);font-size:13px}
+.mono{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace)}
+h1{font-size:17px;margin:0 0 4px}
+.sub{color:var(--muted-foreground,#71717a);font-size:12px;line-height:1.65}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:14px 0 6px;font-size:13px}
+.crumb a{cursor:pointer;color:var(--foreground,#171717);padding:2px 6px;border-radius:5px}
+.crumb a:hover{background:var(--accent,#f4f4f5);color:var(--accent-foreground,#171717)}
+.crumb a.cur{font-weight:700;cursor:default;background:var(--secondary,#f4f4f5)}
+.crumb span{color:var(--muted-foreground,#a1a1aa)}
+.vstat{font-size:12px;color:var(--muted-foreground,#71717a);margin-bottom:8px}
+.vstat b{color:var(--foreground,#171717);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--muted-foreground,#71717a);align-items:center;margin:4px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend svg{overflow:visible}
+.wrap{overflow-x:auto}
+svg.rack{display:block}
+.mgr{fill:var(--muted,#f4f4f5)}
+.mgr-t{fill:var(--muted-foreground,#a1a1aa);font-size:9.5px;letter-spacing:.06em}
+.rail{fill:var(--muted,#f4f4f5);stroke:var(--border,#e4e4e7)}
+.panel{fill:var(--secondary,#f4f4f5);stroke:var(--border,#e4e4e7)}
+.panel-t{fill:var(--muted-foreground,#71717a);font-size:10px;font-weight:600;letter-spacing:.04em}
+.jack{cursor:pointer}
+.jack circle{fill:var(--background,#fff);stroke-width:2}
+.jack text{font-size:10.5px;fill:var(--foreground,#171717)}
+.jack .n{fill:var(--muted-foreground,#71717a);font-size:9.5px}
+.jack.world{cursor:default}
+.dev{cursor:pointer}
+.dev .box{fill:var(--card,#fff);stroke:var(--border,#d4d4d8)}
+.dev:hover .box{stroke:var(--muted-foreground,#a1a1aa)}
+.dev.sel .box{stroke:var(--ring,#171717);stroke-width:2}
+.dev .nm{font-size:11.5px;font-weight:600;fill:var(--foreground,#171717)}
+.dev .mt{font-size:10px;fill:var(--muted-foreground,#71717a)}
+.dev .go{font-size:10px;fill:var(--muted-foreground,#71717a)}
+.dev .empty{font-size:10.5px;fill:var(--muted-foreground,#a1a1aa);font-style:italic}
+.pt{cursor:default}
+.pt.int{opacity:.38}
+.cb{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:opacity .12s}
+.cb.k-int{stroke:var(--cab-int,#64748b)}
+.cb.k-in{stroke:var(--chart-2,#0d9488)}
+.cb.k-out{stroke:var(--chart-3,#d97706)}
+.cb.rev{stroke:var(--destructive,#dc2626)}
+.cb.tc{stroke-dasharray:3 2.5}
+.cb.k-int{marker-start:url(#d-int);marker-end:url(#a-int)}
+.cb.rev{marker-start:url(#d-rev);marker-end:url(#a-rev)}
+.cb.k-in{marker-start:url(#d-in);marker-end:url(#a-in)}
+.cb.k-out{marker-start:url(#d-out);marker-end:url(#a-out)}
+svg.focus .cb.hl{stroke-dasharray:7 4;animation:flow .7s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-11}}
+@media (prefers-reduced-motion:reduce){svg.focus .cb.hl{animation:none;stroke-dasharray:none}}
+.hit{fill:none;stroke:transparent;stroke-width:7;cursor:pointer}
+svg.focus .cb{opacity:.1}
+svg.focus .cb.hl{opacity:1;stroke-width:2.6px}
+svg.focus .pt{opacity:.18}
+svg.focus .pt.hl{opacity:1}
+svg.focus .dev.hl .box{stroke:var(--foreground,#171717)}
+.tip{position:fixed;pointer-events:none;z-index:9;background:var(--popover,#fff);color:var(--popover-foreground,#171717);border:1px solid var(--border,#e4e4e7);border-radius:6px;padding:6px 9px;font-size:11.5px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;max-width:380px;line-height:1.55}
+.tip .h{font-weight:600}
+.tip .d{color:var(--muted-foreground,#71717a)}
+body{position:relative}
+#det{position:absolute;z-index:6;display:none}
+.det{position:relative;padding:16px;border-radius:var(--radius,8px);background:var(--popover,#fff);color:var(--popover-foreground,#171717);border:1px solid var(--border,#e4e4e7);box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:460px;overflow:auto}
+.det .x{position:absolute;right:8px;top:4px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--muted-foreground,#71717a)}
+a.src{color:var(--foreground,#171717);text-decoration:underline;text-decoration-color:var(--border,#d4d4d8);text-underline-offset:2px;cursor:pointer}
+a.src:hover{text-decoration-color:currentColor}
+a.src small{color:var(--muted-foreground,#71717a)}
+.cp{border:1px solid var(--border,#e4e4e7);background:var(--background,#fff);color:var(--muted-foreground,#71717a);border-radius:4px;font-size:10px;padding:0 4px;margin-left:4px;cursor:pointer;line-height:15px;vertical-align:1px}
+.cp.ok{color:var(--chart-2,#0d9488)}
+.det .ul{font-size:11.5px;line-height:1.75;columns:280px}
+.det .ul div{break-inside:avoid}
+.det .loc{margin-left:8px;font-size:10.5px;color:var(--muted-foreground,#71717a);cursor:pointer}
+.sep{color:var(--muted-foreground,#a1a1aa)}
+.pl .n>small{margin-left:6px;color:var(--muted-foreground,#a1a1aa)}
+.tools{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px;color:var(--muted-foreground,#71717a);margin:0 0 10px}
+.tools select{font:inherit;color:var(--foreground,#171717);background:var(--background,#fff);border:1px solid var(--input,#e4e4e7);border-radius:6px;padding:2px 6px}
+.det h3{margin:0 0 2px;font-size:14px}
+.det .meta{font-size:11.5px;color:var(--muted-foreground,#71717a);margin-bottom:10px}
+.pl{display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:4px 14px;font-size:11.5px;align-items:baseline}
+.pl .n{white-space:nowrap}
+.pl .n small{color:var(--muted-foreground,#a1a1aa);margin-left:5px}
+.pl .tag{font-size:9.5px;padding:0 4px;border-radius:3px;background:var(--background,#fff);margin-left:5px;color:var(--muted-foreground,#71717a)}
+.pl .u{color:var(--muted-foreground,#71717a)}
+.pl .u a{cursor:pointer;color:var(--foreground,#171717);text-decoration:underline;text-decoration-color:var(--border,#d4d4d8);text-underline-offset:2px}
+.pl .u a:hover{text-decoration-color:var(--foreground,#171717)}
+.pl .ms{grid-column:2;color:var(--muted-foreground,#71717a);font-size:10.5px;margin-top:-2px}
+.cb.st-added:not(.rev){stroke:var(--diff-add,#16a34a);marker-start:url(#d-add);marker-end:url(#a-add)}
+.cb.st-removed{stroke:var(--muted-foreground,#a1a1aa);stroke-dasharray:2 3;opacity:.7;marker-start:none;marker-end:none}
+.dev.st-added .box{stroke:var(--diff-add,#16a34a);stroke-width:1.6}
+.dev.st-removed{opacity:.55}.dev.st-removed .box{stroke-dasharray:4 3;fill:transparent}
+.dev .tg{font-size:9.5px;font-weight:600;fill:var(--muted-foreground,#71717a)}.dev .tg.added{fill:var(--diff-add,#16a34a)}
+.pt .ring{fill:none;stroke-width:1.3}.pt.st-added .ring{stroke:var(--diff-add,#16a34a)}.pt.st-changed .ring{stroke:var(--foreground,#171717);stroke-dasharray:2 1.5}
+.pt.st-removed{opacity:.3}
+.tag.st-added{color:var(--diff-add,#16a34a)!important;font-weight:600}.tag.st-removed{text-decoration:line-through}
+#dsum{display:none;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--border,#e4e4e7);border-radius:var(--radius,8px);font-size:12px;line-height:1.7}
+#dsum h2{font-size:13px;margin:0 0 4px}#dsum .k{color:var(--muted-foreground,#71717a);margin-right:6px}#dsum .grp{margin-top:4px}
+#dsum a{cursor:pointer;text-decoration:underline;text-decoration-color:var(--border,#d4d4d8);text-underline-offset:2px}
+#dsum .cyc{color:var(--destructive,#dc2626);font-weight:600}#dsum .add{color:var(--diff-add,#16a34a);font-weight:600}
+.note{font-size:11.5px;color:var(--muted-foreground,#71717a);line-height:1.65;margin-top:10px}
+</style></head><body>
+<h1>__TITLE__ 机架图</h1>
+<div class="sub">文件是设备，对外接口是端口，跨文件引用是跳线。每一层都按同一个规则抽象：<b>一个单元的对外接口 = 它里面被单元外部用到的函数、类和值</b>，其余全部隐藏。目录也是设备，点进去就是它的机柜。<br>
+<span class="mono">__BRANCH__ @ __COMMIT__</span> · 静态解析，不运行代码，转导出的已追到定义处 · 全项目 __TOTAL__ 个顶层符号里有 __USED__ 个被外部用到</div>
+<div id="dsum"></div>
+<div class="crumb" id="crumb"></div>
+<div class="vstat" id="vstat"></div>
+<div class="legend">
+<span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--cab-int,#64748b)" stroke-width="2"/></svg>柜内跳线（右理线槽）</span>
+<span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--destructive,#dc2626)" stroke-width="2"/></svg>逆向：被依赖方在上（只会出现在循环依赖里）</span>
+<span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--chart-2,#0d9488)" stroke-width="2"/></svg>入柜：柜外用柜内接口</span>
+<span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--chart-3,#d97706)" stroke-width="2"/></svg>出柜：柜内用柜外接口</span>
+<span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--muted-foreground,#71717a)" stroke-width="2" stroke-dasharray="3 2.5"/></svg>仅类型引用</span>
+</div>
+<div class="legend"><span><svg width="40" height="10"><defs><marker id="a-lg" viewBox="0 0 7 7" refX="7" refY="3.5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.4L7,3.5L0,6.6Z" fill="var(--muted-foreground,#71717a)"/></marker><marker id="d-lg" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="4" markerHeight="4" markerUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="var(--muted-foreground,#71717a)"/></marker></defs><path d="M3,5H36" stroke="var(--muted-foreground,#71717a)" stroke-width="1.6" marker-start="url(#d-lg)" marker-end="url(#a-lg)"/></svg><b style="font-weight:600;color:var(--foreground,#171717)">圆点 = 使用方，箭头 = 被用的一方</b>，与 import 方向一致；悬停时线上的虚线也顺着这个方向流动</span></div>
+<div class="legend" id="plegend"></div>
+<div class="legend" id="dlegend" style="display:none"></div>
+<div class="tools">点线束、端口、文件可看源码位置，打开方式 <select id="opener"><option value="pycharm">PyCharm</option><option value="vscode">VS Code</option><option value="web">__WEBNAME__（__SHORT__）</option></select><span>点了没反应时，用 ⧉ 复制“路径:行号”到编辑器里跳转</span><label id="onlyw" style="display:none"><input type="checkbox" id="only"> 只看变动（有变动的设备，和经新增、删除的跳线或改了定义的端口连着它的设备）</label></div>
+<div class="wrap"><svg class="rack" id="rack"></svg></div>
+<div id="det"></div>
+<div class="note">理线规则：设备按依赖自上而下排（用别人的在上，被用的在下），所以正常跳线都向下走；向上走的就是逆向依赖，标红。没有环的依赖一定能排成全部向下，所以红线只会出现在循环依赖里。柜内跳线每对设备一束，走右侧理线槽，短线贴内侧、长线走外侧；跨柜的线按来源和去向汇成主干，走左侧理线槽，接到顶部和底部的配线架。线越粗，这束里的接口越多。悬停看线束内容；点线束列出每个接口的定义处和引用处，点端口看它被谁用，点文件看接口清单，都能直接跳到源码；点目录进去，点配线架跳到对面机柜。<br>
+口径：接口只算模块顶层的函数、类和值，类的公开方法随类列在清单里；不统计测试文件；反射和动态引用（如 <span class="mono">getattr</span>、拼出来的模块名）看不到。对比改动时，文件改名显示为一删一增。路由和进程入口算作对外部世界开放的接口。</div>
+<div class="tip" id="tip"></div>
+<script>
+const R=__DATA__;
+const F=R.files.map(([p,loc,st])=>({p,loc,st:st||''}));
+const S=R.syms.map(([f,n,k,l,a,m,h,e,st])=>({f,n,k,l,a,m:m||[],h,e,st:st||''}));
+const FSET=new Set(F.map(f=>f.p));
+const DIFF=R.diff||null;let only=!!DIFF;
+const STN={added:'新增',removed:'删除',changed:'改动'};
+const WORLD='@world',PROJ='.';
+const LC={'':'var(--muted-foreground,#71717a)'};['var(--chart-1,#2563eb)','var(--chart-2,#0d9488)','var(--chart-3,#d97706)','var(--chart-4,#9333ea)','var(--chart-5,#db2777)'].forEach((c,i)=>{if(R.layers&&R.layers[i]!=null)LC[R.layers[i]]=c});
+const layerOf=p=>p===PROJ?'':(p.includes('/')?p.split('/')[0]:(FSET.has(p)?'':p));
+const isDir=id=>id===PROJ||id===WORLD||!FSET.has(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n.toLocaleString('en-US');
+const tw=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>0x2e80?10.5:6.5),0);
+const fit=(s,w)=>{if(tw(s)<=w)return s;let a=[...s];while(a.length>2&&tw('…'+a.join(''))>w)a.shift();return '…'+a.join('')};
+const nameOf=id=>id===PROJ?(R.pkg||'package'):id===WORLD?'世界':id.split('/').pop()+(isDir(id)?'/':'');
+const parentOf=id=>id===PROJ?WORLD:(id.includes('/')?id.slice(0,id.lastIndexOf('/')):PROJ);
+function child(C,p){if(C===WORLD)return PROJ;let rest;if(C===PROJ)rest=p;else if(p.startsWith(C+'/'))rest=p.slice(C.length+1);else return null;
+ const i=rest.indexOf('/');return (C===PROJ?'':C+'/')+(i<0?rest:rest.slice(0,i))}
+function div(C,p){const cp=C.split('/'),pp=p.split('/');let k=0;while(k<cp.length&&k<pp.length&&cp[k]===pp[k])k++;return pp.slice(0,k+1).join('/')}
+const KORD={r:0,p:1,c:2,f:3,v:4};
+const KNAME={r:'HTTP 路由',p:'进程入口',c:'类',f:'函数',v:'值'};
+// ---------- model of one view
+function build(C){
+ const kids=new Map();
+ const kid=id=>{if(!kids.has(id))kids.set(id,{id,dir:isDir(id),ports:new Map(),loc:0,nf:0,fa:0,fr:0,fc:0,st:''});return kids.get(id)};
+ F.forEach(f=>{const c=child(C,f.p);if(c!=null){const k=kid(c);k.loc+=f.loc;k.nf++;if(f.st==='added')k.fa++;if(f.st==='removed')k.fr++;if(f.st==='changed')k.fc++;if(c===f.p)k.st=f.st}});
+ const bund=new Map(),jin=new Map(),jout=new Map();
+ const cnt=(e,st)=>{e.n++;if(st==='added')e.add++;if(st==='removed')e.rem++};
+ const addB=(a,b,s,tc,st)=>{const key=a+'|'+b;let e=bund.get(key);if(!e)bund.set(key,e={a,b,syms:new Set(),tc:true,n:0,add:0,rem:0});e.syms.add(s);e.tc=e.tc&&!!tc;cnt(e,st)};
+ const addJ=(M,lab,world,k,s,tc,cf,st)=>{let j=M.get(lab);if(!j)M.set(lab,j={lab,world,cons:new Map()});let e=j.cons.get(k);if(!e)j.cons.set(k,e={syms:new Set(),files:new Set(),tc:true,n:0,add:0,rem:0});if(s!=null)e.syms.add(s);if(cf!=null)e.files.add(cf);e.tc=e.tc&&!!tc;cnt(e,st)};
+ for(const [cf,s,tc,,st] of R.edges){const pc=F[cf].p,pd=F[S[s].f].p,a=child(C,pc),b=child(C,pd);
+  if(b!=null&&a!==b){const P=kid(b).ports;const e=P.get(s)||{ext:false,users:new Set()};if(a==null)e.ext=true;e.users.add(cf);P.set(s,e)}
+  if(a!=null&&b!=null&&a!==b)addB(a,b,s,tc,st);
+  else if(b!=null&&a==null)addJ(jin,div(C,pc),false,b,s,tc,cf,st);
+  else if(a!=null&&b==null)addJ(jout,div(C,pd),false,a,s,tc,cf,st)}
+ for(const [s,lab,st] of R.ext){const b=child(C,F[S[s].f].p);if(b==null)continue;const P=kid(b).ports;const e=P.get(s)||{ext:false,users:new Set()};e.ext=true;e.world=lab;P.set(s,e);addJ(jin,lab,true,b,s,0,null,st)}
+ if(C===WORLD){const cnt=new Map(),tst=new Map();R.tp.forEach(([cf,pk,,st])=>{if(!cnt.has(pk))cnt.set(pk,new Set());cnt.get(pk).add(cf);tst.set(cf+'|'+pk,st)});
+  const pk=[...cnt].sort((a,b)=>b[1].size-a[1].size);const top=pk.slice(0,11),rest=pk.slice(11);
+  top.forEach(([p,fs])=>fs.forEach(cf=>addJ(jout,p,true,PROJ,null,0,cf,tst.get(cf+'|'+p))));
+  if(rest.length)rest.forEach(([p,fs])=>fs.forEach(cf=>addJ(jout,`其余 ${rest.length} 个库`,true,PROJ,null,0,cf,tst.get(cf+'|'+p))))}
+ const live=e=>e.n>e.rem;[...bund.values()].forEach(b=>b.live=live(b));[...jin.values(),...jout.values()].forEach(j=>j.cons.forEach(e=>e.live=live(e)));
+ let V={C,kids:[...kids.values()],bund:[...bund.values()],jin:[...jin.values()],jout:[...jout.values()],all:kids.size,kept:kids.size};
+ if(DIFF&&only&&C!==WORLD){const keep=new Set(),hot=e=>e.add||e.rem||[...e.syms].some(s=>S[s].st);
+  V.kids.forEach(k=>{if(k.fa||k.fr||k.fc||[...k.ports.keys()].some(s=>S[s].st))keep.add(k.id)});
+  V.bund.forEach(b=>{if(hot(b)){keep.add(b.a);keep.add(b.b)}});
+  [...V.jin,...V.jout].forEach(j=>j.cons.forEach((e,k)=>{if(hot(e))keep.add(k)}));
+  if(keep.size){V.kids=V.kids.filter(k=>keep.has(k.id));V.bund=V.bund.filter(b=>keep.has(b.a)&&keep.has(b.b));
+   for(const L of [V.jin,V.jout])L.forEach(j=>[...j.cons.keys()].forEach(k=>{if(!keep.has(k))j.cons.delete(k)}));
+   V.jin=V.jin.filter(j=>j.cons.size);V.jout=V.jout.filter(j=>j.cons.size);V.kept=V.kids.length}else V.kept=-1}
+ return V}
+// ---------- order: consumers above providers (Eades + adjacent swaps)
+function order(V){const ids=V.kids.map(k=>k.id),n=ids.length,ix=new Map(ids.map((id,i)=>[id,i]));
+ const w=V.bund.map(b=>[ix.get(b.a),ix.get(b.b),b.live?b.syms.size:0]);
+ const alive=new Set(ids.map((_,i)=>i)),s1=[],s2=[];
+ const deg=v=>{let o=0,i=0;for(const [a,b,c] of w){if(!alive.has(a)||!alive.has(b))continue;if(a===v)o+=c;if(b===v)i+=c}return [o,i]};
+ while(alive.size){let ch=true;while(ch){ch=false;for(const v of [...alive]){const [o,i]=deg(v);if(o===0){s2.unshift(v);alive.delete(v);ch=true}else if(i===0){s1.push(v);alive.delete(v);ch=true}}}
+  if(!alive.size)break;let best=-1,bv=-Infinity;for(const v of alive){const [o,i]=deg(v);if(o-i>bv){bv=o-i;best=v}}s1.push(best);alive.delete(best)}
+ let ord=[...s1,...s2];const pos=new Map();
+ const cost=()=>{ord.forEach((v,i)=>pos.set(v,i));let c=0;for(const [a,b,x] of w){const d=pos.get(b)-pos.get(a);c+=d<0?1000*x:d}return c};
+ let cur=cost(),imp=true,guard=0;
+ while(imp&&guard++<60){imp=false;for(let i=0;i+1<ord.length;i++){[ord[i],ord[i+1]]=[ord[i+1],ord[i]];const c=cost();if(c<cur){cur=c;imp=true}else{[ord[i],ord[i+1]]=[ord[i+1],ord[i]]}}}
+ cost();return ord.map(i=>V.kids[i])}
+// ---------- geometry helpers
+function ortho(pts,r=3.5){const P=[];pts.forEach(p=>{const l=P[P.length-1];if(!l||l[0]!==p[0]||l[1]!==p[1])P.push(p)});
+ let d=`M${P[0][0]},${P[0][1]}`;for(let i=1;i<P.length-1;i++){const [x0,y0]=P[i-1],[x1,y1]=P[i],[x2,y2]=P[i+1];const l1=Math.hypot(x1-x0,y1-y0),l2=Math.hypot(x2-x1,y2-y1),rr=Math.min(r,l1/2,l2/2);
+  if(rr<.5){d+=`L${x1},${y1}`;continue}d+=`L${x1-(x1-x0)/l1*rr},${y1-(y1-y0)/l1*rr}Q${x1},${y1} ${x1+(x2-x1)/l2*rr},${y1+(y2-y1)/l2*rr}`}
+ const l=P[P.length-1];return d+`L${l[0]},${l[1]}`}
+const cw=n=>Math.min(2.6,1+Math.log2(1+n)*.42);
+function shape(k,a,x,y,col,cls,s,st){const h=4.5,c=x+h,m=y+h;let g;
+ if(k==='r')g=`<path d="M${x},${y}L${x+9},${m}L${x},${y+9}Z" fill="${col}"/>`;
+ else if(k==='p')g=`<circle cx="${c}" cy="${m}" r="3.6" fill="none" stroke="${col}" stroke-width="1.8"/>`;
+ else if(k==='c')g=`<rect x="${x+.75}" y="${y+.75}" width="7.5" height="7.5" rx="1.5" fill="color-mix(in srgb,${col} 25%,transparent)" stroke="${col}" stroke-width="1.5"/>`;
+ else if(k==='v')g=`<path d="M${c},${y}L${x+9},${m}L${c},${y+9}L${x},${m}Z" fill="${col}"/>`;
+ else if(a)g=`<circle cx="${c}" cy="${m}" r="4.5" fill="${col}"/>`;
+ else g=`<rect x="${x}" y="${y}" width="9" height="9" rx="1.5" fill="${col}"/>`;
+ const ring=st==='added'||st==='changed'?`<rect class="ring" x="${x-2}" y="${y-2}" width="13" height="13" rx="3"/>`:'';
+ return `<g class="pt ${cls}${st?' st-'+st:''}" data-s="${s}">${g}${ring}<rect x="${x-1}" y="${y-1}" width="11" height="11" fill="transparent"/></g>`}
+document.getElementById('plegend').innerHTML=['c','f','fa','v','r','p'].map(k=>{const kk=k==='fa'?'f':k;const col='var(--muted-foreground,#71717a)';
+ return `<span><svg width="10" height="10">${shape(kk,k==='fa',0.5,0.5,col,'','')}</svg>${k==='fa'?'async 函数':KNAME[kk]}</span>`}).join('')+`<span><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" rx="1.5" fill="var(--muted-foreground,#71717a)" opacity=".38"/></svg>浅色 = 只给同柜设备用</span>`;
+// ---------- render a view
+let V=null,sel=null,cables=[],portPos=new Map();
+const svg=document.getElementById('rack');
+function render(C,selId){
+ V=build(C);const kids=order(V);const n=kids.length;const row=new Map(kids.map((k,i)=>[k.id,i]));
+ const W=Math.max(760,document.body.clientWidth||760);
+ // right tracks: bundles, short ones inside
+ const B=V.bund.map(b=>({...b,ia:row.get(b.a),ib:row.get(b.b)}));B.forEach(b=>{b.lo=Math.min(b.ia,b.ib);b.hi=Math.max(b.ia,b.ib)});
+ const tracks=[];[...B].sort((p,q)=>(p.hi-p.lo)-(q.hi-q.lo)||p.lo-q.lo).forEach(b=>{let t=0;while(tracks[t]&&tracks[t].some(x=>b.lo<=x.hi&&x.lo<=b.hi))t++;(tracks[t]=tracks[t]||[]).push(b);b.t=t});
+ // left trunks
+ const IN=V.jin.map(j=>({...j,hi:Math.max(...[...j.cons.keys()].map(k=>row.get(k)))})).sort((a,b)=>a.hi-b.hi);
+ const OUT=V.jout.map(j=>({...j,lo:Math.min(...[...j.cons.keys()].map(k=>row.get(k)))})).sort((a,b)=>b.lo-a.lo);
+ IN.forEach((j,i)=>j.t=i);OUT.forEach((j,i)=>j.t=IN.length+i);V._in=IN;V._out=OUT;
+ const TERM=5,PAD=8,STEP=12,LABW=176,RAIL=9;
+ const nL=IN.length+OUT.length,PL=Math.max(3,Math.min(5,90/Math.max(1,nL))),PR=Math.max(2.6,Math.min(4.2,190/Math.max(1,tracks.length))),LM=22+nL*PL,RM=22+tracks.length*PR;
+ const jl=j=>j.world?(j.lab==='HTTP'||j.lab==='进程'?'外部 · '+j.lab:j.lab):(isDir(j.lab)?j.lab.split('/').pop()+'/':j.lab.split('/').pop());
+ const jsub=(j,o)=>{const tot=[...j.cons.values()].reduce((a,e)=>a+(o&&j.world?e.files.size:e.syms.size),0);return o&&j.world?tot+' 个文件引用':j.cons.size+' 台 · '+tot+' 口'};
+ const JX0=Math.max(92,LM+10),AV=W-12-JX0;
+ const place=(list,o)=>{const ws=list.map(j=>Math.max(tw(jl(j)),tw(jsub(j,o)))+24);const tot=ws.reduce((a,b)=>a+b,0);
+  if(tot<=AV){let x=JX0;return {st:false,PH:40,xs:ws.map(w=>{const r=x+6;x+=w;return r}),ws}}
+  const s=AV/Math.max(1,list.length);const xs=list.map((_,i)=>JX0+6+i*s);return {st:true,PH:54,xs,ws:xs.map(x=>Math.min(2*s-6,W-12-(x-4)))}};
+ const jInOrd=[...IN].sort((a,b)=>b.t-a.t),jOutOrd=[...OUT].sort((a,b)=>b.t-a.t);
+ const JI=place(jInOrd,false),JO=place(jOutOrd,true),PH=JI.PH,PHb=JO.PH;
+ const x0=LM+RAIL,x1=W-RM-RAIL;const xL=t=>LM-10-t*PL,xR=t=>x1+RAIL+10+t*PR;
+ const perRow=Math.max(8,Math.floor((x1-x0-LABW-10)/STEP));
+ // terminals per device
+ const termR=kids.map(()=>[]),termL=kids.map(()=>[]);
+ B.forEach((b,bi)=>{const x=xR(b.t);termR[b.ia].push({c:'b'+bi,x,dir:b.ib<b.ia?'U':'D'});termR[b.ib].push({c:'b'+bi,x,dir:b.ia<b.ib?'U':'D'})});
+ IN.forEach((j,ji)=>j.cons.forEach((e,k)=>termL[row.get(k)].push({c:'i'+ji+'|'+k,x:xL(j.t),dir:'U'})));
+ OUT.forEach((j,ji)=>j.cons.forEach((e,k)=>termL[row.get(k)].push({c:'o'+ji+'|'+k,x:xL(j.t),dir:'D'})));
+ const sortT=(T,edge)=>{const d=t=>Math.abs(t.x-edge);const U=T.filter(t=>t.dir==='U').sort((a,b)=>d(a)-d(b)),D=T.filter(t=>t.dir==='D').sort((a,b)=>d(b)-d(a));return [...U,...D]};
+ // ports per device
+ kids.forEach(k=>{k.pl=[...k.ports].sort((a,b)=>(b[1].ext-a[1].ext)||(KORD[S[a[0]].k]-KORD[S[b[0]].k])||S[a[0]].n.localeCompare(S[b[0]].n))});
+ // vertical layout
+ const laneTop=PH+10+IN.length*5;let y=laneTop+8;const top=[],hh=[];
+ kids.forEach((k,i)=>{termL[i]=sortT(termL[i],x0);termR[i]=sortT(termR[i],x1);
+  const rows=Math.ceil(k.pl.length/perRow);const h=Math.max(44,2*PAD+Math.max(1,rows)*STEP-3,termL[i].length*TERM+2*PAD,termR[i].length*TERM+2*PAD);
+  top.push(y);hh.push(h);y+=h+7});
+ const yBotLanes=y+4,panelB=yBotLanes+OUT.length*5+8,H=panelB+PHb+2;
+ const ty=new Map();kids.forEach((k,i)=>{const T=termL[i],T2=termR[i];
+  const off=(T)=>top[i]+(hh[i]-(T.length-1)*TERM)/2;T.forEach((t,j)=>ty.set(t.c+'@'+i,off(T)+j*TERM));T2.forEach((t,j)=>ty.set(t.c+'@'+i,off(T2)+j*TERM))});
+ const cst=e=>!e.live?' st-removed':e.add?' st-added':'';
+ let g='';
+ // managers + rails
+ g+=`<rect class="mgr" x="2" y="${PH+4}" width="${LM-6}" height="${panelB-PH-8}" rx="4"/><rect class="mgr" x="${x1+RAIL+4}" y="${PH+4}" width="${RM-8}" height="${panelB-PH-8}" rx="4"/>`;
+ g+=`<rect class="rail" x="${x0-RAIL}" y="${PH+4}" width="${RAIL-2}" height="${panelB-PH-8}" fill="url(#holes)"/><rect class="rail" x="${x1+2}" y="${PH+4}" width="${RAIL-2}" height="${panelB-PH-8}" fill="url(#holes)"/>`;
+ g+=`<rect class="panel" x="2" y="1" width="${W-4}" height="${PH-4}" rx="4"/><text class="panel-t" x="10" y="16">入柜配线架</text><text class="panel-t" x="10" y="29" style="font-weight:400">${IN.length?IN.length+' 路来源':'无'}</text>`;
+ g+=`<rect class="panel" x="2" y="${panelB+1}" width="${W-4}" height="${PHb-4}" rx="4"/><text class="panel-t" x="10" y="${panelB+16}">出柜配线架</text><text class="panel-t" x="10" y="${panelB+29}" style="font-weight:400">${OUT.length?OUT.length+' 路去向':'无'}</text>`;
+ cables=[];let cg='';
+ // inbound
+ jInOrd.forEach((j,pos)=>{const jx=JI.xs[pos],lane=PH+6+pos*5,tx=xL(j.t);const ix=IN.indexOf(j);const col=j.world?'var(--chart-2,#0d9488)':LC[layerOf(j.lab)];
+  const cy=JI.st?PH-13:PH/2-1;
+  g+=`<g class="jack${j.world?' world':''}" data-j="i${ix}"><circle cx="${jx}" cy="${cy}" r="5" stroke="${col}"/>`+(JI.st?`<text x="${jx-4}" y="${pos%2?27:13}" class="mono">${esc(fit(jl(j),JI.ws[pos]))}</text>`:`<text x="${jx+9}" y="${PH/2-3}" class="mono">${esc(fit(jl(j),JI.ws[pos]-22))}</text><text class="n" x="${jx+9}" y="${PH/2+9}">${jsub(j,false)}</text>`)+`</g>`;
+  j.cons.forEach((e,k)=>{const i=row.get(k),yy=ty.get('i'+ix+'|'+k+'@'+i);const id=cables.length;
+   cables.push({kind:'in',j,k,e,ports:e.syms});
+   cg+=`<path class="cb k-in${e.tc&&e.syms.size?' tc':''}${cst(e)}" data-c="${id}" stroke-width="${cw(e.syms.size||1)}" d="${ortho([[jx,cy+5],[jx,lane],[tx,lane],[tx,yy],[x0-1,yy]])}"/>`})});
+ // outbound
+ jOutOrd.forEach((j,pos)=>{const jx=JO.xs[pos],lane=panelB-6-pos*5,tx=xL(j.t);const ix=OUT.indexOf(j);const col=j.world?'var(--chart-3,#d97706)':LC[layerOf(j.lab)];
+  const cy=panelB+(JO.st?13:PHb/2-1);
+  g+=`<g class="jack${j.world?' world':''}" data-j="o${ix}"><circle cx="${jx}" cy="${cy}" r="5" stroke="${col}"/>`+(JO.st?`<text x="${jx-4}" y="${panelB+(pos%2?44:30)}" class="mono">${esc(fit(jl(j),JO.ws[pos]))}</text>`:`<text x="${jx+9}" y="${panelB+PHb/2-3}" class="mono">${esc(fit(jl(j),JO.ws[pos]-22))}</text><text class="n" x="${jx+9}" y="${panelB+PHb/2+9}">${jsub(j,true)}</text>`)+`</g>`;
+  j.cons.forEach((e,k)=>{const i=row.get(k),yy=ty.get('o'+ix+'|'+k+'@'+i);const id=cables.length;
+   cables.push({kind:'out',j,k,e});
+   cg+=`<path class="cb k-out${e.tc&&e.syms.size?' tc':''}${cst(e)}" data-c="${id}" stroke-width="${cw(e.syms.size||e.files.size)}" d="${ortho([[x0-1,yy],[tx,yy],[tx,lane],[jx,lane],[jx,cy-5]])}"/>`})});
+ // internal
+ B.forEach((b,bi)=>{const ya=ty.get('b'+bi+'@'+b.ia),yb=ty.get('b'+bi+'@'+b.ib),tx=xR(b.t);const id=cables.length;const rev=b.live&&b.ib<b.ia;
+  cables.push({kind:'int',b,ports:b.syms,rev});
+  cg+=`<path class="cb k-int${rev?' rev':''}${b.tc?' tc':''}${cst(b)}" data-c="${id}" stroke-width="${cw(b.syms.size)}" d="${ortho([[x1+1,ya],[tx,ya],[tx,yb],[x1+1,yb]])}"/>`});
+ // devices
+ portPos=new Map();let dg='';
+ kids.forEach((k,i)=>{const yt=top[i],h=hh[i],col=LC[layerOf(k.id)];
+  const ext=k.pl.filter(p=>p[1].ext).length;
+  const meta=k.dir?`${k.nf} 个文件 · ${fmt(k.loc)} 行`:`${fmt(k.loc)} 行`;
+  const pm=k.pl.length?`对外 ${k.pl.length} 口${C===WORLD?'':` · 柜外用 ${ext}`}`:'无对外接口';
+  const dst=DIFF&&!k.dir&&k.st?' st-'+k.st:'';
+  const dtag=!DIFF?'':k.dir?[k.fa?`+${k.fa}`:'',k.fr?`−${k.fr}`:'',k.fc?`~${k.fc}`:''].filter(Boolean).join(' '):(STN[k.st]||'');
+  dg+=`<g class="dev${selId===k.id?' sel':''}${dst}" data-d="${esc(k.id)}"><rect class="box" x="${x0}" y="${yt}" width="${x1-x0}" height="${h}" rx="3"/><rect x="${x0}" y="${yt}" width="4" height="${h}" rx="1.5" fill="${col}"/>`;
+  dg+=`<text class="nm mono" x="${x0+12}" y="${yt+17}">${esc(fit(nameOf(k.id),LABW-24))}</text><text class="mt" x="${x0+12}" y="${yt+31}">${meta}</text><text class="mt" x="${x0+12}" y="${yt+43}">${pm}</text>`;
+  if(k.dir&&C!==WORLD)dg+=`<text class="go" x="${x0+LABW-14}" y="${yt+17}" text-anchor="end">进入 ›</text>`;
+  if(dtag)dg+=`<text class="tg${k.fa||k.st==='added'?' added':''}" x="${x0+LABW-14}" y="${yt+(k.dir&&C!==WORLD?31:17)}" text-anchor="end">${dtag}</text>`;
+  if(!k.pl.length)dg+=`<text class="empty" x="${x0+LABW}" y="${yt+h/2+4}">—</text>`;
+  k.pl.forEach(([s,e],pi)=>{const px=x0+LABW+(pi%perRow)*STEP,py=yt+PAD+Math.floor(pi/perRow)*STEP;portPos.set(s,{x:px,y:py});
+   dg+=shape(S[s].k,S[s].a,px,py,LC[layerOf(F[S[s].f].p)],e.ext?'':'int',s,DIFF?S[s].st:'')});
+  dg+='</g>'});
+ // hit areas for cables (on top)
+ const hits=cg.replace(/class="cb [^"]*"/g,'class="hit"').replace(/ stroke-width="[^"]*"/g,'');
+ svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=`<defs><marker id="a-int" viewBox="0 0 7 7" refX="7" refY="3.5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.4L7,3.5L0,6.6Z" fill="var(--cab-int,#64748b)"/></marker><marker id="d-int" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="4" markerHeight="4" markerUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="var(--cab-int,#64748b)"/></marker><marker id="a-rev" viewBox="0 0 7 7" refX="7" refY="3.5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.4L7,3.5L0,6.6Z" fill="var(--destructive,#dc2626)"/></marker><marker id="d-rev" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="4" markerHeight="4" markerUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="var(--destructive,#dc2626)"/></marker><marker id="a-in" viewBox="0 0 7 7" refX="7" refY="3.5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.4L7,3.5L0,6.6Z" fill="var(--chart-2,#0d9488)"/></marker><marker id="d-in" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="4" markerHeight="4" markerUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="var(--chart-2,#0d9488)"/></marker><marker id="a-out" viewBox="0 0 7 7" refX="7" refY="3.5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.4L7,3.5L0,6.6Z" fill="var(--chart-3,#d97706)"/></marker><marker id="d-out" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="4" markerHeight="4" markerUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="var(--chart-3,#d97706)"/></marker><marker id="a-add" viewBox="0 0 7 7" refX="7" refY="3.5" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.4L7,3.5L0,6.6Z" fill="var(--diff-add,#16a34a)"/></marker><marker id="d-add" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="4" markerHeight="4" markerUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="var(--diff-add,#16a34a)"/></marker><pattern id="holes" width="7" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="10" fill="var(--muted,#f4f4f5)"/><circle cx="3.5" cy="5" r="1.4" fill="var(--border,#d4d4d8)"/></pattern></defs>${g}<g>${cg}</g>${dg}<g>${hits}</g>`;
+ svg.classList.remove('focus');
+ // header
+ crumb(C);const rev=cables.filter(c=>c.rev).length;
+ document.getElementById('vstat').innerHTML=C===WORLD?`把整个项目看成一台设备：它对外开放 <b>${kids[0].pl.length}</b> 个入口，依赖 <b>${new Set(R.tp.map(t=>t[1])).size}</b> 个第三方库。`:
+  `<b>${n}</b> 台设备 · 柜内跳线 <b>${B.length}</b> 束${rev?`（逆向 <b style="color:var(--destructive,#dc2626)">${rev}</b>）`:''} · 入柜 <b>${IN.length}</b> 路 · 出柜 <b>${OUT.length}</b> 路`+
+  (!DIFF?'':V.kept===-1&&only?' · <b>这一层没有变动</b>，显示全部':only?` · 只看变动：显示 ${V.kept} / ${V.all} 台`:'');
+ closePanel();
+ if(selId&&!isDir(selId)){selectDev(selId);const el=svg.querySelector(`.dev[data-d="${CSS.escape(selId)}"]`);if(el){const r=el.getBoundingClientRect();try{el.scrollIntoView({block:'center'})}catch(_){}openPanel(()=>filePanel(selId),{x:r.left+scrollX+60,y:r.top+scrollY+30})}}}
+function crumb(C){const chain=[];let c=C;while(true){chain.unshift(c);if(c===WORLD)break;c=parentOf(c)}
+ document.getElementById('crumb').innerHTML=chain.map((c,i)=>`<a class="${i===chain.length-1?'cur':''}" data-nav="${esc(c)}">${c===WORLD?'世界':c===PROJ?(R.pkg||'package'):esc(c.split('/').pop())}</a>`).join('<span>›</span>')}
+// ---------- detail of one file
+// ---------- interaction
+const tip=document.getElementById('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-6)x=e.clientX-w-14;tip.style.left=Math.max(4,x)+'px';tip.style.top=(e.clientY+16)+'px'}
+function focus(cs,ps,ds){svg.classList.add('focus');svg.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));
+ cs.forEach(c=>svg.querySelector(`.cb[data-c="${c}"]`)?.classList.add('hl'));
+ ps.forEach(s=>svg.querySelector(`.pt[data-s="${s}"]`)?.classList.add('hl'));
+ ds.forEach(d=>svg.querySelector(`.dev[data-d="${CSS.escape(d)}"]`)?.classList.add('hl'))}
+function unfocus(){svg.classList.remove('focus');svg.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'))}
+const symList=set=>{const a=[...set].map(s=>S[s].n);return a.slice(0,14).map(esc).join(' · ')+(a.length>14?` …共 ${a.length} 个`:'')};
+svg.addEventListener('mousemove',e=>{
+ const h=e.target.closest('.hit'),p=e.target.closest('.pt'),d=e.target.closest('.dev'),j=e.target.closest('.jack');
+ if(h){const c=cables[+h.dataset.c];
+  const dd=x=>DIFF&&(x.add||x.rem)?`${x.add?`新增 ${x.add} `:''}${x.rem?`删除 ${x.rem} `:''}· `:'';
+  if(c.kind==='int'){focus([+h.dataset.c],c.ports,[c.b.a,c.b.b]);showTip(e,`<div class="h mono">${esc(nameOf(c.b.a))} → ${esc(nameOf(c.b.b))}</div><div class="d">${dd(c.b)}${c.rev?'<b style="color:var(--destructive,#dc2626)">逆向</b> · ':''}${c.b.tc?'仅类型引用 · ':''}用到 ${c.ports.size} 个接口</div><div class="mono">${symList(c.ports)}</div>`)}
+  else if(c.kind==='in'){focus([+h.dataset.c],c.e.syms,[c.k]);showTip(e,`<div class="h mono">${esc(c.j.lab)} → ${esc(nameOf(c.k))}</div><div class="d">入柜 · ${c.e.syms.size} 个接口${c.e.files.size?` · 来自 ${c.e.files.size} 个文件`:''}</div><div class="mono">${symList(c.e.syms)}</div>`)}
+  else{focus([+h.dataset.c],[],[c.k]);showTip(e,`<div class="h mono">${esc(nameOf(c.k))} → ${esc(c.j.lab)}</div><div class="d">出柜 · ${c.e.syms.size?`用到 ${c.e.syms.size} 个接口`:`${c.e.files.size} 个文件引用`}</div><div class="mono">${c.e.syms.size?symList(c.e.syms):''}</div>`)}
+  return}
+ if(p&&p.dataset.s!==''){const s=+p.dataset.s,x=S[s],k=d?.dataset.d;const cs=[];cables.forEach((c,i)=>{if((c.ports&&c.ports.has(s))||(c.kind==='in'&&c.e.syms.has(s)))cs.push(i)});
+  const ds=new Set([k]);cs.forEach(i=>{const c=cables[i];if(c.kind==='int')ds.add(c.b.a)});focus(cs,[s],[...ds]);
+  const kk=V.kids.find(q=>q.id===k),pe=kk&&kk.ports.get(s);
+  showTip(e,`<div class="h mono">${esc(x.k==='r'?x.n:x.n+(x.k==='f'?'()':''))}</div><div class="d">${KNAME[x.k]}${x.a?' · async':''} · <span class="mono">${esc(F[x.f].p)}:${x.l}</span></div><div class="d">${pe?[pe.users.size?`被 ${pe.users.size} 个文件引用`:'',pe.world?'对外部 '+esc(pe.world)+' 开放':'',pe.ext?'':'只给同柜设备用'].filter(Boolean).join(' · '):''}</div>${x.m.length?`<div class="d">公开方法 ${x.m.length} 个</div>`:''}`);return}
+ if(j){const t=j.dataset.j[0],J=jackOf(j.dataset.j);const ids=[];cables.forEach((c,i)=>{if(c.j===J)ids.push(i)});
+  focus(ids,t==='i'?ids.flatMap(i=>[...cables[i].e.syms]):[],ids.map(i=>cables[i].k));
+  showTip(e,`<div class="h mono">${esc(J.lab)}</div><div class="d">${t==='i'?'从这里接入本柜':'本柜从这里接出'} · ${J.cons.size} 台设备 · ${[...J.cons.values()].reduce((a,e)=>a+(e.syms.size||e.files.size),0)} ${J.world&&t==='o'?'个文件引用':'个接口'}</div>${J.world?'':'<div class="d">点击跳到这个机柜</div>'}`);return}
+ if(d){const id=d.dataset.d;const cs=[];cables.forEach((c,i)=>{if((c.kind==='int'&&(c.b.a===id||c.b.b===id))||(c.k===id))cs.push(i)});
+  const ds=new Set([id]);cs.forEach(i=>{const c=cables[i];if(c.kind==='int'){ds.add(c.b.a);ds.add(c.b.b)}});focus(cs,[],[...ds]);tip.style.display='none';return}
+ unfocus();tip.style.display='none'});
+svg.addEventListener('mouseleave',()=>{unfocus();tip.style.display='none'});
+const jackOf=k=>(k[0]==='i'?V._in:V._out)[+k.slice(1)];
+function nav(C,selId){render(C,selId);tip.style.display='none'}
+const SRC={root:'__ROOT__',web:'__WEB__',rel:'__REL__'};
+if(!SRC.web){const o=document.querySelector('#opener option[value=web]');if(o)o.remove()}
+let opener='pycharm';try{opener=localStorage.getItem('rack-opener')||'pycharm'}catch(e){}
+if(!SRC.web&&opener==='web')opener='pycharm';
+const srcUrl=(p,l)=>{const abs=SRC.root+'/'+p;return opener==='pycharm'?`pycharm://open?file=${encodeURIComponent(abs)}&line=${l}`:opener==='vscode'?`vscode://file${encodeURI(abs)}:${l}`:`${SRC.web}/${p}#L${l}`};
+function src(p,l,label,copy=true){l=l||1;return `<a class="src" href="${esc(srcUrl(p,l))}"${opener==='web'?' target="_blank" rel="noopener"':''} title="打开 ${esc(p)}:${l}">${label??esc(p)+'<small>:'+l+'</small>'}</a>`+(copy?`<button class="cp" data-copy="${esc(SRC.rel+p)}:${l}" title="复制 路径:行号">⧉</button>`:'')}
+const USES=new Map();R.edges.forEach(([cf,s,tc,l,st])=>{if(!USES.has(s))USES.set(s,[]);USES.get(s).push([cf,l,st||''])});
+const stTag=st=>DIFF&&st?`<span class="tag st-${st}">${STN[st]}</span>`:'';
+const WORLDOF=new Map(R.ext.map(([s,l])=>[s,l]));
+const TPL=new Map(R.tp.map(([cf,pk,l])=>[cf+'|'+pk,l]));
+const symLabel=x=>x.k==='r'?`${esc(x.n)}<small> ${esc(x.h||'')}()</small>`:esc(x.n)+(x.k==='f'?'()':'');
+const symIcon=x=>`<svg width="10" height="10" style="vertical-align:-1px;margin-right:5px">${shape(x.k,x.a,.5,.5,LC[layerOf(F[x.f].p)],'','')}</svg>`;
+const useLinks=(us,max=10)=>us.slice(0,max).map(([cf,l,st])=>src(F[cf].p,l,esc(F[cf].p)+'<small>:'+l+'</small>',false)+stTag(st)).join('<span class="sep">，</span>')+(us.length>max?` …另 ${us.length-max} 处`:'');
+const methods=x=>x.m.length?`<div class="ms mono">公开方法 ${x.m.length}：${esc(x.m.slice(0,24).join(' · '))}${x.m.length>24?' …':''}</div>`:'';
+const det=document.getElementById('det');let panelFn=null,anchor={x:0,y:0};
+function openPanel(fn,at){panelFn=fn;if(at)anchor=at;det.innerHTML=`<div class="det"><button class="x" title="关闭（Esc）">×</button>${fn()}</div>`;det.style.display='block';
+ const W=document.documentElement.clientWidth,w=Math.min(660,W-4);det.style.width=w+'px';det.style.left=Math.max(0,Math.min(anchor.x-40,W-w-2))+'px';
+ const h=det.offsetHeight,lim=svg.getBoundingClientRect().bottom+scrollY+40;let top=anchor.y+14;if(top+h>lim&&anchor.y-h-14>0)top=anchor.y-h-14;det.style.top=top+'px'}
+function closePanel(){det.style.display='none';det.innerHTML='';panelFn=null;sel=null;svg.querySelectorAll('.dev.sel').forEach(e=>e.classList.remove('sel'))}
+function selectDev(id){sel=id;svg.querySelectorAll('.dev.sel').forEach(e=>e.classList.remove('sel'));svg.querySelector(`.dev[data-d="${CSS.escape(id)}"]`)?.classList.add('sel')}
+function filePanel(id){const fi=F.findIndex(f=>f.p===id);
+ const list=S.map((_,i)=>i).filter(s=>S[s].f===fi).sort((a,b)=>KORD[S[a].k]-KORD[S[b].k]||S[a].l-S[b].l);
+ const rows=list.map(s=>{const x=S[s],u=(USES.get(s)||[]).filter(([cf])=>cf!==fi);
+  const who=(WORLDOF.has(s)?[`<b>外部 · ${esc(WORLDOF.get(s))}</b>`]:[]).concat(u.slice(0,8).map(([cf,l])=>`<a data-goto="${esc(F[cf].p)}" title="在机架里定位">${esc(F[cf].p)}</a>${src(F[cf].p,l,'↗',false)}`));
+  return `<div class="n mono">${symIcon(x)}${src(id,x.l,symLabel(x),false)}${x.a?'<span class="tag">async</span>':''}${stTag(x.st)}</div><div class="u">${u.length?u.length+' 处：':''}${who.join('<span class="sep">，</span>')}${u.length>8?` …另 ${u.length-8} 处`:''}</div>${methods(x)}`}).join('');
+ return `<h3 class="mono">${esc(id)}${stTag(F[fi].st)}</h3><div class="meta">${fmt(F[fi].loc)} 行 · 对外接口 ${list.length} 个 · ${src(id,1,'打开文件')}</div>${list.length?`<div class="pl">${rows}</div>`:'<div class="meta">没有被其他文件引用的顶层符号。</div>'}`}
+function symPanel(s){const x=S[s],p=F[x.f].p,u=USES.get(s)||[];
+ return `<h3 class="mono">${symIcon(x)}${symLabel(x)}${stTag(x.st)}</h3><div class="meta">${KNAME[x.k]}${x.a?' · async':''} · 定义 ${src(p,x.l)}</div>${methods(x)}
+  <div class="pl1">${WORLDOF.has(s)?`<div><b>外部 · ${esc(WORLDOF.get(s))}</b> 直接调用</div>`:''}${u.length?`<div class="meta" style="margin:8px 0 4px">被 ${u.length} 个文件引用（点击跳到引用处）</div><div class="ul">${u.map(([cf,l,st])=>`<div>${src(F[cf].p,l)}${stTag(st)}<a class="loc" data-goto="${esc(F[cf].p)}" title="在机架里定位">定位</a></div>`).join('')}</div>`:''}</div>`}
+function cablePanel(c){let title,syms=[],inA=()=>true,extra='';
+ if(c.kind==='int'){title=`${nameOf(c.b.a)} → ${nameOf(c.b.b)}`;syms=[...c.ports];inA=cf=>child(V.C,F[cf].p)===c.b.a;extra=(c.rev?'<b style="color:var(--destructive,#dc2626)">逆向</b> · ':'')+(c.b.tc?'仅类型引用 · ':'')}
+ else if(c.kind==='in'){title=`${c.j.lab} → ${nameOf(c.k)}`;syms=[...c.e.syms];inA=cf=>c.e.files.has(cf);extra='入柜 · '}
+ else{title=`${nameOf(c.k)} → ${c.j.lab}`;syms=[...c.e.syms];inA=cf=>child(V.C,F[cf].p)===c.k;extra='出柜 · '}
+ let body;
+ if(c.kind==='out'&&c.j.world){const fs=[...c.e.files].map(cf=>{const pk=R.tp.find(t=>t[0]===cf&&(t[1]===c.j.lab))?.[1]||R.tp.find(t=>t[0]===cf)[1];return [cf,TPL.get(cf+'|'+pk)||1]});
+  body=`<div class="meta">${fs.length} 个文件 import 了它</div><div class="ul">${fs.map(([cf,l])=>`<div>${src(F[cf].p,l)}</div>`).join('')}</div>`}
+ else body=`<div class="pl">${syms.sort((a,b)=>S[a].n.localeCompare(S[b].n)).map(s=>{const x=S[s],u=(USES.get(s)||[]).filter(([cf])=>inA(cf));
+  return `<div class="n mono">${symIcon(x)}${src(F[x.f].p,x.l,symLabel(x),false)}<small>定义</small>${stTag(x.st)}</div><div class="u">${c.j&&c.j.world&&c.kind==='in'?'<b>外部 · '+esc(c.j.lab)+'</b>':useLinks(u)}</div>`}).join('')}</div>`;
+ return `<h3 class="mono">${esc(title)}</h3><div class="meta">${extra}${syms.length?syms.length+' 个接口 · 左列点名字跳到定义，右列跳到引用处':''}</div>${body}`}
+function copyText(t,btn){const done=()=>{btn.textContent='✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent='⧉';btn.classList.remove('ok')},1200)};
+ const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove();if(!btn.classList.contains('ok')){const i=document.createElement('input');i.value=t;i.readOnly=true;i.className='mono';i.style.cssText='font-size:11px;margin-left:4px;width:'+Math.min(420,t.length*7+16)+'px';btn.after(i);i.select()}};
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,fb);else fb()}
+det.addEventListener('click',e=>{const cp=e.target.closest('.cp');if(cp){copyText(cp.dataset.copy,cp);return}
+ if(e.target.closest('.x')){closePanel();return}
+ const a=e.target.closest('[data-goto]');if(a){const p=a.dataset.goto;nav(parentOf(p),p)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+document.getElementById('opener').value=opener;
+document.getElementById('opener').addEventListener('change',e=>{opener=e.target.value;try{localStorage.setItem('rack-opener',opener)}catch(_){}if(panelFn)openPanel(panelFn)});
+svg.addEventListener('click',e=>{const at={x:e.pageX,y:e.pageY};
+ const h=e.target.closest('.hit');if(h){openPanel(()=>cablePanel(cables[+h.dataset.c]),at);return}
+ const pt=e.target.closest('.pt');if(pt&&pt.dataset.s!==''){openPanel(()=>symPanel(+pt.dataset.s),at);return}
+ const j=e.target.closest('.jack');if(j){if(!j.classList.contains('world')){const p=jackOf(j.dataset.j).lab;if(isDir(p))nav(p);else nav(parentOf(p),p)}return}
+ const d=e.target.closest('.dev');if(d){const id=d.dataset.d;if(isDir(id))nav(id);else if(sel===id)closePanel();else{selectDev(id);openPanel(()=>filePanel(id),at)}}});
+
+function dsum(){if(!DIFF)return;const A=DIFF.summary,c=A.counts,el=document.getElementById('dsum');el.style.display='block';
+ const go=p=>`<a data-goto="${esc(p)}">${esc(p)}</a>`,list=(xs,f,max=12)=>xs.slice(0,max).map(f).join('，')+(xs.length>max?` …共 ${xs.length} 个`:'');
+ const g=[];
+ g.push(`<h2>改动对比 <span class="mono">${esc(DIFF.base)} → ${esc(DIFF.head)}</span></h2>`);
+ g.push(A.wiring_changed?`<div><span class="k">接线</span>设备 +${c.files_added} −${c.files_removed} · 端口 +${c.ports_added} −${c.ports_removed} · 跳线 +${c.wires_added} −${c.wires_removed} · 入口 +${c.entries_added} −${c.entries_removed} · 第三方引用 +${c.third_party_added} −${c.third_party_removed}</div>`:'<div><b>接线没变</b>：没有新增或删除任何设备、端口、跳线、入口和第三方包。</div>');
+ if(A.new_cycles.length)g.push(`<div class="grp"><span class="cyc">新出现的运行时循环</span> ${A.new_cycles.map(m=>m.map(go).join(' ⇄ ')).join('；')}</div>`);
+ if(A.gone_cycles.length)g.push(`<div class="grp"><span class="k">消失的循环</span>${A.gone_cycles.map(m=>m.map(esc).join(' ⇄ ')).join('；')}</div>`);
+ const KT={new_pair:'<span class="cyc">新方向</span> ',new_dir:'新目录 ','':''};
+ if(A.cross_dir_wires.length)g.push(`<div class="grp"><span class="k">新增的跨目录跳线（「新方向」要对照分层约定判断）</span>${list(A.cross_dir_wires,x=>`${KT[x.kind]}<span class="mono">${esc(x.src)} → ${esc(x.dst)}</span>（${x.n} 条，如 ${esc(x.examples[0])}）`,8)}</div>`);
+ if(A.new_files.length)g.push(`<div class="grp"><span class="add">新文件</span> ${list(A.new_files,go)}</div>`);
+ if(A.changed_files&&A.changed_files.length)g.push(`<div class="grp"><span class="k">内容改了的文件</span>${list(A.changed_files,go)}</div>`);
+ if(R.skipped&&R.skipped.length)g.push(`<div class="grp"><span class="cyc">读不了、没算进来的文件</span> ${R.skipped.map(esc).join('；')}</div>`);
+ if(A.removed_files.length)g.push(`<div class="grp"><span class="k">删除的文件</span>${list(A.removed_files,esc)}</div>`);
+ if(A.new_classes.length)g.push(`<div class="grp"><span class="k">新的类型定义</span>${list(A.new_classes,([p,n])=>`${go(p)}<span class="mono">:${esc(n)}</span>`)}</div>`);
+ if(A.new_third_party.length)g.push(`<div class="grp"><span class="k">新的第三方包</span>${list(A.new_third_party,([p])=>`<span class="mono">${esc(p)}</span>`)}</div>`);
+ if(A.ports_changed.length)g.push(`<div class="grp"><span class="k">定义改动的端口 ${A.ports_changed.length} 个，没改但用到它们的文件</span>${A.related.length?list(A.related,go):'无'}</div>`);
+ el.innerHTML=g.join('');
+ el.addEventListener('click',e=>{const a=e.target.closest('[data-goto]');if(!a)return;const p=a.dataset.goto;if(FSET.has(p))nav(parentOf(p),p);else nav(p)});
+ const dl=document.getElementById('dlegend');dl.style.display='flex';
+ dl.innerHTML=`<span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--diff-add,#16a34a)" stroke-width="2"/></svg>新增的跳线</span><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--muted-foreground,#a1a1aa)" stroke-width="2" stroke-dasharray="2 3"/></svg>删除的跳线（虚影）</span><span><svg width="13" height="13"><rect x="1" y="1" width="11" height="11" rx="3" fill="none" stroke="var(--diff-add,#16a34a)" stroke-width="1.3"/></svg>新增的端口</span><span><svg width="13" height="13"><rect x="1" y="1" width="11" height="11" rx="3" fill="none" stroke="var(--foreground,#171717)" stroke-width="1.3" stroke-dasharray="2 1.5"/></svg>定义改动的端口</span><span>文件右上角：新增 / 删除 / 改动；目录：+新增 −删除 ~改动 的文件数</span>`;
+ const ow=document.getElementById('onlyw'),cb=document.getElementById('only');ow.style.display='';cb.checked=only;
+ cb.addEventListener('change',()=>{only=cb.checked;nav(V?V.C:PROJ)})}
+dsum();
+document.getElementById('crumb').addEventListener('click',e=>{const a=e.target.closest('[data-nav]');if(a&&!a.classList.contains('cur'))nav(a.dataset.nav)});
+nav(new URLSearchParams(location.search).get('v')||PROJ);
+</script></body></html>

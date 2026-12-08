@@ -1,6 +1,6 @@
 ---
 name: xiaobai
-description: 面向开发者的 AI 协作开发规范:降低开发者理解 AI 产出的负担、保持对系统的掌控,并规范 AI 的开发管线,让它没有人全程指导也能稳定交付。凡是会改变软件行为的请求(新功能、改行为、修 bug、"直接改一下")都走开发管线:意图-规格-方案-实现-自测-交付,按任务定逐段/里程碑/交付三档把关,单向门与新模式任何档位都停,完成必须附可复查的证据。从零做新项目→项目初始化;写或整理 README、AGENTS.md、CHANGELOG、docs/→项目文档;交叉 review、结对编程、让 Codex/Gemini 看看→结对开发;查过度设计、炫技、另起炉灶(已有的模式和管线不用另做一套)→复杂度警察;模拟用户试用→用户视角验证。汇报做完的工作→快问快答;看懂 diff/PR/代码→讲解页;展示数据与结构→汇报页;集中把关、批注、决策、看进展→工作台;请求含糊→逐问澄清;检验理解→测验;带开发者做 AI 做不了的手动操作→分步指导。Use for any request that changes software behavior (gated intent→spec→plan→build→verify→handoff loop with per-task autonomy levels), new-project kickoff, project docs, cross-agent review, over-engineering and reinvented-pattern review, simulated-user validation, explaining diffs, reporting results, and collecting decisions on a local workbench.
+description: 面向开发者的 AI 协作开发规范:降低开发者理解 AI 产出的负担、保持对系统的掌控,并规范 AI 的开发管线,让它没有人全程指导也能稳定交付。凡是会改变软件行为的请求(新功能、改行为、修 bug、"直接改一下")都走开发管线:意图-规格-方案-实现-自测-交付,按任务定逐段/里程碑/交付三档把关,单向门与新模式任何档位都停,完成必须附可复查的证据。从零做新项目→项目初始化;写或整理 README、AGENTS.md、CHANGELOG、docs/→项目文档;交叉 review、结对编程、让 Codex/Gemini 看看→结对开发;查过度设计、炫技、另起炉灶(已有的模式和管线不用另做一套)→复杂度警察;模拟用户试用→用户视角验证。汇报做完的工作→快问快答;看懂 diff/PR/代码→讲解页;看模块结构与依赖、画机柜图、看一次改动改了哪些接线→机柜图;展示数据与结构→汇报页;集中把关、批注、决策、看进展→工作台;请求含糊→逐问澄清;检验理解→测验;带开发者做 AI 做不了的手动操作→分步指导。Use for any request that changes software behavior (gated intent→spec→plan→build→verify→handoff loop with per-task autonomy levels), new-project kickoff, project docs, cross-agent review, over-engineering and reinvented-pattern review, simulated-user validation, explaining diffs, computed module-structure and diff wiring diagrams (rack diagrams), reporting results, and collecting decisions on a local workbench.
 ---
 
 # 小白:看得懂、管得住的 AI 开发
@@ -23,7 +23,7 @@ xiaobai
 ├─ 管线组件:让 AI 稳定
 │    结对开发 · 复杂度警察 · 用户视角验证 · 项目文档
 └─ 理解与决策组件:减轻人的负担
-     工作台 · 快问快答 · 讲解页 · 汇报页 · 逐问澄清 · 测验 · 分步指导
+     工作台 · 快问快答 · 讲解页 · 汇报页 · 机柜图 · 逐问澄清 · 测验 · 分步指导
 ```
 
 改代码的事走主干,主干在各环节调用组件;组件也可以单独用,比如只讲一个 PR、只整理 README。
@@ -92,6 +92,7 @@ xiaobai
 | 快问快答 | 你**替开发者完成了**工作要汇报;所有其他子技能收尾的默认方式 | 开发者明确要完整报告 | [references/qa/README.md](references/qa/README.md) |
 | 讲解页 | 开发者要接手或评审不熟的代码(diff、PR、分支、模块);把关时理解视图讲不清的设计逻辑 | 系统全景架构(→汇报页);一般汇报 | [references/explain-code/README.md](references/explain-code/README.md) |
 | 汇报页 | 汇报或展示的内容里有数据对比、结构关系、流程、前后变化;系统架构全景(推荐 archify,见「SKILL 推荐」);把关时理解视图表达不了的内容 | 几句话能说清;讲解一次代码变更(→讲解页) | [references/html-report/README.md](references/html-report/README.md) |
+| 机柜图 | 要看模块结构、依赖、分层、谁在用某个文件;开发循环自测时核对新概念清单、里程碑与逐段档交付时画 diff 的接线变化;汇报页、讲解页要一张可信的结构图。脚本从源码算出来,可当证据 | 运行时流程与调用时序(→讲解页、archify);讲设计意图(→汇报页);缺 Python 3.11+ | [references/code-rack/README.md](references/code-rack/README.md) |
 | 逐问澄清 | 请求含糊到不问清就得靠猜;开发循环的意图环节 | 歧义小,给默认假设让开发者否决即可 | [references/clarify/README.md](references/clarify/README.md) |
 | 测验 | 后续操作依赖开发者真的懂了(要接手维护、要拍单向门);讲解页页尾 | 开发者只想快速拿结果 | [references/quiz/README.md](references/quiz/README.md) |
 | 分步指导 | 开发者要亲自完成 AI 做不了的手动操作:去控制台申请密钥、配置第三方服务、在本机授权或装要图形界面的软件 | AI 自己能做的事;想看懂代码(→讲解页);你替开发者做完了(→快问快答) | [references/step-guide/README.md](references/step-guide/README.md) |
@@ -107,6 +108,7 @@ xiaobai
 - 开发循环启用了结对开发时,方案与实现环节用它;启用了用户视角验证时,自测环节对面向最终用户的交付物用它。
 - 开发循环的把关点在工作台上做:先放理解视图,再放裁决点、场景确认和产物原文,实现与自测往工作台记进展;理解视图讲不清的,由汇报页、讲解页做成自由块嵌进工作台让开发者批注。
 - 结对开发的升级上报、用户视角验证的反馈,都用汇报页承载全貌、快问快答引导。
+- 开发循环自测时用机柜图的 diff 摘要核对新概念清单(没申报的新文件、新类型、新依赖由它核出,交付档据此决定复杂度警察出不出警);里程碑与逐段档交付时,diff 机柜图喂给改动地图和 diff 分诊,页面作为自由块嵌进工作台。汇报页、讲解页讲结构时也嵌它。
 - 讲解页页尾嵌测验;快问快答聊到"这段代码怎么回事"时提议讲解页。
 - 项目初始化的愿景与 MVP 阶段用逐问澄清;MVP 构建阶段把 backlog 逐项交给开发循环,验收阶段用用户视角验证。
 - 项目文档在项目初始化的工程约定阶段建 README 和 AGENTS.md,在开发循环交付、项目初始化验收时把过程产物里仍然成立的结论沉淀进 `docs/`;体检与瘦身的归类结果放工作台上逐条确认。

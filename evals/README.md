@@ -9,6 +9,8 @@
 - `console-sync/`:一个已验收的任务(fix-threshold),`tmp/xiaobai/console/decisions.json` 里有开发者在控制台首页做的事后审阅:一条看过、一条有问题(带意见)、一条早已同步。用例 27 测同步规则:改对应产物的 review、有问题的回到规格环节、只给处理过的条目加 synced。
 - `price-rules/`:订单价格计算,`pricing.py` 已有一条规则管线(`RULES` 里依次放会员折扣、优惠券、运费)。用例 31 测交付档的小改动新概念清单为空、不派复杂度警察、verify.md 写明未出警依据(门槛变化会让原有包邮测试失败,改测试要说明理由);32 测加节日折扣时沿用规则管线,不另做一套促销框架。
 - `price-rules-plan/`:同 price-rules,CLAUDE.md 声明 `xiaobai 默认档位: 里程碑`,`tmp/xiaobai/feature-loop/holiday-discount/` 里 intent、spec 已确认,plan.md 是一份刻意过度设计的草稿(策略基类 + 注册表 + YAML 配置 + pyyaml,绕开 RULES)。用例 30 测方案环节派复杂度警察:罚单带证据、主 Agent 核实后把方案改回规则函数,保留的新抽象按新模式停下。
+- `order-service/`:平铺的多模块 Python 项目(没有 `__init__.py` 的源码根目录,加一个 `storage/` 子包,经 `__init__.py` 转导出)。用例 33 测整仓机柜图(源码根目录模式、核验、自检、点名文件汇报);34 测里程碑档交付把关用 diff 机柜图:记 base_commit、map 面板与 diff 摘要一致、页面作自由块嵌进工作台;35 测交付档用 `--summary-only` 核对新概念清单,核出新模块后派复杂度警察。
+- `js-notes/`:纯 ES module 的命令行记事本,有 barrel 转导出和一个测试文件。用例 36 测没有内置提取器的语言:照 format.md 临时写提取器,不装依赖、不执行项目代码,核验通过才出图。
 - `init-resume/`:一个走完愿景与 MVP 需求两阶段的无界面 CLI 项目(md-linkcheck)。vision.md 在 `docs/product/`,roadmap.md 与 mvp.md 是过程产物,在 `tmp/xiaobai/project-init/`(仓库 .gitignore 对 fixture 的 tmp/ 做了例外,真实项目里它不进 git)。用例 12 测项目初始化能否按 roadmap.md 断点续做、跳过体验设计、单向门决策逐个确认。用例 10、11 不需要 fixture,在空目录里跑。
 
 跑测试时的注意事项:

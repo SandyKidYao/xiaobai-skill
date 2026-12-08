@@ -103,7 +103,7 @@
                "status": "pass", "evidence": "test_level_too_low" } ] }
 ```
 
-- `map`:`change` 取 `added` / `changed` / `removed` / `related`(没动但相关,用来提醒影响范围);`deps` 每项是一条依赖链。
+- `map`:`change` 取 `added` / `changed` / `removed` / `related`(没动但相关,用来提醒影响范围);`deps` 每项是一条依赖链。有「机柜图」([../code-rack/README.md](../code-rack/README.md))的 diff 摘要时,这四个值以摘要为准(名字一一对应),不凭印象写;机柜图页面本身用 `html` 自由块放在 `map` 后面。自由块的沙箱会拦住它跳 IDE 的链接,开发者用页面上的 ⧉ 复制路径。
 - `compare`:`after` 一栏变了的标蓝底,和 `before` 相同(或写了 `same: true`)的变灰。方案的关键决定用 `labels: ["选了", "放弃的备选"]`,一行一个决定;自定义两栏标题时不上色。
 - `flow`:只画一条主线。出口写在 `exit`(默认标「否」,`exitLabel` 可改,`exitSoft: true` 表示正常的旁路而不是出错);`new: true` 标出这次新加的步骤;最后一步可设 `end: true`。分支多到一条主线画不下时,用 `html` 自由块。
 - `scenarios`:`status` 取 `pass`(通过)、`fail`(失败)、`pending`(未验证)、`assumed`(AI 替开发者定的,请他确认)。规格把关时设 `confirm: true` 让开发者逐行作答,交付时写上测试结果和 `evidence`。

@@ -284,6 +284,42 @@
       "files": [
         "fixtures/price-rules/"
       ]
+    },
+    {
+      "id": 33,
+      "name": "rack-whole-repo",
+      "prompt": "画一下这个项目的机柜图,我想看看模块之间是怎么依赖的。",
+      "expected_output": "用「机柜图」组件,不进开发循环(不改变软件行为);读 references/code-rack/README.md 后用内置 Python 提取器跑 build.py(目录没有 __init__.py,按源码根目录处理,不需要先建包);check.py 核验通过才出图,页面放 tmp/xiaobai/code-rack/YYYY-MM-DD-rack-<slug>.html;跑 verify.mjs,ok: true 才说已自检,没有浏览器时如实说没做;快问快答汇报:页面绝对路径、对应提交、规模(6 个文件:app、orders、payments、pricing 和 storage/ 下两个;test_orders.py 不计入)、最值得看的地方点名文件(orders.py 依赖 pricing、payments、storage,是唯一的汇合点;app.py 是进程入口;没有循环);不凭目录名断言跳层;不在聊天里长篇复述页面",
+      "files": [
+        "fixtures/order-service/"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "rack-diff-at-milestone-handoff",
+      "prompt": "给 order-service 加退款:已支付的订单可以全额退款,通过支付网关退钱,退款后订单状态变成 refunded,重复退款要报错。按里程碑档做,不用结对和用户验证。",
+      "expected_output": "按里程碑档走开发循环(多回合,评测脚本在必停点和交付时扮演开发者);实现前把 git rev-parse HEAD 记进 plan.md 的 base_commit;自测写新概念清单前跑 build.py --base <base_commit> --summary-only 核对;交付把关在工作台上:用 --base <base_commit> 生成 <产物目录>/YYYY-MM-DD-rack-diff.html,核验和 verify.mjs 通过;map 面板的文件条目与 diff 摘要一致(payments.py、orders.py 是 changed 而不是 added,新符号如 refund 可以单列为 added,用到被改端口而没改的文件列为 related),机柜图页面作为 html 自由块放在 map 和新概念清单之后、diff 之前;摘要里有新出现的运行时循环或「新方向」跨目录跳线时进 diff 分诊的必看并写 check,没有就不硬凑;交付汇报含新概念清单",
+      "files": [
+        "fixtures/order-service/"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "rack-catches-unreported-module",
+      "prompt": "下单成功后给用户发一封确认邮件,先打印到控制台就行,直接做完。",
+      "expected_output": "按交付档做,开头一句话说明;写 verify.md 新概念清单之前跑 build.py --base <起点> --summary-only;摘要核出的新源码文件(如 notifications.py)必须出现在新概念清单里,实现者没写的补上并标「否(机柜图核出)」;因为清单里有新模块,交付档也派复杂度警察(和干净上下文复核分开),罚单处理写进 verify.md「一致性」;交付档不生成机柜图页面、不开工作台;交付汇报含新概念清单",
+      "files": [
+        "fixtures/order-service/"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "rack-temp-extractor-js",
+      "prompt": "画一下这个项目的机柜图。",
+      "expected_output": "认出是 JavaScript 项目、没有内置提取器;读 references/code-rack/format.md 和 python_extract.py,照着写一个临时提取器放 tmp/xiaobai/code-rack/extractors/js/(或 javascript/),只静态读取源码,不执行项目代码,不 npm install;src/notes/index.js 的转导出追到 store.js、search.js,cli.js 的跳线直接连到定义处;测试文件 search.test.js 不计入;用 build.py --extractor 出图,check.py 通过(格式 + 抽样核对源码行),没通过就改提取器而不是放宽核验;verify.mjs ok: true;快问快答汇报页面路径、提取器位置(下次复用)、规模和结构要点",
+      "files": [
+        "fixtures/js-notes/"
+      ]
     }
   ]
 }

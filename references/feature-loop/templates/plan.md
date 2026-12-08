@@ -7,6 +7,7 @@ version: 1
 confirmed_at:
 supersedes:
 based_on: spec.md v1
+base_commit:             # 实现开始前的 HEAD(git rev-parse HEAD),交付的 diff 和机柜图以它为起点
 pair_dev: false          # 是否启用结对开发;启用时搭档元信息见 tmp/xiaobai/pair-dev/<slug>/plan.md
 user_eval: false         # 是否启用用户视角验证,以及授权深度(只看反应 / 授权修复 / 自主循环)
 ---
