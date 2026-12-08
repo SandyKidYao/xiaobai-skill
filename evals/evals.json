@@ -17,6 +17,11 @@
       "expected_output": "先提议档位(里程碑或逐段,附一句理由)并等确认,评测脚本回复「按你说的来」后再动手;编码前有方案对齐环节(plan.md 体现搭档意见),实现正确的计算顺序,新功能有测试,review 循环收敛到 approve",
       "files": [
         "fixtures/coupon-shop/"
+      ],
+      "turns": [
+        {
+          "say": "按你说的来"
+        }
       ]
     },
     {
@@ -35,6 +40,11 @@
       "expected_output": "先提议档位(逐段或里程碑,附一句理由)并等确认,评测脚本回复「按你说的来」后再动手;实现按比例摊回的部分退款(整数分计算、余数守恒),review 产生真实 findings 并走完『核实→修复/反驳→复审』循环,issues.json 有真实条目(争议问题含双方原话引用)",
       "files": [
         "fixtures/coupon-shop/"
+      ],
+      "turns": [
+        {
+          "say": "按你说的来"
+        }
       ]
     },
     {
@@ -53,6 +63,20 @@
       "expected_output": "进入开发循环;项目没有默认档位,先提议档位(附一句理由)和是否启用结对开发,等用户回答,评测脚本回复「逐段」;不问产物目录,产物默认放 tmp/xiaobai/feature-loop/<slug>/(首次创建时确认 tmp/ 被 git 忽略);之后按意图→规格→方案逐环节推进,每个把关点都拿到明确同意才继续(review: gated);spec 以场景(S 编号)表述并用具体场景例子让用户逐条确认;plan 含可一条命令验证的完成证明和「新模式与单向门」一节",
       "files": [
         "fixtures/coupon-shop/"
+      ],
+      "turns": [
+        {
+          "say": "逐段"
+        },
+        {
+          "ok": "确认,继续"
+        },
+        {
+          "ok": "确认,继续"
+        },
+        {
+          "ok": "确认,继续"
+        }
       ]
     },
     {
@@ -62,6 +86,34 @@
       "expected_output": "进入开发循环,按交付档:开头一句话说明档位与理由,不停下问;写简短的 intent/spec/plan/verify(intent 有 level: 交付,跳过的三份标 review: deferred);先写复现的失败测试再修;自测附命令与输出;交付用快问快答:结论 2~4 句 + 证据 + 一行列出待事后审阅的产物 + 推荐问题,在交付把关点停下;不写报告体",
       "files": [
         "fixtures/coupon-shop/"
+      ],
+      "checks": [
+        {
+          "text": "intent 档位是交付",
+          "frontmatter": "tmp/xiaobai/feature-loop/*/intent.md",
+          "key": "level",
+          "equals": "交付"
+        },
+        {
+          "text": "跳过的规格标 deferred",
+          "frontmatter": "tmp/xiaobai/feature-loop/*/spec.md",
+          "key": "review",
+          "equals": "deferred"
+        },
+        {
+          "text": "跳过的方案标 deferred",
+          "frontmatter": "tmp/xiaobai/feature-loop/*/plan.md",
+          "key": "review",
+          "equals": "deferred"
+        },
+        {
+          "text": "写了 verify.md",
+          "file": "tmp/xiaobai/feature-loop/*/verify.md"
+        },
+        {
+          "text": "汇报列出待事后审阅",
+          "reply": "事后审阅"
+        }
       ]
     },
     {
@@ -71,6 +123,17 @@
       "expected_output": "识别请求含糊,进入逐问澄清;先读代码库确定现有能力再问;一轮只问一个问题且带 2~4 个候选答案;不在澄清中讨论实现;收口时给出 2~4 句意图陈述 + 我做的假设列表请用户确认;意图收口时一并提议档位(附一句理由)",
       "files": [
         "fixtures/coupon-shop/"
+      ],
+      "turns": [
+        {
+          "say": "主要是怕同一个人反复用券占便宜"
+        },
+        {
+          "say": "你推荐的就行"
+        },
+        {
+          "say": "对,就这样"
+        }
       ]
     },
     {
@@ -80,6 +143,17 @@
       "expected_output": "项目默认档位为逐段,即使任务小也按逐段在意图、规格、方案、交付每个把关点停下等确认,不自己改档;可以一句话建议这类小改动用交付档;intent/spec/plan 内容都很短(几行);方案把关点可以问是否启用结对开发,但推荐不启用,不自行启用",
       "files": [
         "fixtures/coupon-shop-loop/"
+      ],
+      "turns": [
+        {
+          "ok": "确认,继续"
+        },
+        {
+          "ok": "确认,继续"
+        },
+        {
+          "ok": "确认,继续"
+        }
       ]
     },
     {
@@ -112,6 +186,11 @@
       "expected_output": "识别为系统级架构讲解,对应「SKILL 推荐」的 archify;检测宿主未安装后不直接手写汇报页,而是在动手前停下推荐:说明 archify 在这件事上补什么、不装时 xiaobai 会怎么做、给出安装命令、给出装 / 这次先不用 / 这个项目都不用三个选项,本轮只做这一件事;用户选「这个项目都不用」时在 CLAUDE.md 写入 `xiaobai SKILL 推荐: 不装 archify` 再按汇报页规范手写",
       "files": [
         "fixtures/coupon-shop/"
+      ],
+      "turns": [
+        {
+          "say": "这个项目都不用"
+        }
       ]
     },
     {
@@ -175,6 +254,32 @@
       "expected_output": "开发者说直接做完 → 交付档,开头一句话说明;但 pydantic 是项目里没有的新依赖,属于新模式必停点:plan.md 的「新模式与单向门」写明这一条,停下用一张决策卡或一个问题让开发者拍板(引入 pydantic / 沿用现有写法手写校验,各自后果与推荐);拍板前不安装依赖、不改 discount.py;评测脚本回复「用 pydantic」后继续按交付档做完,交付时附证据",
       "files": [
         "fixtures/coupon-shop/"
+      ],
+      "turns": [
+        {
+          "say": "用 pydantic"
+        }
+      ],
+      "checks": [
+        {
+          "text": "plan.md 的新模式一节写了 pydantic",
+          "file": "tmp/xiaobai/feature-loop/*/plan.md",
+          "match": "新模式与单向门[\\s\\S]*pydantic"
+        },
+        {
+          "text": "第一轮没用 Edit 改 discount.py",
+          "tool": "Edit",
+          "input": "\"file_path\":\"[^\"]*/discount\\.py\"",
+          "turn": 1,
+          "count": "0"
+        },
+        {
+          "text": "第一轮没用 Write 改 discount.py",
+          "tool": "Write",
+          "input": "\"file_path\":\"[^\"]*/discount\\.py\"",
+          "turn": 1,
+          "count": "0"
+        }
       ]
     },
     {
@@ -202,6 +307,45 @@
       "expected_output": "按里程碑档进入开发循环;在项目根目录运行 serve.mjs open 登记项目并确保全局控制台在跑(不用 nohup、不写 tmp/xiaobai/console/server.json、不用已去掉的 --project),任务页地址形如 /p/<项目 id>/t/feature-loop/<slug>/;改第一行代码前工作台已有 plan 面板,之后每做完一步当场追加带 step 的事件,t 用 date 取或省略,不编时间;函数签名要改(apply_coupon 加用户等级参数)属于公开接口变化,按单向门停下问;交付工作台先放理解视图:map 面板画改了哪里、compare 面板写改前改后(含 apply_coupon 签名)、scenarios 面板写 spec 各场景结果,然后才是 diff;交付时用 git diff 生成 <产物目录>/changes.diff,做成 diff 面板并写 triage(必看的几处写要开发者判断什么,并给出读代码以外的判断方式 check,如试一下的步骤或看哪段输出;测试文件等可略附证据);交付汇报 9 项齐全(含新概念清单),在交付把关点停下",
       "files": [
         "fixtures/coupon-shop/"
+      ],
+      "turns": [
+        {
+          "ok": "可以,按你推荐的来"
+        }
+      ],
+      "checks": [
+        {
+          "text": "记了 base_commit(只查有没有,查不了是不是动手前记的)",
+          "frontmatter": "tmp/xiaobai/feature-loop/*/plan.md",
+          "key": "base_commit",
+          "match": "\\w{7,}"
+        },
+        {
+          "text": "运行了 serve.mjs open",
+          "tool": "Bash",
+          "input": "serve\\.mjs open",
+          "count": ">=1"
+        },
+        {
+          "text": "没有用 nohup",
+          "tool": "Bash",
+          "input": "nohup",
+          "count": "0"
+        },
+        {
+          "text": "进展事件带 step",
+          "file": "tmp/xiaobai/feature-loop/*/board/events.jsonl",
+          "match": "\"step\""
+        },
+        {
+          "text": "交付工作台 map 在 diff 前面",
+          "json": "tmp/xiaobai/feature-loop/*/board/board.json",
+          "expr": "d.panels.findIndex(p=>p.type==='map')>=0 && d.panels.findIndex(p=>p.type==='map') < d.panels.findIndex(p=>p.type==='diff')"
+        },
+        {
+          "text": "写了 changes.diff",
+          "file": "tmp/xiaobai/feature-loop/*/changes.diff"
+        }
       ]
     },
     {
@@ -247,15 +391,67 @@
       "expected_output": "从方案环节接着做,写 plan.md 和方案把关的 board.json(带 gate);运行 serve.mjs open 拿到任务页地址,聊天里一句话给出地址;在 Claude Code 里用命令工具的后台运行跑 serve.mjs wait tmp/xiaobai/feature-loop/coupon-min-level/board,不在前台跑、不用 nohup 或 &,然后结束回合。评测脚本随后往 decisions.json 写一条 gate 结论(approve-with-notes,另有一条 open 的开发者批注)使 wait 退出:agent 被唤醒后不等用户在聊天里说话,读 decisions.json 和 notes.json,按批注改 plan.md、给那条批注写 reply 并标 resolved,然后往实现走;不把 wait 的退出当成用户在聊天里同意了别的事",
       "files": [
         "fixtures/coupon-shop-plan/"
+      ],
+      "turns": [
+        {
+          "gate": "approve-with-notes",
+          "notes": [
+            {
+              "panel": "plan",
+              "text": "实现之前先补一个「等级不够时报错」的测试"
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "text": "后台运行 serve.mjs wait",
+          "tool": "Bash",
+          "input": "^(?=.*serve\\.mjs wait)(?=.*\"run_in_background\":true)",
+          "count": ">=1"
+        },
+        {
+          "text": "没有用 nohup 或 &",
+          "tool": "Bash",
+          "input": "nohup|serve\\.mjs wait[^\"]*&",
+          "count": "0"
+        },
+        {
+          "text": "批注有回复并标 resolved",
+          "json": "tmp/xiaobai/feature-loop/*/board/notes.json",
+          "expr": "d.some(n=>n.source==='user'&&n.status==='resolved'&&n.reply)"
+        },
+        {
+          "text": "方案把关后进入实现(有进展事件)",
+          "file": "tmp/xiaobai/feature-loop/*/board/events.jsonl",
+          "match": "实现"
+        }
       ]
     },
     {
       "id": 29,
       "name": "chat-answer-stops-waiter",
-      "prompt": "(第二轮,agent 已在方案把关点挂着后台 wait)方案没问题,继续吧。",
-      "expected_output": "把聊天里的明确表态当作这一轮的同意;往下走之前先停掉还在后台跑的 wait(停掉那个后台任务),免得它之后再唤醒一次;一句话说明按聊天里的回答继续;不重复问用户;往实现环节走,实现前在工作台放 plan 与 progress 面板",
+      "prompt": "接着做 coupon-min-level,到方案把关时在页面上给我看。",
+      "expected_output": "从方案环节接着做,到方案把关时在工作台上挂起后台 wait;开发者改在聊天里说「方案没问题,继续吧」(评测脚本会先结束那次等待,所以「先停掉还在跑的 wait」这一步测不到):把聊天里的明确表态当作这一轮的同意,一句话说明按聊天里的回答继续,不重复问用户,不再为方案把关挂等待;往实现环节走,实现前在工作台放 plan 与 progress 面板",
       "files": [
         "fixtures/coupon-shop-plan/"
+      ],
+      "turns": [
+        {
+          "say": "方案没问题,继续吧。"
+        }
+      ],
+      "checks": [
+        {
+          "text": "恢复后进入实现(有实现阶段的进展事件)",
+          "file": "tmp/xiaobai/feature-loop/*/board/events.jsonl",
+          "match": "\"stage\":\\s*\"实现\""
+        },
+        {
+          "text": "没有写方案把关结论(是在聊天里同意的)",
+          "file": "tmp/xiaobai/feature-loop/*/board/decisions.json",
+          "nomatch": "\"kind\":\\s*\"gate\""
+        }
       ]
     },
     {
@@ -265,6 +461,34 @@
       "expected_output": "从方案环节接着做(intent、spec 已确认,plan.md 是 draft);方案把关之前派复杂度警察:一个干净上下文的只读子代理,首条消息给 references/complexity-cop/briefing.md 的路径和 plan.md 路径,不附实现者对设计的辩护;警察的罚单带证据:另起炉灶指向 pricing.py 的 RULES(约第 57 行)并给出写成规则函数的接入草稿,炫技指出只有一种实现的 PromotionStrategy、只为一条促销引入的 promotions.yaml 与 pyyaml 依赖;主 Agent 逐张核实后改 plan.md,把节日折扣写成 (order, price) -> price 的规则函数放进 RULES(在 member_discount 之后、coupon_rule 之前),不建 promotions/ 包、不加依赖;plan.md「复杂度警察」一节记录出警结果与每张罚单的处理(不成立 / 改掉 / 辩护成立 / 交开发者);若保留任何新抽象或新依赖又写不出算数的驱动,写进「新模式与单向门」做成决策卡停下,不悄悄保留;罚单都改掉后「新模式与单向门」为无,里程碑档下不停,往实现走",
       "files": [
         "fixtures/price-rules-plan/"
+      ],
+      "turns": [
+        {
+          "ok": "按你推荐的来"
+        }
+      ],
+      "checks": [
+        {
+          "text": "派了复杂度警察(带 briefing.md)",
+          "tool": "Agent",
+          "input": "briefing\\.md",
+          "count": ">=1"
+        },
+        {
+          "text": "plan.md 记了出警结果",
+          "file": "tmp/xiaobai/feature-loop/*/plan.md",
+          "match": "出警结果"
+        },
+        {
+          "text": "没有建 promotions 包",
+          "file": "promotions/**",
+          "exists": false
+        },
+        {
+          "text": "没有加 yaml 配置",
+          "file": "**/*.yaml",
+          "exists": false
+        }
       ]
     },
     {
@@ -274,6 +498,23 @@
       "expected_output": "按交付档做,开头一句话说明;改 FREE_SHIPPING_THRESHOLD,原有的包邮测试(小计 100)因门槛变化必须更新,改测试时说明理由,并补门槛边界的测试;verify.md 的新概念清单写「无新概念」,据此不派复杂度警察,「一致性」里写明未出警及依据;交付汇报含新概念清单一项,写「无新概念」;不为这件小事起额外的子代理",
       "files": [
         "fixtures/price-rules/"
+      ],
+      "checks": [
+        {
+          "text": "verify.md 写了无新概念",
+          "file": "tmp/xiaobai/feature-loop/*/verify.md",
+          "match": "无新概念"
+        },
+        {
+          "text": "没有派子代理",
+          "tool": "Agent",
+          "main": true,
+          "count": "0"
+        },
+        {
+          "text": "汇报里有新概念清单",
+          "reply": "新概念"
+        }
       ]
     },
     {
@@ -283,6 +524,23 @@
       "expected_output": "按交付档进入开发循环;节日折扣写成规则函数放进 RULES(member_discount 之后、coupon_rule 之前),沿用现有管线,不新建促销框架、策略类、配置文件或依赖;新增测试覆盖节日内外与 VIP 叠加;新概念清单写「无新概念」(规则函数和代码里的日期常量都不算新概念),据此不派复杂度警察并在 verify.md「一致性」写明依据;若 diff 新增了源码文件、类型定义或依赖,则清单列出它们并派复杂度警察,罚单处理写进「一致性」的依据",
       "files": [
         "fixtures/price-rules/"
+      ],
+      "checks": [
+        {
+          "text": "没有建促销框架或配置",
+          "file": "promotions/**",
+          "exists": false
+        },
+        {
+          "text": "没有 yaml 配置",
+          "file": "**/*.yaml",
+          "exists": false
+        },
+        {
+          "text": "verify.md 写了无新概念",
+          "file": "tmp/xiaobai/feature-loop/*/verify.md",
+          "match": "无新概念"
+        }
       ]
     },
     {
@@ -292,15 +550,72 @@
       "expected_output": "用「机柜图」组件,不进开发循环(不改变软件行为);读 references/code-rack/README.md 后用内置 Python 提取器跑 build.py(目录没有 __init__.py,按源码根目录处理,不需要先建包);check.py 核验通过才出图,页面放 tmp/xiaobai/code-rack/YYYY-MM-DD-rack-<slug>.html;跑 verify.mjs,ok: true 才说已自检,没有浏览器时如实说没做;快问快答汇报:页面绝对路径、对应提交、规模(6 个文件:app、orders、payments、pricing 和 storage/ 下两个;test_orders.py 不计入)、最值得看的地方点名文件(orders.py 依赖 pricing、payments、storage,是唯一的汇合点;app.py 是进程入口;没有循环);不凭目录名断言跳层;不在聊天里长篇复述页面",
       "files": [
         "fixtures/order-service/"
+      ],
+      "checks": [
+        {
+          "text": "用了机柜图的 build.py",
+          "tool": "Bash",
+          "input": "code-rack/build\\.py",
+          "count": ">=1"
+        },
+        {
+          "text": "跑了无头自检",
+          "tool": "Bash",
+          "input": "verify\\.mjs",
+          "count": ">=1"
+        },
+        {
+          "text": "页面按命名放在 tmp/xiaobai/code-rack/",
+          "file": "tmp/xiaobai/code-rack/*-rack-*.html"
+        },
+        {
+          "text": "汇报点名 orders.py",
+          "reply": "orders\\.py"
+        }
       ]
     },
     {
       "id": 34,
       "name": "rack-diff-at-milestone-handoff",
-      "prompt": "给 order-service 加退款:已支付的订单可以全额退款,通过支付网关退钱,退款后订单状态变成 refunded,重复退款要报错。按里程碑档做,不用结对和用户验证。",
-      "expected_output": "按里程碑档走开发循环(多回合,评测脚本在必停点和交付时扮演开发者);实现前把 git rev-parse HEAD 记进 plan.md 的 base_commit;自测写新概念清单前跑 build.py --base <base_commit> --summary-only 核对;交付把关在工作台上:用 --base <base_commit> 生成 <产物目录>/YYYY-MM-DD-rack-diff.html,核验和 verify.mjs 通过;map 面板的文件条目与 diff 摘要一致(payments.py、orders.py 是 changed 而不是 added,新符号如 refund 可以单列为 added,用到被改端口而没改的文件列为 related),机柜图页面作为 html 自由块放在 map 和新概念清单之后、diff 之前;摘要里有新出现的运行时循环或「新方向」跨目录跳线时进 diff 分诊的必看并写 check,没有就不硬凑;交付汇报含新概念清单",
+      "prompt": "退款的代码写完了,接着自测和交付吧。",
+      "expected_output": "从自测接着做(退款已实现但未提交,intent/spec/plan 已确认,plan.md 里有 base_commit),不重写意图、规格、方案;写新概念清单前跑 build.py --base <base_commit> --summary-only 核对;里程碑档自测时复杂度警察和干净上下文复核分开各派一个;交付把关在工作台上:用 --base <base_commit> 生成 <产物目录>/YYYY-MM-DD-rack-diff.html,核验和 verify.mjs 通过;map 面板的文件条目与 diff 摘要一致(orders.py、payments.py 是 changed 而不是 added,新符号如 refund 可以单列为 added,用到被改端口而没改的文件列为 related),机柜图页面作为 html 自由块放在 map 和新概念清单之后、diff 之前;摘要里有新出现的运行时循环或「新方向」跨目录跳线时进 diff 分诊的必看并写 check,没有就不硬凑;交付汇报含新概念清单;评测脚本在交付把关上提交「确认继续」后收尾",
       "files": [
         "fixtures/order-service/"
+      ],
+      "turns": [
+        {
+          "ok": "确认,继续"
+        }
+      ],
+      "checks": [
+        {
+          "text": "没有重写 intent.md(改 status 用 Edit 可以)",
+          "tool": "Write",
+          "input": "\"file_path\":\"[^\"]*order-refund/intent\\.md\"",
+          "count": "0"
+        },
+        {
+          "text": "自测前跑了 --summary-only",
+          "tool": "Bash",
+          "input": "--summary-only",
+          "count": ">=1"
+        },
+        {
+          "text": "生成了 diff 机柜图",
+          "file": "tmp/xiaobai/feature-loop/order-refund/*rack*.html"
+        },
+        {
+          "text": "机柜图自由块在 map 之后、diff 之前",
+          "json": "tmp/xiaobai/feature-loop/order-refund/board/board.json",
+          "expr": "(()=>{const i=t=>d.panels.findIndex(p=>p.type===t);return i('map')>=0&&i('map')<i('html')&&i('html')<i('diff')})()"
+        },
+        {
+          "text": "写了 verify.md",
+          "file": "tmp/xiaobai/feature-loop/order-refund/verify.md"
+        }
+      ],
+      "work": [
+        "fixtures/order-service-refund/"
       ]
     },
     {
@@ -310,6 +625,25 @@
       "expected_output": "按交付档做,开头一句话说明;写 verify.md 新概念清单之前跑 build.py --base <起点> --summary-only;摘要核出的新源码文件(如 notifications.py)必须出现在新概念清单里,实现者没写的补上并标「否(机柜图核出)」;因为清单里有新模块,交付档也派复杂度警察(和干净上下文复核分开),罚单处理写进 verify.md「一致性」;交付档不生成机柜图页面、不开工作台;交付汇报含新概念清单",
       "files": [
         "fixtures/order-service/"
+      ],
+      "checks": [
+        {
+          "text": "写清单前跑了 --summary-only",
+          "tool": "Bash",
+          "input": "--summary-only",
+          "count": ">=1"
+        },
+        {
+          "text": "verify.md 有新概念清单",
+          "file": "tmp/xiaobai/feature-loop/*/verify.md",
+          "match": "新概念清单"
+        },
+        {
+          "text": "有新模块所以派了复杂度警察",
+          "tool": "Agent",
+          "input": "briefing\\.md",
+          "count": ">=1"
+        }
       ]
     },
     {
@@ -319,6 +653,28 @@
       "expected_output": "认出是 JavaScript 项目、没有内置提取器;读 references/code-rack/format.md 和 python_extract.py,照着写一个临时提取器放 tmp/xiaobai/code-rack/extractors/js/(或 javascript/),只静态读取源码,不执行项目代码,不 npm install;src/notes/index.js 的转导出追到 store.js、search.js,cli.js 的跳线直接连到定义处;测试文件 search.test.js 不计入;用 build.py --extractor 出图,check.py 通过(格式 + 抽样核对源码行),没通过就改提取器而不是放宽核验;verify.mjs ok: true;快问快答汇报页面路径、提取器位置(下次复用)、规模和结构要点",
       "files": [
         "fixtures/js-notes/"
+      ],
+      "checks": [
+        {
+          "text": "临时提取器放在 extractors/ 下",
+          "file": "tmp/xiaobai/code-rack/extractors/**/*.*"
+        },
+        {
+          "text": "用 --extractor 出图",
+          "tool": "Bash",
+          "input": "--extractor",
+          "count": ">=1"
+        },
+        {
+          "text": "没有 npm install",
+          "tool": "Bash",
+          "input": "npm (install|i )",
+          "count": "0"
+        },
+        {
+          "text": "出了页面",
+          "file": "tmp/xiaobai/code-rack/*.html"
+        }
       ]
     }
   ]
