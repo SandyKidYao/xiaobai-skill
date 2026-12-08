@@ -1,6 +1,6 @@
 ---
 name: xiaobai
-description: 面向开发者的 AI 协作开发规范:降低开发者理解 AI 产出的负担、保持对系统的掌控,并规范 AI 的开发管线,让它没有人全程指导也能稳定交付。凡是会改变软件行为的请求(新功能、改行为、修 bug、"直接改一下")都走开发管线:意图-规格-方案-实现-自测-交付,按任务定逐段/里程碑/交付三档把关,单向门与新模式任何档位都停,完成必须附可复查的证据。从零做新项目→项目初始化;写或整理 README、AGENTS.md、CHANGELOG、docs/→项目文档;交叉 review、结对编程、让 Codex/Gemini 看看→结对开发;模拟用户试用→用户视角验证。汇报做完的工作→快问快答;看懂 diff/PR/代码→讲解页;展示数据与结构→汇报页;集中把关、批注、决策、看进展→工作台;请求含糊→逐问澄清;检验理解→测验;带开发者做 AI 做不了的手动操作→分步指导。Use for any request that changes software behavior (gated intent→spec→plan→build→verify→handoff loop with per-task autonomy levels), new-project kickoff, project docs, cross-agent review, simulated-user validation, explaining diffs, reporting results, and collecting decisions on a local workbench.
+description: 面向开发者的 AI 协作开发规范:降低开发者理解 AI 产出的负担、保持对系统的掌控,并规范 AI 的开发管线,让它没有人全程指导也能稳定交付。凡是会改变软件行为的请求(新功能、改行为、修 bug、"直接改一下")都走开发管线:意图-规格-方案-实现-自测-交付,按任务定逐段/里程碑/交付三档把关,单向门与新模式任何档位都停,完成必须附可复查的证据。从零做新项目→项目初始化;写或整理 README、AGENTS.md、CHANGELOG、docs/→项目文档;交叉 review、结对编程、让 Codex/Gemini 看看→结对开发;查过度设计、炫技、另起炉灶(已有的模式和管线不用另做一套)→复杂度警察;模拟用户试用→用户视角验证。汇报做完的工作→快问快答;看懂 diff/PR/代码→讲解页;展示数据与结构→汇报页;集中把关、批注、决策、看进展→工作台;请求含糊→逐问澄清;检验理解→测验;带开发者做 AI 做不了的手动操作→分步指导。Use for any request that changes software behavior (gated intent→spec→plan→build→verify→handoff loop with per-task autonomy levels), new-project kickoff, project docs, cross-agent review, over-engineering and reinvented-pattern review, simulated-user validation, explaining diffs, reporting results, and collecting decisions on a local workbench.
 ---
 
 # 小白:看得懂、管得住的 AI 开发
@@ -21,7 +21,7 @@ xiaobai
 ├─ 主干:开发管线(开发循环)
 │    └─ 项目初始化:从零起步的特殊入口,MVP 构建阶段汇入主干
 ├─ 管线组件:让 AI 稳定
-│    结对开发 · 用户视角验证 · 项目文档
+│    结对开发 · 复杂度警察 · 用户视角验证 · 项目文档
 └─ 理解与决策组件:减轻人的负担
      工作台 · 快问快答 · 讲解页 · 汇报页 · 逐问澄清 · 测验 · 分步指导
 ```
@@ -50,7 +50,7 @@ xiaobai
 **必停点**。下面两类在任何档位都停下,等开发者拍板:
 
 - **单向门**:难以回头的决定,如删除或迁移数据、改公开接口、定主技术栈、MVP 范围。
-- **新模式**:引入新依赖、新抽象、新的目录结构,或给同一件事写出第二种写法。新模式往往伴随结构甚至架构的变更。
+- **新模式**:引入新依赖、新抽象、新的目录结构,或给同一件事写出第二种写法。新模式往往伴随结构甚至架构的变更。实现者不一定意识到自己在造新模式,所以由「复杂度警察」独立去查(见下)。
 
 任务中途变大、碰到必停点,停下说明,并按需建议收紧档位。
 
@@ -63,6 +63,8 @@ xiaobai
 - 交付用「快问快答」说清做了什么、证据在哪、与原意的差异。
 
 干净上下文复核(派一个没参与实现的子代理对照规格检查)不在底线里:里程碑和逐段档必做,交付档按改动规模决定。
+
+**复杂度警察**(另派一个没参与实现的只读子代理,专查炫技和另起炉灶)也不在底线里:里程碑和逐段档在方案和自测各出警一次;交付档只在新概念清单(自测时写进 verify.md)里有新类型、新模块或新依赖时出警。它和干净上下文复核分开派,不合并。罚单必须带证据,核实后成立又改不掉的按新模式停下。不论档位,交付汇报都列一张新概念清单:这次新增的类、接口、模块、配置项、依赖,各自为什么要存在。
 
 ## 子技能地图
 
@@ -78,6 +80,7 @@ xiaobai
 | 子技能 | 用在什么时候 | 不用在什么时候 | 文件 |
 |---|---|---|---|
 | 结对开发 | 开发者要求另一个 Agent 交叉 review;关键改动(提议一次,同意才做);开发循环启用了结对开发时的方案与实现环节 | 小改动且开发者没要求(可用,但按比例压缩) | [references/pair-dev/README.md](references/pair-dev/README.md) |
+| 复杂度警察 | 开发循环方案与自测环节(里程碑、逐段档必做,交付档看新概念清单);项目初始化的架构与选型阶段;开发者要求查过度设计、炫技、重复造轮子、绕开已有模式或分层 | 查功能对不对、有没有 bug(→干净上下文复核、结对开发) | [references/complexity-cop/README.md](references/complexity-cop/README.md) |
 | 用户视角验证 | 开发者要求模拟用户;重要的面向用户的交付物完成后(提议一次) | 一般测试请求;拿不到真实入口且开发者不接受降级 | [references/user-eval/README.md](references/user-eval/README.md) |
 | 项目文档 | 新建或修改 README、AGENTS.md/CLAUDE.md、CHANGELOG、项目页、`docs/` 下的文档,包括顺手改;项目约定的家;要写设计、方案、实验、报告这类文档时决定放 `docs/` 还是 `tmp/`;工作收尾时沉淀结论;文档太乱、太大、对不上 | 要成品文件(→kami) | [references/project-docs/README.md](references/project-docs/README.md) |
 
@@ -100,6 +103,7 @@ xiaobai
 改代码的事由主干驱动,在各环节调用组件;组件之间也可以互相调用,由你按当时的情境决定,例如:
 
 - 开发循环的意图环节用逐问澄清取信息,intent.md 由 AI 写、开发者确认。做到一半卡在只能开发者本人做的操作上(申请密钥、配第三方后台),用分步指导带他做完再接着走。
+- 开发循环在方案和自测环节派复杂度警察,成立又改不掉的罚单并进新模式必停点,辩护成立留下的新抽象在交付 diff 分诊里标必看;项目初始化的架构与选型阶段也派它。
 - 开发循环启用了结对开发时,方案与实现环节用它;启用了用户视角验证时,自测环节对面向最终用户的交付物用它。
 - 开发循环的把关点在工作台上做:先放理解视图,再放裁决点、场景确认和产物原文,实现与自测往工作台记进展;理解视图讲不清的,由汇报页、讲解页做成自由块嵌进工作台让开发者批注。
 - 结对开发的升级上报、用户视角验证的反馈,都用汇报页承载全貌、快问快答引导。

@@ -7,7 +7,7 @@ AI 写代码已经很快,软件开发的瓶颈转到了人身上:开发者没法
 - **降低理解负担**:让开发者直观、有效地看懂 AI 的产出并做出决策,保持对系统的掌控。
 - **规范开发管线**:像软件工程规范约束人的开发过程一样约束 AI Agent,让它在没有人全程指导时也能稳定交付。
 
-结构是一条主干加两类组件,共十二个子技能。主干负责改代码的事,组件既被主干调用,也能单独用。索引见 `SKILL.md`,详情见 `references/<name>/README.md`。
+结构是一条主干加两类组件,共十三个子技能。主干负责改代码的事,组件既被主干调用,也能单独用。索引见 `SKILL.md`,详情见 `references/<name>/README.md`。
 
 **主干:开发管线**
 
@@ -17,6 +17,7 @@ AI 写代码已经很快,软件开发的瓶颈转到了人身上:开发者没法
 **管线组件:让 AI 稳定**
 
 - **结对开发**(pair-dev):重要改动由两个 Agent 结对完成。编码前对齐方案,编码后由搭档(优先异构模型,如 Codex/Gemini CLI)交叉 review;每条 review 结论先核实再修;同一问题往复 3 次未解决就向开发者升级上报。
+- **复杂度警察**(complexity-cop):方案和代码 review 时另派一个只读子代理,专查两类事:**炫技**(只有一种实现的接口、为"以后可能"留的扩展点)和**另起炉灶**(项目已有的管线、分层、统一写法不用,另做一套)。罚单必须带证据:已有对应物的位置,或更简单的写法草稿;被指控的设计只认现在就存在的理由。成立又改不掉的按新模式停下交开发者拍板。每次交付附一张新概念清单,告诉你这次系统里多了几样要学的东西;交付档的小改动只在清单里有新类型、新模块或新依赖时才出警。
 - **用户视角验证**(user-eval):交付物完成后,派出彼此隔离的虚拟用户在真实入口办自己的事,从行为轨迹里读出反馈。结对开发防"实现错了",这个防"做对了但用户用不上"。
 - **项目文档**(project-docs):管理项目的文档体系,也是项目约定的家。`docs/` 只放现在仍然成立的正式文档;会过期的过程文档放 `tmp/`,不进版本控制,收尾时把仍然成立的结论**沉淀**进正式文档。README、AGENTS.md、CHANGELOG、项目页各有细则。
 
@@ -38,6 +39,7 @@ references/
   step-guide/  qa/  html-report/  explain-code/  quiz/  clarify/
   workbench/                     README(协议)+ workbench.html(固定模板:控制台首页与任务页)+ serve.mjs(零依赖本地服务器)
   pair-dev/                      README + 搭档接入、协议简报、核实规则、升级报告
+  complexity-cop/                README + 发给警察子代理的简报(罪名、证据规则、罚单格式)
   user-eval/                     README + 人设写法
   feature-loop/                  README + templates/(intent、spec、plan、verify)
   project-init/                  README + templates/(roadmap、vision、mvp、design、architecture、adr、spike、conventions、backlog)
