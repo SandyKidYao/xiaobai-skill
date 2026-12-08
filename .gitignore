@@ -34,6 +34,7 @@ tmp/
 # eval fixtures keep their process dirs
 !evals/fixtures/*/tmp/
 
-# impeccable runtime (decision sketches, review captures); questions/ ignores itself
-.impeccable/mocks/
-.impeccable/review/
+# impeccable skill files (design context and records), local only
+/.impeccable/
+/DESIGN.md
+/PRODUCT.md
